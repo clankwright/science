@@ -1155,6 +1155,9 @@
         "https://www.medrxiv.org/content/10.1101/2025.07.09.25331038v1.full.pdf"
       ],
       "url": "https://www.medrxiv.org/content/10.1101/2025.07.09.25331038v1",
+      "alt_url": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC13381876/"
+      ],
       "topics": [
         "clinical-trials",
         "drug-repurposing",
@@ -1165,7 +1168,7 @@
       ],
       "kind": "paper",
       "access": "open",
-      "note": "First RCT with epigenetic-age outcomes for a GLP-1 agonist; 32-week, n=84.",
+      "note": "Published Nature Communications 2026-05-19 (PMC13381876). Post hoc epigenetic-age analysis of a 32-week semaglutide RCT in HIV lipohypertrophy (n=84). Parent primary was visceral fat, not clocks. MedRxiv preprint remains the fetched full text.",
       "license": "preprint-author-choice",
       "license_note": "medRxiv preprint; verify license on abstract page."
     },
@@ -1787,6 +1790,92 @@
       "note": "CALERIE Phase 2 investigators, medRxiv 2026-02-20. Untargeted metabolomics on fasted plasma at baseline/12/24 months; ~25% CR vs ad libitum. 864 known metabolites in 9 super-pathways; PCA + linear mixed models. 3 components showed significant group x time interaction: PC2 (carbohydrate), PC4 (lipid/sphingolipids), PC5 (partially characterized). CR stabilized carbohydrate intermediates while ad libitum rebounded at 24 months.",
       "license": "preprint-author-choice",
       "license_note": "medRxiv preprint; verify license on abstract page."
+    },
+    {
+      "id": "itp-c2022-null-lifespan-2026",
+      "title": "Astaxanthin, meclizine, mitoglitazone, pioglitazone, alpha-ketoglutarate, mifepristone, methotrexate, and atorvastatin-telmisartan do not increase lifespan in UM-HET3 mice",
+      "url": "https://doi.org/10.1007/s11357-026-02201-2",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s11357-026-02201-2.pdf",
+      "topics": [
+        "itp-mice",
+        "lifespan",
+        "interventions",
+        "sex-specific",
+        "safety"
+      ],
+      "kind": "paper",
+      "access": "open",
+      "note": "Korstanje, Strong, Salmon, Harrison, Miller et al., GeroScience, published 2026-03-17. ITP cohort C2022, eleven interventions in UM-HET3 mice at three sites. None increased lifespan in either sex. Prior male-only hits failed at a new dose or start age: astaxanthin 880 ppm (vs prior 4000 ppm), meclizine late or high dose, mitoglitazone started at 18 months (vs 7 months). Pioglitazone from 7 months shortened female median lifespan 6.2% (p=0.0047). Early-start alpha-ketoglutarate remained null. P-values are nominal.",
+      "license": "CC-BY-NC-4.0",
+      "license_note": "GeroScience OA article is CC-BY-NC-ND-4.0; classified here as restricted (NC)."
+    },
+    {
+      "id": "laromestrocel-frailty-rct-2026",
+      "title": "Randomized phase 2b dose-escalation trial of stem cell therapy with laromestrocel for aging frailty",
+      "url": "https://doi.org/10.1016/j.stem.2026.01.017",
+      "alt_url": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC13035327/",
+        "https://pubmed.ncbi.nlm.nih.gov/41747733/"
+      ],
+      "topics": [
+        "clinical-trials",
+        "stem-cells",
+        "interventions"
+      ],
+      "kind": "paper",
+      "access": "open",
+      "note": "Ruiz, Hare, and colleagues, Cell Stem Cell, published 2026-02-25. NCT03169231. Randomized dose-finding trial of allogeneic bone-marrow mesenchymal stem cells (laromestrocel) in 148 adults with frailty (age 70-85). Powered pairwise 6-minute walk contrast at 6 months was not significant: 200 million cells vs placebo +41.3 m (p=0.0635). Dose-response at 6 months was significant (linear p=0.0321). Month 9 contrast +63.4 m (95% CI 17.1-109.6, p=0.0077) is the abstract headline. Sponsor: Longeveron. PMC13035327.",
+      "license": "ARR",
+      "license_note": "Cell Stem Cell (Elsevier). PMC author manuscript OA (PMC13035327); journal version paywalled."
+    },
+    {
+      "id": "cr-biomarker-index-pooled-2026",
+      "title": "Impact of caloric restriction on biological aging: insights from a composite biomarker index in older adults",
+      "url": "https://doi.org/10.1007/s11357-026-02529-9",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s11357-026-02529-9.pdf",
+      "topics": [
+        "caloric-restriction",
+        "biomarkers-of-aging",
+        "clinical-trials"
+      ],
+      "kind": "paper",
+      "access": "open",
+      "note": "Guida, Kritchevsky, Miller, and colleagues, GeroScience, published 2026-09-12. Pooled individual data from seven randomized CR trials in older adults (n=829; 494 CR, 335 no-CR). Composite index of CRP, IL-6, cystatin C, insulin, GDF-15, and TNF-R1. CR improved the quintile-sum score by -2.2 (95% CI -2.9 to -1.5); after weight adjustment the CR effect was -1.2 (95% CI -2.0 to -0.3). Weight loss mediated 48.5% (95% CI 22.6 to 82.2%) of the CR effect. Not a mortality endpoint.",
+      "license": "CC-BY-4.0",
+      "license_note": "GeroScience fully OA, CC-BY-4.0."
+    },
+    {
+      "id": "rentosertib-proteomic-clocks-2026",
+      "title": "Integration of proteomic aging clocks in a phase 2a clinical trial supports simultaneous geroprotective assessment",
+      "url": "https://doi.org/10.1038/s41587-026-03286-y",
+      "pdf_url": "https://www.nature.com/articles/s41587-026-03286-y.pdf",
+      "topics": [
+        "aging-clocks",
+        "proteomics",
+        "clinical-trials"
+      ],
+      "kind": "paper",
+      "access": "open",
+      "note": "Zhavoronkov, Galkin, Gladyshev, and colleagues, Nature Biotechnology, published 2026-09-07. CC-BY-4.0. Six proteomic clocks on serum from a 12-week phase 2a IPF trial of the TNIK inhibitor rentosertib (NCT05938920). Proteomic subset n=42 of 71 randomized. All six clocks moved toward lower biological age in treated arms; 21 of 54 arm-by-clock-by-time comparisons had Q<0.10, concentrated at week 4. 60 mg once daily: chronological clocks about -2.7 to -3.5 years at week 4, mortality clocks not significant. Clock change was poorly explained by change in forced vital capacity (median R^2=0.06). Ancillary analysis, not the trial primary. Sponsor-authored (Insilico).",
+      "license": "CC-BY-4.0",
+      "license_note": "Nature Biotechnology OA, CC-BY-4.0."
+    },
+    {
+      "id": "horizon-pelacarsen-topline-2026",
+      "title": "Lp(a)HORIZON phase III topline: pelacarsen missed the primary cardiovascular endpoint",
+      "url": "https://www.globenewswire.com/news-release/2026/09/04/3356808/0/en/novartis-announces-lp-a-horizon-phase-iii-topline-results-for-pelacarsen-in-patients-with-elevated-lp-a-and-established-cardiovascular-disease-cvd.html",
+      "alt_url": [
+        "https://www.novartis.com/news/media-releases/novartis-announces-lpahorizon-phase-iii-topline-results-pelacarsen-patients-elevated-lpa-and-established-cardiovascular-disease-cvd"
+      ],
+      "topics": [
+        "cardiovascular-prevention",
+        "clinical-trials"
+      ],
+      "kind": "paper",
+      "access": "open",
+      "note": "Novartis press release, 2026-09-04. Not a peer-reviewed manuscript; hazard ratio and confidence interval were not released. Lp(a)HORIZON (NCT04023552), phase 3, n=8,323, elevated Lp(a) plus established CVD, pelacarsen vs placebo on top of guideline-directed lipid and blood-pressure therapy. Primary 4-point MACE (CV death, non-fatal MI, non-fatal stroke, urgent coronary revascularization requiring hospitalization) was not met. Lp(a) levels fell. Dual primary populations: Lp(a) >=70 mg/dL overall and >=90 mg/dL subgroup. Full data deferred to a future congress.",
+      "license": "website-tos",
+      "license_note": "Novartis / GlobeNewswire press release. Not redistributable. Summary only."
     }
   ]
 }

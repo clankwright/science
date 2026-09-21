@@ -30,6 +30,10 @@ in-vivo test bed for candidate lifespan-extending compounds.
 - [[papers/itp-epicatechin-halofuginone-mitoglitazone-2025]] — 2025 ITP
   positives: epicatechin (+~5%), halofuginone (+~9%), mitoglitazone
   (+~9%) male median lifespan; no female benefit.
+- [[papers/itp-c2022-null-lifespan-2026]] — C2022 negatives. Prior
+  male hits (astaxanthin, meclizine, mitoglitazone) did not repeat at
+  a new dose or start age. Pioglitazone from 7 months shortened
+  female median lifespan 6.2%. Early-start AKG stayed null.
 - [[topics/drug-repurposing]] candidate projects
 
 ## Open problems

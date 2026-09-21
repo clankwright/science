@@ -34,6 +34,9 @@ Computational models estimating biological age from omics data.
   clock; cell-proximity effects in mouse brain
 - [[papers/plasma-cellular-aging-proteomic-clock-2026]] — cell-type-
   resolved plasma proteomic ages of 40+ cell types in 60,542 people
+- [[papers/rentosertib-proteomic-clocks-2026]] — six proteomic clocks
+  head-to-head on a randomized IPF drug (n=42). They agreed; lung
+  function did not explain the shift.
 
 ## Cross-species
 - [[papers/universal-transcriptomic-aging-clock-2026]] — conserved

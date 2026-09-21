@@ -175,9 +175,12 @@ and is **not measured on standard lipid panels**.
 - One-time measurement is sufficient (set largely by genetics).
 - Reference: >50 mg/dL or >125 nmol/L is broadly considered
   elevated; risk gradient continues higher.
-- No approved Lp(a)-lowering drug yet; phase-3 readouts pending
-  (HORIZON, OCEAN(a), ACCLAIM-Lp(a) — see
-  [[analysis/yet-to-publish]]).
+- No approved Lp(a)-lowering drug with an events benefit.
+  HORIZON (pelacarsen, n=8,323) missed its 4-point MACE primary
+  on the 4 September 2026 topline even though Lp(a) fell
+  ([[papers/horizon-pelacarsen-topline-2026]]). The hazard ratio
+  is not public yet. OCEAN(a) and ACCLAIM-Lp(a) are still open
+  ([[analysis/yet-to-publish]]).
 - If your Lp(a) is elevated, the actionable response is more
   aggressive optimisation of every other modifiable risk factor
   (ApoB, BP, weight, fitness).
@@ -452,12 +455,14 @@ if it just happens to correlate with being healthy.
   HRs of ~1.6–2.6× for MI in the highest LPA-genotype tertile,
   independent of LDL-C and ApoB. Most common genetic CVD risk
   factor; ~20% of the general population has elevated levels.
-- **Intervention that moves it.** None directly approved as of
-  2026. Niacin lowers Lp(a) modestly but failed to reduce CV
-  events in AIM-HIGH and HPS2-THRIVE; do not use it for Lp(a).
-  Phase-3 antisense (pelacarsen) and siRNA (olpasiran,
-  lepodisiran) trials are pending — see
-  [[analysis/yet-to-publish]].
+- **Intervention that moves it.** None with an events benefit as
+  of September 2026. Niacin lowers Lp(a) modestly but failed to
+  reduce CV events in AIM-HIGH and HPS2-THRIVE; do not use it for
+  Lp(a). Pelacarsen lowered Lp(a) in HORIZON and missed 4-point
+  MACE (topline, n=8,323;
+  [[papers/horizon-pelacarsen-topline-2026]]). siRNA outcome
+  trials (olpasiran, lepodisiran) are still open
+  ([[analysis/yet-to-publish]]).
 - **Marker vs cause.** *Causal* per Mendelian randomization, but
   not yet pharmacologically actionable. Action: more aggressive
   optimisation of every other modifiable risk factor (ApoB, BP,
@@ -617,9 +622,11 @@ captured here:
   dimensions (endpoint clarity, effect size, replication,
   population, confounding, dose-response).
 - [[analysis/yet-to-publish]] — pending trial readouts the wiki
-  will ingest when they publish. The ones most likely to change a
-  recommendation here are the Lp(a)-lowering Phase 3 trials
-  (HORIZON, OCEAN(a), ACCLAIM-Lp(a)), the tirzepatide
+  will ingest when they publish. HORIZON has a negative topline
+  and did not change the "measure Lp(a), do not chase a drug"
+  line. The readouts most likely to change a recommendation now
+  are the remaining Lp(a) outcome trials (OCEAN(a),
+  ACCLAIM-Lp(a)) and the tirzepatide
   cardiovascular outcomes trial (SURMOUNT-MMO), and a putative
   trametinib + rapamycin Phase 2 combination trial.
 

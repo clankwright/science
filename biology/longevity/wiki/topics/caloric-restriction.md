@@ -17,6 +17,9 @@ topic: caloric-restriction
 - [[papers/calerie-cr-metabolomics-pca-2026]] — CALERIE-2 RCT ancillary
   metabolomics; ~25% CR stabilizes carbohydrate intermediates vs ad
   libitum rebound at 24 months.
+- [[papers/cr-biomarker-index-pooled-2026]] — seven older-adult CR
+  RCTs pooled (n=829). CRP/IL-6/cystatin C/insulin/GDF-15/TNF-R1
+  index improved. Weight loss mediated 48.5% of that effect.
 
 ## Adjacent
 - [[topics/itp-mice]], [[topics/interventions]], [[topics/mtor]]

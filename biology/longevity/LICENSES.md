@@ -20,6 +20,7 @@ per-paper before redistributing full text.
 | `buijze-2016-cold-shower-rct` | `CC-BY-4.0` | https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0161749 | PLOS ONE CC-BY-4.0; full text OA. |
 | `chemical-reprog-lifespan-2025` | `CC-BY-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC12340157/ | EMBO Mol Med (fully OA) + PMC. |
 | `clockbase-agent-2025` | `CC-BY-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC12667862/ | PMC OA primary (PMC12667862); bioRxiv preprint author-choice. |
+| `cr-biomarker-index-pooled-2026` | `CC-BY-4.0` | https://doi.org/10.1007/s11357-026-02529-9 | GeroScience fully OA, CC-BY-4.0. |
 | `ctt-2012-statins-low-risk` | `CC-BY-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC2988224/ | Lancet (CC-BY-4.0); PMC OA primary. |
 | `dr-960-mice-nature-2024` | `CC-BY-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC11485257/ | PMC author-manuscript (NIH public access); Nature version is paywalled. |
 | `epinflammage` | `CC-BY-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC12249966/ | MDPI IJMS (fully OA). |
@@ -37,6 +38,7 @@ per-paper before redistributing full text.
 | `pathwayage` | `CC-BY-4.0` | https://www.thelancet.com/journals/ebiom/article/PIIS2352-3964(25)00273-7/fulltext | Lancet eBioMedicine (fully OA). |
 | `pearl-rapamycin-2025` | `CC-BY-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC12074816/ | Frontiers in Aging + PMC; medRxiv preprint author-choice. |
 | `pedf-parabiosis-2024` | `CC-BY-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC11092633/ | PMC OA primary (PMC11092633); bioRxiv preprint author-choice. |
+| `rentosertib-proteomic-clocks-2026` | `CC-BY-4.0` | https://doi.org/10.1038/s41587-026-03286-y | Nature Biotechnology OA, CC-BY-4.0. |
 | `reprogramming-rejuv-review-ncomms-2024` | `CC-BY-4.0` | https://www.nature.com/articles/s41467-024-46020-5 | Nature Communications (fully OA). |
 | `scageclock-2026` | `CC-BY-4.0` | https://www.nature.com/articles/s41514-026-00379-5 | npj Aging (fully OA). |
 | `scimmuaging-immune-clocks-2025` | `CC-BY-4.0` | https://www.nature.com/articles/s43587-025-00819-z | Nature Aging (CC-BY-4.0); PMC OA mirror. |
@@ -59,6 +61,7 @@ per-paper before redistributing full text.
 |---|---|---|---|
 | `cappuccio-2010-sleep-mortality` | `CC-BY-NC-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC2864873/ | Sleep (Oxford) author manuscript via PMC OA. |
 | `garcia-hermoso-2018-strength-mortality` | `CC-BY-NC-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC6261449/ | Arch Phys Med Rehabil article paywalled; PMC author manuscript OA. |
+| `itp-c2022-null-lifespan-2026` | `CC-BY-NC-4.0` | https://doi.org/10.1007/s11357-026-02201-2 | GeroScience OA article is CC-BY-NC-ND-4.0; classified here as restricted (NC). |
 | `jha-2013-smoking-mortality` | `CC-BY-NC-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC3702977/ | NEJM article paywalled; PMC author manuscript OA. |
 | `klotho-skl-aav-2025` | `CC-BY-NC-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC11997498/ | Molecular Therapy article CC-BY-NC-ND-4.0 (PMC author manuscript OA); classified here as restricted (NC). |
 | `leong-2015-pure-grip-strength` | `CC-BY-NC-4.0` | https://pmc.ncbi.nlm.nih.gov/articles/PMC4470673/ | Lancet article paywalled; PMC author manuscript OA. |
@@ -100,9 +103,11 @@ per-paper before redistributing full text.
 | `fgf17-young-csf-2022` | `ARR` | https://www.nature.com/articles/s41586-022-04722-0 | Nature (main). Paywalled; no known preprint. |
 | `gpld1-tnap-brain-vasculature-2026` | `ARR` | https://www.cell.com/cell/fulltext/S0092-8674(26)00111-X | Cell (Elsevier paywall); PMC author manuscript OA (PMC13070421). |
 | `helgerud-2007-4x4-vo2max` | `ARR` | https://pubmed.ncbi.nlm.nih.gov/17414804/ | Lippincott / ACSM. Paywalled; PubMed abstract free. |
+| `horizon-pelacarsen-topline-2026` | `website-tos` | https://www.globenewswire.com/news-release/2026/09/04/3356808/0/en/novartis-announces-lp-a-horizon-phase-iii-topline-results-for-pelacarsen-in-patients-with-elevated-lp-a-and-established-cardiovascular-disease-cvd.html | Novartis / GlobeNewswire press release. Not redistributable. Summary only. |
 | `itp-epicatechin-halofuginone-mitoglitazone-2025` | `ARR` | https://doi.org/10.1007/s11357-025-01881-6 | GeroScience (Springer). Paywalled; NIH-funded ITP study, expect PMC public-access mirror. |
 | `itp-mpd-portal` | `website-tos` | https://phenome.jax.org/projects/ITP1 | Jackson Lab Mouse Phenome Database site terms. |
 | `kamstrup-2009-lpa-mendelian` | `ARR` | https://jamanetwork.com/journals/jama/fullarticle/184063 | JAMA paywalled; PubMed abstract free. |
+| `laromestrocel-frailty-rct-2026` | `ARR` | https://doi.org/10.1016/j.stem.2026.01.017 | Cell Stem Cell (Elsevier). PMC author manuscript OA (PMC13035327); journal version paywalled. |
 | `laukkanen-2015-sauna-mortality` | `ARR` | https://pubmed.ncbi.nlm.nih.gov/25705824/ | JAMA Intern Med paywalled; PubMed abstract free. No PMC OA available. |
 | `marucha-1998-stress-wound-healing` | `ARR` | https://journals.lww.com/psychosomaticmedicine/abstract/1998/05000/mucosal_wound_healing_is_impaired_by_examination.25.aspx | Psychosomatic Medicine (Wolters Kluwer) paywalled; PubMed abstract free. |
 | `mesenchymal-drift-cell-2025` | `ARR` | https://www.cell.com/cell/abstract/S0092-8674(25)00853-0 | Cell (Elsevier). Paywalled; no known preprint at time of writing. |
@@ -133,12 +138,12 @@ per-paper before redistributing full text.
 
 | Category | Count |
 |---|---|
-| Redistributable | 38 |
-| Restricted | 14 |
+| Redistributable | 40 |
+| Restricted | 15 |
 | Varies per paper | 11 |
-| Not redistributable | 29 |
+| Not redistributable | 31 |
 | Unknown | 2 |
-| **Total** | **94** |
+| **Total** | **99** |
 
 ## Safe-to-commit pipeline contract
 

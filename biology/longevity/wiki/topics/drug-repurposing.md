@@ -24,8 +24,9 @@ Finding existing drugs that can be redeployed against aging hallmarks.
 ## Recent already-FDA-approved-drug repurposing wins
 - [[papers/trametinib-rapamycin-itp-2025]] — trametinib (MEK
   inhibitor) plus rapamycin: additive +27-29% mouse lifespan.
-- [[papers/semaglutide-glp1-epigenetic-age-rct-2025]] — first GLP-1
-  agonist RCT with epigenetic-age outcomes.
+- [[papers/semaglutide-glp1-epigenetic-age-rct-2025]] — GLP-1
+  epigenetic clocks in HIV lipohypertrophy. Post hoc; the trial
+  primary was visceral fat.
 
 ## Building blocks (all public)
 - GenAge longevity-gene list

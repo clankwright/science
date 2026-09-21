@@ -10,6 +10,9 @@ into safety issues in vivo — a crucial category that's often
 under-emphasized in the hype cycle.
 
 ## In this wiki
+- [[papers/itp-c2022-null-lifespan-2026]] — pioglitazone and
+  late-start mitoglitazone shortened female mouse lifespan in the
+  ITP. Earlier male "hits" at other doses did not repeat.
 - [[papers/lipid-droplets-reprog-2025]] — in-vivo chemical
   reprogramming causes hepatic/renal lipid-droplet toxicity.
 - [[papers/mouse-strains-osk-induction-2025]] — strain-level OSKM

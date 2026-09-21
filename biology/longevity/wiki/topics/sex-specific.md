@@ -19,6 +19,9 @@ vs. female mice (and likely humans).
 - [[papers/klotho-skl-aav-2025]] — male-only longevity readout
   (female cohort confounded by ulcerative dermatitis); bone effects
   strongest in females.
+- [[papers/itp-c2022-null-lifespan-2026]] — pioglitazone and
+  late-start mitoglitazone shortened female lifespan and did not
+  help males. A dose that helps one sex can hurt the other.
 
 ## Adjacent
 - [[topics/itp-mice]], [[topics/interventions]]

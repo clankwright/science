@@ -22,9 +22,12 @@ systematically underprescribed in primary prevention.
 - [[papers/kamstrup-2009-lpa-mendelian]] — Lp(a) is causal for MI
   via Mendelian randomization across 3 Copenhagen cohorts. Acts
   independently of LDL-C and ApoB. Measure once in a lifetime.
-  No approved Lp(a)-lowering drug yet; phase 3 trials pending
-  (HORIZON, OCEAN(a), ACCLAIM-Lp(a) — see
-  [[analysis/yet-to-publish]]).
+- [[papers/horizon-pelacarsen-topline-2026]] — first outcomes test
+  of drug lowering. Pelacarsen missed 4-point MACE (n=8,323,
+  topline 4 Sep 2026) even though Lp(a) fell. Hazard ratio not yet
+  published. OCEAN(a) and ACCLAIM-Lp(a) are still open
+  ([[analysis/yet-to-publish]]). No approved Lp(a) drug with an
+  events benefit.
 
 ## Lipids: the intervention works
 - [[papers/ctt-2012-statins-low-risk]] — Cholesterol Treatment

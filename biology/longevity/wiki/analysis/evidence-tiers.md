@@ -93,6 +93,11 @@ tier reached by *any* trial of that intervention, not an average.
 - **Blood pressure control to <120 SBP** in non-diabetic
   hypertensives. [[papers/sprint-2015-intensive-bp]].
 - **Statin therapy** for LDL-C lowering. [[papers/ctt-2012-statins-low-risk]].
+- **Pelacarsen for Lp(a)** (HORIZON topline, n=8,323, 4-point MACE).
+  [[papers/horizon-pelacarsen-topline-2026]]. Tier 7, **primary
+  endpoint negative**. Press release only; hazard ratio not yet
+  published. Genetic causality of Lp(a) is a separate claim
+  ([[papers/kamstrup-2009-lpa-mendelian]]).
 - **Resistance training** for lean mass / strength /
   all-cause mortality. [[papers/saeidifard-2019-resistance-mortality]],
   [[papers/garcia-hermoso-2018-strength-mortality]].
@@ -103,9 +108,16 @@ tier reached by *any* trial of that intervention, not an average.
 
 ### Tier 6 (Phase 2/3 RCT, surrogate endpoint)
 - **GLP-1 agonists** for biological age / metabolic markers.
-  [[papers/semaglutide-glp1-epigenetic-age-rct-2025]]. (Cardiovascular
-  hard-endpoint RCTs separately push GLP-1s closer to T7 for the
-  CV indication.)
+  [[papers/semaglutide-glp1-epigenetic-age-rct-2025]]. Clocks were
+  post hoc, not the trial primary. (Cardiovascular hard-endpoint
+  RCTs separately push GLP-1s closer to T7 for the CV indication.)
+- **Allogeneic mesenchymal stem cells (laromestrocel)** for frailty
+  walk distance. [[papers/laromestrocel-frailty-rct-2026]]. Phase
+  2b, n=148. **Six-month pairwise primary not met** (+41.3 m,
+  p=0.0635). Month 9 contrast +63.4 m. Not a mortality endpoint.
+- **Caloric restriction** on a six-marker blood index in older
+  adults. [[papers/cr-biomarker-index-pooled-2026]]. Pooled RCTs,
+  n=829. Index improved; about half via weight loss. Not mortality.
 - **Vitamin D supplementation** in non-deficient adults — null on
   cancer, CVD, mortality. [[papers/vital-2019-vitd-omega3]].
   Tier 6, **negative result.**
@@ -126,6 +138,9 @@ tier reached by *any* trial of that intervention, not an average.
   endpoints.**
 - **TPE + IVIG** for biological age clocks.
   [[papers/tpe-ivig-biological-age-rct-2025]].
+- **Rentosertib** proteomic clocks in IPF. n=42 ancillary analysis.
+  [[papers/rentosertib-proteomic-clocks-2026]]. Six clocks agreed.
+  Not the trial primary.
 
 ### Tier 3-4 (replicated mouse / non-human primate)
 - **Rapamycin** (mouse lifespan): T3 ITP-grade.
@@ -137,6 +152,11 @@ tier reached by *any* trial of that intervention, not an average.
   awaiting replication).
 - **Caloric restriction** (rhesus): T4 lifespan/healthspan.
 - **17α-estradiol, acarbose** (mouse lifespan): T3 ITP-grade.
+- **Astaxanthin, meclizine, late-start mitoglitazone, pioglitazone,
+  early-start alpha-ketoglutarate** (C2022): T3, **no lifespan
+  extension**. [[papers/itp-c2022-null-lifespan-2026]]. Pioglitazone
+  shortened female lifespan. A prior male hit at a different dose
+  or start age does not carry over.
 - **Klotho gene therapy** (mouse): T2-T3.
   [[papers/klotho-skl-aav-2025]].
 

@@ -41,8 +41,15 @@ first-order modifier of pharmacological lifespan extension.
 - Mitoglitazone: +~9% male median lifespan (insulin-sensitizer class).
 - No lifespan benefit in females for any of the three.
 - UM-HET3 mice, three-site replication.
+- The male mitoglitazone hit did not repeat when the same program
+  started the drug at 18 months instead of 7 months, and that later
+  start shortened female lifespan
+  ([[papers/itp-c2022-null-lifespan-2026]]). Dose and start age are
+  part of the result, not footnotes.
 
 ## Related
+- [[papers/itp-c2022-null-lifespan-2026]] - C2022: late-start
+  mitoglitazone did not extend male lifespan and harmed females.
 - [[papers/itp-nia]] - ITP flagship lifespan data.
 - [[papers/trametinib-rapamycin-itp-2025]] - additive MEK+mTOR ITP combo.
 - [[papers/itp-sex-specific-2025]] - sex bias across ITP interventions.

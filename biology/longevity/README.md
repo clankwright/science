@@ -9,9 +9,9 @@ computer-scientist contributor.
 consistent. No database, no server, no query CLI — the wiki *is* the
 interface.
 
-**Current coverage:** 75 curated sources, 54 topics, 2 analyses
-(tier ranking + evidence-tier rubric), 132 wiki pages, ~1100
-wikilink edges.
+**Current coverage:** 99 curated sources, 55 topics, 4 analyses,
+159 wiki pages, about 1400 wikilink edges. Start at
+[`recommendations.md`](recommendations.md).
 
 ## Where to start reading
 

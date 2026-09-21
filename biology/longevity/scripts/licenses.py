@@ -168,6 +168,11 @@ LICENSE_MAP: dict[str, tuple[str, str]] = {
     "sirt6-chromatin-liver-rejuvenation-2026": ("CC-BY-4.0", "Nature Communications (fully OA)."),
     "nad-supplementation-aging-systematic-review-2026": ("ARR", "Elsevier (Ageing Research Reviews). Not redistributable."),
     "calerie-cr-metabolomics-pca-2026": ("preprint-author-choice", "medRxiv preprint; verify license on abstract page."),
+    "itp-c2022-null-lifespan-2026": ("CC-BY-NC-4.0", "GeroScience OA article is CC-BY-NC-ND-4.0; classified here as restricted (NC)."),
+    "laromestrocel-frailty-rct-2026": ("ARR", "Cell Stem Cell (Elsevier). PMC author manuscript OA (PMC13035327); journal version paywalled."),
+    "cr-biomarker-index-pooled-2026": ("CC-BY-4.0", "GeroScience fully OA, CC-BY-4.0."),
+    "rentosertib-proteomic-clocks-2026": ("CC-BY-4.0", "Nature Biotechnology OA, CC-BY-4.0."),
+    "horizon-pelacarsen-topline-2026": ("website-tos", "Novartis / GlobeNewswire press release. Not redistributable. Summary only."),
 }
 
 

@@ -41,6 +41,8 @@ Follow in order; each step assumes the previous one.
   cross-mammal transcriptomic age and mortality clocks.
   [[papers/plasma-cellular-aging-proteomic-clock-2026]]: cell-type-
   resolved plasma proteomic ages of 40+ cell types in 60,542 people.
+  [[papers/rentosertib-proteomic-clocks-2026]]: six proteomic clocks
+  on a randomized IPF drug, n=42.
 
 ### 3. What we intervene with
 - [[topics/reprogramming]] (umbrella) then
@@ -65,7 +67,9 @@ Follow in order; each step assumes the previous one.
 - [[topics/caloric-restriction]]: [[papers/dr-960-mice-nature-2024]]
   is the flagship DO-mouse study; human longitudinal evidence in
   [[papers/lifestyle-atlas-tirolgesund-2025]]; CALERIE-2 RCT
-  metabolomics in [[papers/calerie-cr-metabolomics-pca-2026]].
+  metabolomics in [[papers/calerie-cr-metabolomics-pca-2026]];
+  pooled older-adult CR biomarker index in
+  [[papers/cr-biomarker-index-pooled-2026]].
 - [[topics/mtor]] (now: [[papers/trametinib-rapamycin-itp-2025]]
   additive MEK+mTOR), [[topics/nad-mitophagy]],
   [[topics/gene-therapy]] (incl. [[papers/klotho-skl-aav-2025]]
@@ -89,7 +93,9 @@ Follow in order; each step assumes the previous one.
   [[papers/itp-mpd-portal]]: the NIH Interventions Testing
   Program, gold-standard mouse lifespan data. New positives:
   [[papers/itp-epicatechin-halofuginone-mitoglitazone-2025]]
-  (epicatechin/halofuginone/mitoglitazone, male-only).
+  (epicatechin/halofuginone/mitoglitazone, male-only). Dose and
+  start-age retests that did not repeat:
+  [[papers/itp-c2022-null-lifespan-2026]].
 - [[topics/uk-biobank]]: human-scale cohort behind most large
   clock training sets. New parallel UKB analysis:
   [[papers/plasma-proteomics-brain-immune-2025]] (brain and immune
@@ -97,7 +103,12 @@ Follow in order; each step assumes the previous one.
 - [[topics/clinical-trials]], [[topics/benchmarks]]: how
   interventions graduate from models to humans. Recent RCTs:
   [[papers/tpe-ivig-biological-age-rct-2025]] (TPE+IVIG),
-  [[papers/semaglutide-glp1-epigenetic-age-rct-2025]] (GLP-1).
+  [[papers/semaglutide-glp1-epigenetic-age-rct-2025]] (GLP-1 clocks,
+  post hoc),
+  [[papers/laromestrocel-frailty-rct-2026]] (stem cells, frailty
+  walk distance),
+  [[papers/horizon-pelacarsen-topline-2026]] (Lp(a) lowering,
+  MACE missed).
 - Genome-wide perturbation training data:
   [[papers/x-atlas-orion-perturbseq-2025]].
 
@@ -110,8 +121,9 @@ Follow in order; each step assumes the previous one.
   dimensions (endpoint clarity, effect size, replication,
   population, confounding, dose-response).
 - [[analysis/yet-to-publish]]: pending trial readouts the wiki will
-  ingest when they publish — Lp(a)-lowering Phase 3 (HORIZON,
-  OCEAN(a), ACCLAIM-Lp(a)), tirzepatide CV (SURMOUNT-MMO),
+  ingest when they publish. HORIZON topline is in and negative
+  ([[papers/horizon-pelacarsen-topline-2026]]). Still open:
+  OCEAN(a), ACCLAIM-Lp(a), tirzepatide CV (SURMOUNT-MMO),
   trametinib+rapamycin combo, anti-IL-11 human, klotho s-KL,
   partial-reprogramming FIH, more.
 - [[analysis/intervention-impact-ranking]]: top-20 longevity

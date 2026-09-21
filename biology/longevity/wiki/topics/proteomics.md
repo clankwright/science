@@ -13,6 +13,8 @@ topic: proteomics
   predictors.
 - [[papers/nunez2024-open-competition]] — proteomic + methylation
   competition dataset.
+- [[papers/rentosertib-proteomic-clocks-2026]] — six clocks on one
+  randomized drug; agreement across clocks, dissociation from FVC.
 
 ## Adjacent
 - [[topics/uk-biobank]], [[topics/aging-clocks]]

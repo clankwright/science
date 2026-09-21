@@ -9,6 +9,8 @@ Drug, diet, or genetic manipulations that extend lifespan or healthspan.
 
 ## Canonical testbed
 - [[papers/itp-nia]], [[papers/itp-mpd-portal]]
+- [[papers/itp-c2022-null-lifespan-2026]] — dose and start age can
+  erase a prior ITP hit, and can shorten female lifespan.
 
 ## Meta-analytic reanalyses
 - [[papers/itp-sex-specific-2025]]

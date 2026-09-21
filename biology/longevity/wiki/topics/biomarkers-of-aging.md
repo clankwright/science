@@ -20,6 +20,9 @@ transcriptomic, phenotypic) that track or predict biological aging.
   organ-specific proteomic clocks
 - [[papers/plasma-proteomics-brain-immune-2025]] — parallel UKB
   analysis (44,498 participants); brain + immune ages dominate.
+- [[papers/cr-biomarker-index-pooled-2026]] — TAME-style six-marker
+  index (CRP, IL-6, cystatin C, insulin, GDF-15, TNF-R1) moved by
+  CR in 829 older adults; half via weight loss.
 
 ## Foundation-model biomarker work
 - [[papers/longevity-llm-2026]] — LLM that predicts age from

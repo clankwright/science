@@ -1,26 +1,30 @@
 ---
 id: semaglutide-glp1-epigenetic-age-rct-2025
 title: "Semaglutide slows epigenetic aging in people with HIV-associated lipohypertrophy: evidence from a randomized controlled trial"
-year: 2025
-venue: "medRxiv 2025.07.09.25331038"
-url: https://www.medrxiv.org/content/10.1101/2025.07.09.25331038v1
+year: 2026
+venue: "Nature Communications"
+url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13381876/
+alt_url: https://www.medrxiv.org/content/10.1101/2025.07.09.25331038v1
 access: open
 kind: paper
 topics: [clinical-trials, drug-repurposing, aging-clocks, epigenetics, interventions, metabolomics]
 evidence_tier: T6
-endpoint: primary_met
+endpoint: secondary_only
 
 ---
 
-# First RCT of GLP-1 agonist with epigenetic-age outcomes
+# GLP-1 epigenetic-age analysis: post hoc on an HIV fat trial
 
 ## Summary
-**32-week double-blind RCT** of **semaglutide vs. placebo** in adults
-with HIV-associated lipohypertrophy (semaglutide n=45, placebo n=39).
-Multiple epigenetic clocks moved in the **rejuvenation direction**:
-**PCGrimAge -3.1 yr, GrimAgeV2 -2.3 yr, PhenoAge -4.9 yr, DunedinPACE
-~9% slower**. Multi-system organ-clock improvement (inflammation,
-brain, cardiovascular, hepatic, renal axes).
+Published 19 May 2026 in Nature Communications (PMC13381876), from the
+medRxiv preprint. **32-week double-blind RCT** of **semaglutide vs.
+placebo** in adults with HIV-associated lipohypertrophy (semaglutide
+n=45, placebo n=39; NCT04019197). The parent trial's primary endpoint
+was visceral adipose tissue. Epigenetic age was **not pre-specified**.
+In the post hoc methylation analysis, clocks moved in the
+**rejuvenation direction**: **PCGrimAge -3.1 yr, GrimAgeV2 -2.3 yr,
+PhenoAge -4.9 yr, DunedinPACE about 9% slower**. Organ clocks for
+inflammation, brain, and heart moved the same way.
 
 ## Why it matters
 GLP-1 agonists (semaglutide, tirzepatide) are the most consequential
@@ -41,12 +45,13 @@ metformin and rapamycin ([[papers/pearl-rapamycin-2025]],
   biological age, so absolute effect sizes may not transfer.
 
 ## Caveats
-- Specific population (HIV-associated metabolic syndrome).
+- Epigenetic aging was exploratory. Do not describe this as a trial
+  that met a biological-age primary endpoint.
+- Specific population (HIV-associated lipohypertrophy).
 - Weight loss confounds biological-age improvement; needs
   weight-loss-matched comparator to disentangle.
-- Preprint — peer review pending.
-- Only a single trial; needs replication in healthy or general
-  metabolic cohorts.
+- Peer-reviewed as of May 2026. Still one trial. Needs replication
+  outside HIV.
 
 ## Related
 - [[papers/select-2023-semaglutide-cv-outcomes]] — SELECT trial:

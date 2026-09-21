@@ -8,6 +8,19 @@ topic: clinical-trials
 Human RCTs testing interventions with aging-related endpoints.
 
 ## Recent readouts
+- [[papers/horizon-pelacarsen-topline-2026]] — Lp(a)HORIZON topline
+  (4 Sep 2026): pelacarsen lowered Lp(a) and missed 4-point MACE in
+  8,323 patients. Press release; hazard ratio not yet public.
+- [[papers/laromestrocel-frailty-rct-2026]] — phase 2b allogeneic
+  MSC infusion, n=148 frailty. Six-month pairwise walk-distance
+  primary missed (+41.3 m, p=0.0635). Dose-response at 6 months
+  was significant. Month 9 contrast +63.4 m (p=0.0077) is the
+  abstract headline.
+- [[papers/rentosertib-proteomic-clocks-2026]] — six proteomic clocks
+  on a 42-person subset of a 12-week IPF phase 2a. Clocks agreed;
+  not the trial primary.
+- [[papers/cr-biomarker-index-pooled-2026]] — seven CR RCTs, n=829.
+  Six-marker index improved; about half the effect was weight loss.
 - [[papers/pearl-rapamycin-2025]] — rapamycin healthspan RCT, PEARL
 - [[papers/urolithin-a-immune-2025]] — urolithin A mitophagy /
   immune aging
@@ -19,8 +32,10 @@ Human RCTs testing interventions with aging-related endpoints.
   biological age vs sham (positive RCT).
 - [[papers/plasmapheresis-aging-trial-2025]] — plasmapheresis-without-
   IVIG, no rejuvenation (negative result).
-- [[papers/semaglutide-glp1-epigenetic-age-rct-2025]] — first GLP-1
-  agonist RCT with epigenetic-age outcomes.
+- [[papers/semaglutide-glp1-epigenetic-age-rct-2025]] — GLP-1
+  epigenetic clocks in HIV lipohypertrophy. Post hoc, not the
+  trial primary (visceral fat). Published Nature Communications
+  2026.
 - [[papers/select-2023-semaglutide-cv-outcomes]] — SELECT trial
   (n=17,604, ~40 mo): semaglutide 2.4 mg/week cuts MACE 20%
   in obese non-diabetic adults with prior CVD.
@@ -41,8 +56,9 @@ Human RCTs testing interventions with aging-related endpoints.
 
 ## Pending readouts
 - [[analysis/yet-to-publish]] — running list of trials to ingest
-  when they read out (Lp(a) lowering, tirzepatide CV, partial
-  reprogramming FIH, klotho human, etc.).
+  when they read out. HORIZON topline is in (negative). Still open:
+  OCEAN(a), ACCLAIM-Lp(a), tirzepatide CV, partial reprogramming
+  FIH, klotho human.
 - [[papers/lifestyle-atlas-tirolgesund-2025]] — TirolGESUND
   intermittent-fasting / smoking-cessation multi-omic atlas.
 

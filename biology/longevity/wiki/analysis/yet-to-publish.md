@@ -19,24 +19,27 @@ itself evidence. When a paper publishes, move it from this list into
 ### Lp(a)-targeted lowering trials (cardiovascular hard endpoints)
 The genetic evidence for Lp(a) causing CVD
 ([[papers/kamstrup-2009-lpa-mendelian]]) is decades old, but no
-approved drug specifically lowers Lp(a). The current generation of
-antisense and siRNA Lp(a)-lowering therapies are testing whether
-pharmacologically lowering Lp(a) reduces MACE.
+approved drug specifically lowers Lp(a) with an events benefit.
+The first outcomes test has a topline, and it is negative.
 
-- **HORIZON** (pelacarsen, Novartis, NCT04023552). Phase 3 in
-  patients with established CVD and elevated Lp(a). Primary
-  endpoint MACE; readout expected 2025.
+- **HORIZON** (pelacarsen, Novartis, NCT04023552) read out on
+  4 September 2026. Topline: primary 4-point MACE not met in 8,323
+  patients, despite lower Lp(a). Ingested as
+  [[papers/horizon-pelacarsen-topline-2026]]. The hazard ratio is
+  not public. Replace that page when the congress or journal
+  manuscript appears.
 - **OCEAN(a)-Outcomes** (olpasiran, Amgen, NCT05581303). Phase 3
   in established ASCVD with Lp(a) ≥200 nmol/L. Primary endpoint
-  MACE; readout expected 2026–2027.
+  MACE. Still pending. A different drug and a higher Lp(a) floor
+  than HORIZON, so a HORIZON miss does not settle it.
 - **ACCLAIM-Lp(a)** (lepodisiran, Lilly, NCT06292013). Phase 3
-  cardiovascular outcomes for the Lilly siRNA candidate.
+  cardiovascular outcomes for the Lilly siRNA candidate. Still
+  pending.
 
-If any of these reads out positive, Lp(a) lowering becomes the
-fourth modifiable lipid lever (after LDL-C, HDL-C management,
-triglycerides). If they read out null, the niacin / cholesteryl-
-ester transfer protein pattern repeats and Lp(a) joins the list of
-plausibly-causal-but-not-pharmacologically-actionable risk factors.
+If a remaining trial reads out positive, Lp(a) lowering can still
+become a modifiable lipid lever. If they also read out null, the
+niacin / cholesteryl-ester transfer protein pattern repeats and
+Lp(a) stays causal and not pharmacologically actionable.
 
 ### GLP-1 / GIP cardiovascular outcomes (tirzepatide and beyond)
 - **SURMOUNT-MMO** (tirzepatide, Lilly, NCT05556512). MMO
