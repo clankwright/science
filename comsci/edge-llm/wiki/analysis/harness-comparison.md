@@ -2,7 +2,7 @@
 
 > **Summary:** Five harnesses considered: Claude Code (the target), aider, Cline, Continue, Goose. For local 4 GB-class models, **the binding constraint is tool-call format conformance**, not raw IQ. Cline + a model fine-tuned for Cline's exact format is the most direct local Claude-Code analog. aider gives the cleanest published benchmark (Aider polyglot edit-correctness column).
 
-**Sources:** [harnesses/claude-code.md](../harnesses/claude-code.md), [harnesses/aider.md](../harnesses/aider.md), [harnesses/cline-continue-goose.md](../harnesses/cline-continue-goose.md), [training/slm-agentic-tool-calling.md](../training/slm-agentic-tool-calling.md), [benchmarks/aider-polyglot.md](../benchmarks/aider-polyglot.md), [benchmarks/bfcl.md](../benchmarks/bfcl.md)
+**Sources:** [harnesses/claude-code.md](../harnesses/claude-code.md), [harnesses/aider.md](../harnesses/aider.md), [harnesses/cline-continue-goose.md](../harnesses/cline-continue-goose.md), [training/slm-agentic-tool-calling.md](../training/slm-agentic-tool-calling.md), [benchmarks/aider-polyglot.md](../benchmarks/aider-polyglot.md), [benchmarks/bfcl.md](../benchmarks/bfcl.md), [benchmarks/harness-sensitivity.md](../benchmarks/harness-sensitivity.md), [training/frognano.md](../training/frognano.md)
 
 ---
 
@@ -76,6 +76,15 @@ See [contribution roadmap](contribution-roadmap.md) (pending Phase 5) for the co
 | [LiveCodeBench](../benchmarks/livecodebench.md) | Contamination-free raw coding |
 
 For Phase-5 evaluation of "is the local-fine-tuned model ready," the diagnostic stack is: BFCL v4 → Aider polyglot edit column → SWE-Bench Lite. Pass all three with respectable margins, and Claude-Code-equivalent performance on a 4 GB model becomes plausible.
+
+## Tight context changes the ranking (August-September 2026)
+
+Two measurements say format conformance is not the only harness lever once the window is laptop-sized.
+
+- [Harness sensitivity](../benchmarks/harness-sensitivity.md): same weights, same tools. Shortening old tool results (no summary model) raises complete solutions from 43 to 72 on a 169-task SWE-bench Verified cohort at 20,480 tokens. At 262,144 tokens the gap is gone. The models are 27B-35B class; the window is the 4 GB one.
+- [FrogNano](../training/frognano.md): on Qwen3.5-4B, switching from R2E-Gym to a five-tool Claude-Code-like schema moves SWE-bench Verified from 8.3% to 37.2% before any RL. A larger model (MiniMax-M2.5) scores 66.5% on both.
+
+Cline-format SFT is still the right bet for tool-call conformance. View policy (what old tool output the model is allowed to see) is now a separate, zero-training lever, and it should be scored at 16k-32k, not at the model's advertised context.
 
 ## See Also
 

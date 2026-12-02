@@ -2,7 +2,7 @@
 
 > **Summary:** Speculative decoding adds the draft model's footprint to VRAM. At 4 GB the budget is brutal: full separate draft models (e.g., 1B draft + 7B target) don't fit. **EAGLE-3-style auxiliary draft heads (single layer + LM head, ~ 200-500 MB) are the practical default.** The 2026 stack composes Saguaro (parallel scheduling), MoE-Spec (expert budgeting), and emerging block-diffusion drafters (DDTree).
 
-**Sources:** [techniques/eagle-3.md](../techniques/eagle-3.md), [techniques/saguaro-ssd.md](../techniques/saguaro-ssd.md), [techniques/ddtree.md](../techniques/ddtree.md), [techniques/moe-spec.md](../techniques/moe-spec.md), [analysis/four-gb-budget-math.md](four-gb-budget-math.md)
+**Sources:** [techniques/eagle-3.md](../techniques/eagle-3.md), [techniques/saguaro-ssd.md](../techniques/saguaro-ssd.md), [techniques/ddtree.md](../techniques/ddtree.md), [techniques/dspark.md](../techniques/dspark.md), [techniques/moe-spec.md](../techniques/moe-spec.md), [analysis/four-gb-budget-math.md](four-gb-budget-math.md)
 
 ---
 
@@ -33,7 +33,11 @@ Medusa, lookahead, and Jacobi-style decoders add multiple LM heads to the *targe
 [DDTree](../techniques/ddtree.md) (April 2026) uses a block-diffusion drafter (DFlash) that generates an entire draft block in one forward pass, beating autoregressive drafters like EAGLE-3.
 
 - **Pros:** Better acceptance / throughput than EAGLE-3. Tree-structured drafts via best-first heap.
-- **Cons:** New (April 2026), tooling not yet mature. VRAM footprint comparison vs EAGLE-3 not yet published.
+- **Cons:** New (April 2026). llama.cpp now has a `draft-dflash` type (see [llama.cpp](../runtimes/llama-cpp.md)); a VRAM comparison vs EAGLE-3 is still unpublished.
+
+### DSpark (July 2026)
+
+[DSpark](../techniques/dspark.md) keeps the parallel block draft and adds a one-step sequential head so later tokens in the block condition on the tokens just sampled. On Qwen3-4B, accepted length is 30.9% above a matched Eagle3 and 16.3% above a matched DFlash (temperature 1.0, fixed block, confidence scheduler off). A 2-layer DSpark beats a 5-layer DFlash, so the draft can stay small. llama.cpp exposes `draft-dspark`. No laptop tok/s yet. MTP heads already inside [Qwen3.5-4B](../models/qwen3-5.md) remain the zero-extra-weight default when the draft checkpoint does not fit.
 
 ## Composition: Saguaro
 

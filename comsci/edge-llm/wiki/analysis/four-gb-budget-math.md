@@ -100,6 +100,14 @@ After subtracting 700 MB for activations + workspace, **3.3 GB available for wei
 4. **MoE (Qwen3-Coder-Next, Gemma-4-26B-A4B) is feasible only via offload.** Active 3-4 B fits; total 26-80 B does not. The [DALI](../runtimes/dali-moe.md) + [FlashMoE](../runtimes/flashmoe.md) + [MoE-Spec](../techniques/moe-spec.md) stack is the deployment path.
 5. **DS-R1-Distill-Qwen-7B is just over budget** at Q4. Either downsize to the 1.5B distill, switch to Phi-4-mini-reasoning (claimed equivalent at 3.8B), or accept partial CPU offload.
 
+## September 2026 candidates
+
+No new measured (quant, context) VRAM tuple arrived with the September ingest. What changed is which checkpoints are worth measuring:
+
+- [Qwen3.5-4B](../models/qwen3-5.md): 8 full-attention blocks out of 32, MTP in the checkpoint. Card does not publish a GGUF size. This is the base [FrogNano](../training/frognano.md) scores at 61.5% SWE-bench Verified (eval context 131k, which is not a 4 GB KV cache; self-summary compaction matched that score at 64k).
+- [LFM2.5-2.6B](../models/lfm2-5.md): vendor CPU decode under 2.5 GB (precision not stated) at 220 tok/s on an M5 Max. Not the same as the older LFM2-2.6B row in the table above.
+- [Nemotron 3.5 Lightning](../models/nemotron-3-5-lightning.md): 30B total / 3B active. Card deployment is a DGX Spark or an H100. Active-parameter count does not make it a 4 GB model.
+
 ## See Also
 
 - [Quant-vs-capability frontier](quant-vs-capability-frontier.md)

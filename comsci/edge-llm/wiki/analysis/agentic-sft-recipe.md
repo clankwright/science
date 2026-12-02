@@ -33,7 +33,7 @@ Use Claude Code (or aider with `--model claude-sonnet-4-6`) to solve each issue 
 
 **Cost estimate:** ~ $0.05-0.15 per session × 5,000 sessions = $250-750. Expensive but cap-able.
 
-**Mitigation:** Replay on cheaper models for half the corpus (Haiku 4.5, GPT-4o-mini), keep frontier-quality only for hard cases.
+**Mitigation:** Replay on cheaper models for half the corpus (Haiku 4.5, GPT-4o-mini), keep frontier-quality only for hard cases. As of December 2026, open-weight DeepSeek V4.1 Flash ($0.60 per AA index task, $0.003/M cached input off-peak) is a cheaper candidate: see [open-weight API economics](open-weight-api-economics.md).
 
 ## Step 3: Filter
 
@@ -113,6 +113,7 @@ For a solo-dev publication:
 ## See Also
 
 - [Contribution roadmap](contribution-roadmap.md)
+- [Open-weight API economics](open-weight-api-economics.md)
 - [Harness eval suite design](harness-eval-suite-design.md)
 - [Quant-vs-capability frontier](quant-vs-capability-frontier.md)
 - [SLMQuant](../techniques/slmquant.md)

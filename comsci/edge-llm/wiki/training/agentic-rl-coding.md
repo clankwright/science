@@ -2,7 +2,7 @@
 
 > **Summary:** Four 2025-2026 papers that together define the modern recipe for RL-training a small coder model: [DeepSWE](https://www.together.ai/blog/deepswe) (pure RL, open weights/data/code), Self-Play SWE-RL (self-generated bug-injection task distribution), SWE-RM (execution-free reward model), SWE-TRACE (rubric-based process reward model + heuristic test-time scaling). The combination is the most plausible path for a solo dev to RL-tune a 3B-7B coder without a research-lab compute budget.
 
-**Sources:** [raw/agentic-rl-recipes-2026.md](../../raw/agentic-rl-recipes-2026.md), [raw/swe-bench-evolution-2026.md](../../raw/swe-bench-evolution-2026.md)
+**Sources:** [raw/agentic-rl-recipes-2026.md](../../raw/agentic-rl-recipes-2026.md), [raw/swe-bench-evolution-2026.md](../../raw/swe-bench-evolution-2026.md), [raw/frognano.md](../../raw/frognano.md)
 
 ---
 
@@ -57,6 +57,10 @@ Cost estimate (Path 1 in [contribution-roadmap.md](../analysis/contribution-road
 - [ToolACE](toolace.md): tool-call data pipeline; pairs with any RL recipe.
 - Agent-RLVR (arXiv:2506.11425): RLVR for SWE agents using guidance plus environment rewards. Predecessor to Self-Play SWE-RL.
 - [SLM agentic tool-calling](slm-agentic-tool-calling.md): the format-conformance bottleneck that all of this is ultimately trying to fix.
+
+## FrogNano (September 2026): the 4B data point
+
+[FrogNano](frognano.md) is the recipe above, run at 4B, with two substitutions. Tasks come from an online synthesizer aimed at the current policy's learnability frontier, not only from self-play bug injection. The harness (Leaf) is part of the training setup, not a detail added at eval: the same base scores 8.3% SWE-bench Verified in R2E-Gym and 37.2% in Leaf before RL, then 61.5% after five RL iterations. No teacher trajectories. The compute (2 train GPUs, 6 rollout GPUs) is above the solo budget in the [roadmap](../analysis/contribution-roadmap.md); the filter and the tool schema are what a smaller run can copy.
 
 ## See Also
 

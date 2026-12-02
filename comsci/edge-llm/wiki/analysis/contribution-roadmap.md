@@ -42,11 +42,21 @@ The May 2026 ingest of 13 cutting-edge 2026 papers shifted the ranking. Summary 
 2. **Path 7** (harness-side filesystem-tool optimization) OR **Path 4** (DEER/VSD coder drafter); both are genuinely contributable and not yet shipped.
 3. **Path 1** (expanded SFT+RL recipe).
 
+## September 2026 note
+
+Three results land on the same ranking. They do not reorder it.
+
+- [FrogNano](../training/frognano.md) (2026-09-07) takes [Qwen3.5-4B](../models/qwen3-5.md) to 61.5% SWE-bench Verified with synthetic-task RL and no teacher. The run is 8 GPUs and no checkpoint is released. Copy the harness (Leaf: 8.3% to 37.2% before any RL) and the learnability filter, not the cluster.
+- [Harness sensitivity](../benchmarks/harness-sensitivity.md) (2026-08-26): shortening old tool results, with no second model, moves a 20,480-token Verified cohort from 43 to 72 solved tasks. At 262k tokens the gap is gone. That is Path 7 evidence at the context length a 4 GB GPU actually has. The weights in that paper are 27B-35B class.
+- [DSpark](../techniques/dspark.md) (July 2026) beats a matched Eagle3 by 30.9% accepted length on Qwen3-4B, and llama.cpp already has `draft-dspark`. Add it to Path 4's candidate list next to DEER and VSD.
+
+[Nemotron 3.5 Lightning](../models/nemotron-3-5-lightning.md) (52.8% Verified, NVFP4) is a 30B/3B-active model whose card targets a DGX Spark or an H100. It is a reference point, not a 4 GB candidate. [LFM2.5-2.6B](../models/lfm2-5.md) is the new on-device tool-use model that does fit; Liquid says coding is its weak side.
+
 ---
 
 ## Path 1 (highest leverage): Agentic-format SFT + RL recipe
 
-**Hypothesis:** Targeted SFT on a 1-3B base with the *exact* tool-call format of a deployment harness (Cline / aider / Goose) closes the gap to much larger models on agentic-coding metrics. Direct evidence: [350M tool-calling paper](../training/slm-agentic-tool-calling.md) shows it works at 350M. **2026 update:** an RL phase on top of SFT is now within solo-dev reach via the recipe in [agentic-rl-coding](../training/agentic-rl-coding.md).
+**Hypothesis:** Targeted SFT on a 1-3B base with the *exact* tool-call format of a deployment harness (Cline / aider / Goose) closes the gap to much larger models on agentic-coding metrics. Direct evidence: [350M tool-calling paper](../training/slm-agentic-tool-calling.md) shows it works at 350M. **2026 update:** an RL phase on top of SFT is now within solo-dev reach via the recipe in [agentic-rl-coding](../training/agentic-rl-coding.md). **September 2026:** [FrogNano](../training/frognano.md) is the existence proof at 4B (61.5% SWE-bench Verified, no teacher distillation). Its training cluster is not the solo budget; its Leaf tool schema and learnability-frontier task filter are.
 
 **Concrete plan (SFT phase):**
 
@@ -163,6 +173,8 @@ The May 2026 ingest of 13 cutting-edge 2026 papers shifted the ranking. Summary 
 **Total cost:** $0 compute (work is harness-side). **Time:** 6-10 weeks.
 
 **Why it's load-bearing:** Zero training cost, scales across every model release, harness-resident contribution that maintainers welcome. Probably the highest leverage-per-dollar path in the wiki for an experienced developer.
+
+**September 2026 evidence:** [Harness sensitivity](../benchmarks/harness-sensitivity.md) measures a narrower version of this path (mechanical shortening of old tool results, plus a stall detector) and finds the gain only under a 20k window. [FrogNano](../training/frognano.md) finds a larger one from the tool schema itself, on a 4B. Both say the next harness PR should be scored at a laptop context length, not at 128k.
 
 ---
 

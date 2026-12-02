@@ -1,6 +1,6 @@
 # Edge-LLM Knowledge Base
 
-> SOTA in small/edge LLMs, scoped to running an agentic coding harness on 4 GB VRAM. Last updated: 2026-07-06. 70 articles compiled from 54 source extracts (cutting-edge 2026 work weighted; foundational reference where needed).
+> SOTA in small/edge LLMs, scoped to running an agentic coding harness on 4 GB VRAM. Last updated: 2026-12-02. 76 articles compiled from 63 source extracts (cutting-edge 2026 work weighted; foundational reference where needed).
 
 ## Goal
 
@@ -9,13 +9,15 @@ Compile what's needed to make an informed choice about (model × quant × runtim
 ## Models
 
 - [Qwen3-Coder-Next](models/qwen3-coder-next.md): 80B-total / 3B-active MoE for coding agents (Feb 2026). Trained on verifiable coding tasks with executable environments via mid-training + RL. The canonical 2026 reference for "agentic-coder MoE."
+- [Qwen3.5 small](models/qwen3-5.md): March 2026. 4B hybrid (24 Gated DeltaNet + 8 attention), 262K context, MTP in-checkpoint. Card: LiveCodeBench v6 55.8, BFCL-V4 50.3. Base for FrogNano.
 - [Gemma 4](models/gemma-4.md): Google DeepMind, April 2026; QAT checkpoints June 2026. E2B / E4B / 12B / 26B-A4B / 31B, Per-Layer Embeddings + shared KV cache. QAT cuts memory ~72%: E2B text-only under 1 GB. E4B (LiveCodeBench v6 52.0) is the new leading sub-5B-active candidate at 4 GB.
 - [Gemma 3](models/gemma-3.md): Google DeepMind, March 2025 (superseded by Gemma 4). 1B / 4B / 12B / 27B. 128K+ context with rebalanced local-vs-global attention to control KV cache.
 - [Phi-4-Mini](models/phi-4-mini.md): Microsoft, March 2025. 3.8B; Mixture-of-LoRAs multimodal. Reasoning variant rivals DeepSeek-R1-Distill-Qwen-7B and -Llama-8B.
 - [DeepSeek-R1 and Distill family](models/deepseek-r1.md): Pure-RL reasoning training (Nature 2025). Distill-Qwen-1.5B / 7B and Distill-Llama-8B are the edge-relevant variants.
-- [LFM2.5](models/lfm2-5.md): Liquid AI, May-June 2026. 8B-A1B on-device MoE (128K ctx, BFCL v3 64.79, Tau^2 Telecom 88.07, <6 GB quantized, 146-253 tok/s CPU decode) + 230M CPU-anywhere agent base (<400 MB at 4-bit).
+- [LFM2.5](models/lfm2-5.md): Liquid AI. 8B-A1B (May 2026, BFCL v3 64.79) + 230M (June 2026) + 2.6B dense (Aug 2026: LiveCodeBench v6 59.41, BFCL v4 56.88, vendor CPU decode under 2.5 GB). Coding is the published weak side of the 2.6B.
 - [LFM2](models/lfm2.md): Liquid AI, November 2025 (superseded by LFM2.5). 350M-8.3B family, hybrid (gated short conv + GQA), HW-in-the-loop NAS. 2x faster prefill/decode on CPU.
 - [Nemotron-3-Nano-4B](models/nemotron-3-nano.md): NVIDIA, March 2026. 3.97B hybrid Mamba-2 + Transformer; LiveCodeBench 51.8, BFCL v3 61.1; Q4_K_M 2.9 GB. Ready-to-run 4 GB default with strong tool-calling.
+- [Nemotron 3.5 Lightning](models/nemotron-3-5-lightning.md): NVIDIA, August 2026. 30B-total / 3B-active hybrid MoE. NVFP4 SWE-bench Verified 52.8. Card targets a DGX Spark or H100: outside the 4 GB envelope.
 - [Mellum2](models/mellum2.md): JetBrains, June 2026 (Apache-2.0). 12B-total / 2.5B-active code MoE; BFCL v3 66.3, LiveCodeBench v6 69.9 (Thinking). First open code MoE tuned for commodity-GPU inference.
 
 ## Architectures
@@ -41,6 +43,8 @@ Compile what's needed to make an informed choice about (model × quant × runtim
 - [FastTTS](techniques/fasttts.md): Memory-constrained test-time scaling for edge (ASPLOS 2026). 2.2x goodput, 38-68% latency reduction vs vLLM. **Direct hit on the 4 GB target.**
 - [EAGLE-3](techniques/eagle-3.md): Speculative decoding via training-time test (NeurIPS 2025). 6.5x over standard, 1.4x over EAGLE-2.
 - [HARP](techniques/harp.md): Learnable Hadamard-preconditioned rotations for extreme quant (May 2026). Rescues 2-bit (Llama 2 7B 2-bit PPL 7.23 vs RHT 8.22), making a 7B 4 GB-viable.
+- [DSpark](techniques/dspark.md): Semi-autoregressive speculative decoding (July 2026). Qwen3-4B accepted length +30.9% vs matched Eagle3, +16.3% vs DFlash. llama.cpp type `draft-dspark`. No laptop tok/s yet.
+- [Paritok-4B](techniques/paritok.md): Extractive coding-agent context compressor (August 2026). SWE-bench Lite single-shot: 25.7% of tokens, 86.5% of solve rate. Host target is 24 GB, not 4 GB. Paired test not significant.
 
 ### Foundational references
 
@@ -51,7 +55,7 @@ Compile what's needed to make an informed choice about (model × quant × runtim
 
 ## Runtimes
 
-- [llama.cpp](runtimes/llama-cpp.md): Universal CPU/GPU inference, GGUF, every quant flavor. The default. Partial offload via `-ngl` is the load-bearing 4 GB feature. **April 2026 wave** brought tensor parallelism, 1-bit, Hexagon NPU backend; **May 2026** added MTP speculative decoding (~2x on dense Qwen 3.6 27B, no gain on MoE at batch=1).
+- [llama.cpp](runtimes/llama-cpp.md): Universal CPU/GPU inference, GGUF, every quant flavor. The default. Partial offload via `-ngl` is the load-bearing 4 GB feature. **May 2026** MTP. As of 2026-09-21 the speculative docs list `draft-mtp`, `draft-eagle3`, `draft-dflash`, and `draft-dspark`. v0.3.0 (2026-08-25) adds GLM-4.5-Air MTP and a DeepSeek 4 tensor split.
 - [KTransformers](runtimes/ktransformers.md): Tsinghua, SOSP 2025. Heterogeneous MoE inference. 4.62-19.74x prefill speedup. Substrate for DALI/HybriMoE/FlashMoE.
 - [vLLM](runtimes/vllm.md): Server-side throughput. PagedAttention, prefix caching, native EAGLE-style SD.
 - [DALI](runtimes/dali-moe.md): Workload-aware MoE offloading for local PCs (Feb 2026). 0-1 integer optimization for expert-to-device assignment.
@@ -67,6 +71,7 @@ Compile what's needed to make an informed choice about (model × quant × runtim
 - [Agentic RL for coding (2025-2026)](training/agentic-rl-coding.md): DeepSWE + Self-Play SWE-RL + SWE-RM + SWE-TRACE. The composed solo-dev recipe for RL-tuning a 3B-7B coder.
 - [SWE-HERO](training/swe-hero.md): NVIDIA-affiliated, April 2026. Distills a 480B teacher into Qwen2.5-Coder 7B/14B/32B; 32B hits 62.2% SWE-bench Verified, 7B 52.7%. Open 300k+13k trajectories.
 - [SWE-TRACE](training/swe-trace.md): April 2026. Rubric PRM + heuristic test-time scaling; Qwen3-4B to 40.7%, 30B-A3B to 71.2% SWE-bench Verified; cascaded SFT cuts tokens ~21%.
+- [FrogNano](training/frognano.md): September 2026. Qwen3.5-4B, RL only on synthetic tasks, Leaf harness. 61.5% SWE-bench Verified, 37.6% Pro, 31.1% Terminal-Bench 2.0. No checkpoint released. 8-GPU training run. Compaction matches the 131k score at 64k.
 - [xLAM-2](training/xlam-2.md): Salesforce, 2025. Open-weight LAMs 1B-70B with APIGen-MT data pipeline. xLAM-2-70b-fc-r approaches Claude 3.5 Sonnet on τ-bench.
 - [ToolACE](training/toolace.md): Liu et al., ICLR 2025. Self-evolution data pipeline; 26,507-API pool. 8B model trained on ToolACE data hits BFCL SOTA.
 
@@ -85,6 +90,7 @@ Compile what's needed to make an informed choice about (model × quant × runtim
 - [BFCL (v3 / v4)](benchmarks/bfcl.md): Berkeley Function Calling Leaderboard. Multi-turn, state-based. The most diagnostic small-model agentic benchmark. GLM-4.5 leads v3 at 0.778.
 - [Aider polyglot](benchmarks/aider-polyglot.md): 225 Exercism exercises, 6 languages, two-attempt protocol. Tests both code-correctness and structured-edit-format adherence. 2026 leaders: Claude Opus 4.5 (89.4%), GPT-5 (88.0%), DeepSeek V3.2-Exp (74.2%).
 - [SWE-Chain](benchmarks/swe-chain.md) (May 2026): Chained release-level package upgrades; 155 transitions, errors compound across chains. Best frontier result 60.8% resolving (Claude-Opus-4.7 + Claude Code). No small-model numbers yet: open eval gap.
+- [Same model, different harness](benchmarks/harness-sensitivity.md) (August 2026): At 20,480 tokens, shortening old tool results moves a 169-task Verified cohort from 43 to 72 solved. Gap gone at 262k. Models tested are 27B-35B class.
 - [Terminal-Bench (1.0 / 2.0)](benchmarks/terminal-bench.md): Stanford + Laude, January 2026. 89 hard CLI tasks. Frontier models <65%.
 - [LiveCodeBench](benchmarks/livecodebench.md): Holistic, contamination-free coding eval. Time-segmented. Tests self-repair, execution, test-output prediction.
 - [Dense vs MoE reasoning tradeoffs (Manik & Wang)](benchmarks/dense-vs-moe-reasoning-tradeoffs.md) (April 2026): Best overall: Gemma-4-E4B (0.675 weighted accuracy / 14.9 GB VRAM). **Sparse activation alone does not guarantee the best operating point.**
@@ -100,6 +106,7 @@ Compile what's needed to make an informed choice about (model × quant × runtim
 - [Harness comparison](analysis/harness-comparison.md): Tool-call format taxonomy across Claude Code / aider / Cline / Continue / Goose. Format conformance dominates failure modes at SLM scale.
 - [Speculative decoding at 4 GB](analysis/spec-decoding-at-4gb.md): Three viable patterns; EAGLE-style auxiliary head (default), self-speculative (Medusa/lookahead), block-diffusion drafter (DDTree, emerging). Saguaro composes; MoE-Spec required for MoE targets.
 - [Laptop GPU energy and thermal](analysis/laptop-gpu-energy-thermal.md): Watt Counts (April 2026) + LLM Inference at the Edge (March 2026). **RTX 4050 sustains 131.7 tok/s at 34.1 W**; the hard anchor for laptop wiki claims.
+- [Open-weight frontier models via API](analysis/open-weight-api-economics.md): Dec 2026. Capability per dollar on AA Index v5.0.2: MiMo-V2.6-Pro $0.26/task (30), **DeepSeek V4.1 Flash $0.60/task (32), 3x faster: default pick**, Kimi K3.1 Pro 47 at $3.68. Cheap SFT teachers; stock open models rarely refuse bio; abliteration hurts agents.
 
 ### Gap analysis (Phase 4)
 

@@ -29,6 +29,19 @@ SWE-Bench numbers are *only* meaningful with full context: **(model, quant, runt
 
 For the 4 GB target, the practical question is: which (model × quant × harness) tuple maximizes SWE-Bench Verified (or Verified Pro) under the 4 GB budget? This is the central question of [`analysis/four-gb-budget-math.md`](../analysis/four-gb-budget-math.md) and [`analysis/harness-comparison.md`](../analysis/harness-comparison.md) (both pending Phase 3).
 
+## Small-model numbers (2026)
+
+Always with harness and protocol. These are not one leaderboard.
+
+| System | Verified | Protocol |
+|---|---|---|
+| [FrogNano](../training/frognano.md) (4B) | 61.5% | Leaf, 150 steps, 131k context, temp 0.6, mean of 3 seeds, 2026-09. Quant unstated. |
+| Qwen3.5-4B, same paper, no RL | 37.2% Leaf / 8.3% R2E-Gym | Same budget family; the 8.3% run hit the turn limit on ~96% of trajectories. |
+| [SWE-HERO](../training/swe-hero.md) 7B | 52.7% | Distilled from a 480B teacher; harness in that page. |
+| [Nemotron 3.5 Lightning](../models/nemotron-3-5-lightning.md) NVFP4 | 52.80 | NeMo Evaluator, 2026-08. 30B/3B-active; does not fit 4 GB. |
+
+[Harness sensitivity](harness-sensitivity.md) does not report a full-500 Verified rate. On a 169-task cohort at 20,480 tokens, a view-policy change moves one model from 43 to 72 solved tasks.
+
 ## See Also
 
 - [Aider polyglot](aider-polyglot.md)

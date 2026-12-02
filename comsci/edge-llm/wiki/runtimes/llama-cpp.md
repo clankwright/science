@@ -2,7 +2,7 @@
 
 > **Summary:** ggerganov's CPU/GPU LLM inference engine. The dominant practitioner runtime for edge LLM deployment. C/C++ core, GGUF format, supports nearly every quantization scheme (Q2_K through Q8_0, IQ-series), runs on CPU, CUDA, ROCm, Metal, Vulkan. Supports `-ngl` partial GPU offload; the load-bearing feature for 4 GB VRAM deployments.
 
-**Sources:** repository documentation, ecosystem references in [raw/lfm2.md](../../raw/lfm2.md), [raw/ktransformers.md](../../raw/ktransformers.md)
+**Sources:** repository documentation, ecosystem references in [raw/lfm2.md](../../raw/lfm2.md), [raw/ktransformers.md](../../raw/ktransformers.md), [raw/llama-cpp-aug-2026.md](../../raw/llama-cpp-aug-2026.md), [raw/runtimes-may-june-2026.md](../../raw/runtimes-may-june-2026.md)
 
 ---
 
@@ -57,10 +57,19 @@ Builds b8607 through b9196+ (source: [raw/runtimes-may-june-2026.md](../../raw/r
 
 MTP is the notable one for the 4 GB target: model-native draft heads remove the separate-draft-model VRAM cost that makes classic speculative decoding awkward in a 4 GB envelope ([spec decoding at 4 GB](../analysis/spec-decoding-at-4gb.md)), but the MoE batch=1 result says it currently pays only on dense targets.
 
+## August 2026 release wave
+
+v0.3.0 (2026-08-25) and the speculative docs as read on 2026-09-21:
+
+- Model-backed speculative types are now `draft-simple`, `draft-eagle3`, `draft-dflash`, `draft-dspark`, and `draft-mtp`. The old `--spec-type mtp` name is not in the current doc; the flag is `draft-mtp`. N-gram types can be combined with a draft type.
+- GLM-4.5-Air gained MTP. DeepSeek 4 gained tensor split (`-sm tensor`). A draft-mtp bug with embeddings was fixed. Mamba-2 decode projections dispatch GEMM instead of GEMV.
+- [DSpark](../techniques/dspark.md) is the new type that matters at 4 GB: on Qwen3-4B its paper reports +30.9% accepted length over a matched Eagle3. Those numbers were not measured inside llama.cpp, and the release notes have no laptop tok/s.
+
 ## Pairs with
 
 - [AWQ](../techniques/awq.md) (convert AWQ → GGUF for distribution).
-- [EAGLE-3](../techniques/eagle-3.md) draft heads (recent llama.cpp PRs have added support).
+- [EAGLE-3](../techniques/eagle-3.md) draft heads (`draft-eagle3`).
+- [DSpark](../techniques/dspark.md) (`draft-dspark`) and [DDTree](../techniques/ddtree.md)'s DFlash line (`draft-dflash`).
 - [Saguaro/SSD](../techniques/saguaro-ssd.md) (no native support; reference implementation in vLLM).
 - [Ollama](ollama-and-friends.md), [LM Studio](ollama-and-friends.md), [Open WebUI] all wrap llama.cpp.
 - [ExecuTorch](executorch.md) is the alternative on Snapdragon NPU and mobile.

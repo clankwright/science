@@ -24,7 +24,9 @@ Notable members:
 - **Jamba 1.5 (AI21):** Mamba + attention + MoE.
 - **Zamba2 (Zyphra, Nov 2024):** Mamba2 backbone + 2 shared attention layers. 1.2B and 7B variants. ~4x throughput of an equal-parameter transformer. Among small models (≤8B), claims to lead in quality and performance per parameter.
 - **Hymba (NVIDIA, 2024):** Mamba + attention with parallel processing.
-- **[LFM2](../models/lfm2.md) (Liquid AI, Nov 2025):** Gated short convolutions + GQA; different building blocks but same hybrid spirit.
+- **[LFM2](../models/lfm2.md) (Liquid AI, Nov 2025):** Gated short convolutions + GQA; different building blocks but same hybrid spirit. [LFM2.5-2.6B](../models/lfm2-5.md) (Aug 2026) keeps that layout at 2.69B.
+- **[Qwen3.5-4B](../models/qwen3-5.md) (Mar 2026):** Gated DeltaNet, not Mamba. 24 linear blocks and 8 attention blocks. Same KV-cache reason to care.
+- **[Nemotron-3-Nano-4B](../models/nemotron-3-nano.md):** Mamba-2 with 4 attention layers. The 30B-A3B [Lightning](../models/nemotron-3-5-lightning.md) follow-on does not fit 4 GB.
 
 ## Why hybrids matter for 4 GB VRAM
 
@@ -38,7 +40,7 @@ Concrete: Zamba2-7B at Q4 (~4 GB weights) fits the budget; KV cache for its 2 sh
 
 - Hybrids trail pure-attention SOTA on rapidly-moving benchmarks; ecosystem (kernels, harness compatibility, quant support) lags.
 - Tool-call format conformance not as well measured for hybrids; possible (untested) failure mode.
-- Coder-specific hybrids (e.g., a Mamba-Coder) do not yet exist as of early 2026.
+- As of September 2026 the coder-shaped hybrids that exist are [Qwen3.5-4B](../models/qwen3-5.md) (Gated DeltaNet) and [Nemotron-3-Nano-4B](../models/nemotron-3-nano.md) (Mamba-2). A Mamba-3 coder checkpoint still does not.
 
 ## Half-state-size at parity (Mamba-3): what it changes for 4 GB
 
