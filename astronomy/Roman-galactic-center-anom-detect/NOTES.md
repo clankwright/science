@@ -88,3 +88,16 @@ Ranked:
 6. Long shots: old bulge nova counterparts (few in footprint), OH/IR maser counterparts (saturation), Fornax A radio-source hosts (DES already covers), compressibility as detector health, other L2 spacecraft in field.
 
 Suggested order: start #2 (fast, catalogs) while building #1 (L1/L2 processing); #3 and #4 reuse the same cross-match code.
+
+## Debate outcome (2026-12-08): agreed top 3
+
+Two independent reviews debated the list above over two rounds. Corrections from the debate: program 19019 covers only GBTDS KBOs/Trojans/Planet 9 and 19027 is exocomets, so main-belt asteroids in commissioning data are unclaimed. Roman cosmic-ray rate is unpublished but Rauscher and Fixsen (Goddard) project it in arXiv:2602.02134 and have a Roman paper in prep; dropped.
+
+1. **Real brightenings hidden in jump flags** (merged with persistence artifacts).
+   - Stage 1, Dataset B L2: confirm the jump bit exists in the public DQ array. Compute jump-flag rate within 2 px of unsaturated catalog stars vs off-star pixels, by magnitude. Go if on-star excess exceeds the geometric cosmic-ray expectation. Classify the excess: real brightening vs charge spill / persistence.
+   - Stage 2, L1 cutouts of flagged stars only (later Dataset J): a cosmic ray is a one-time step with unchanged slope; a real brightening raises the slope in later resultants with PSF-consistent flux ratios. Spatial shape alone fails (CR footprint ~7 px > F213 PSF ~2 px). Needs >= 6 resultants; bright stars only.
+   - If the DQ jump bit is missing: go straight to stage 2 on one detector.
+2. **Known main-belt asteroids in Dataset B.** GC near quadrature in October: ~0.1-0.25 arcsec/min, <= 2 px trailing in 60 s. Day 1: SkyBoT for one visit's epoch and footprint, match predicted positions to the L4 catalog within 1 arcsec. Go if most known asteroids above the catalog limit are recovered in >= 2 filters. Check whether Roman has an MPC observatory code. No-go fallback: short note on moving-source loss in the pipeline. Move fast: the 19035 lead could pivot to the main belt.
+3. **Pa-alpha excess in F184.** Day 1: overlay the Dataset B footprint on the HST Pa-alpha mosaic (Wang 2010). On one 910.3 detector plot F184-F213 vs F158-F213 with a reddening-aware continuum. Go if >= half of Dong's known emitters inside the overlap are recovered, and >= 30% of outliers are new. Per candidate: excess in both 910.3 and 910.5, F213 stable between them. Miras give a deficit, not an excess.
+
+Dropped: particle monitor, Gum 31 HH motions (Reiter group), Chandra counterparts (incremental), novae and masers (dead ends), Fornax A (DES), Isolation Forest on crowded catalogs (blends), compressibility, L2 spacecraft. Persistence ghosts become a by-product flag list of #1.
