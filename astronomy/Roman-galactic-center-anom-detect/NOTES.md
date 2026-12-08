@@ -71,3 +71,20 @@ Reuse from [Gaia-light-curve-anom-detect](../Gaia-light-curve-anom-detect/): ano
 - https://roman-docs.stsci.edu/data-handbook/roman-research-nexus/accounts-and-credit-allocations
 - https://roman-docs.stsci.edu/data-handbook/roman-research-nexus/storage-resources
 - https://roman.science.stsci.edu/hub/static/external/terms_and_conditions.html
+
+## Low-competition ideas (brainstorm, 2026-12-08)
+
+Checked against literature and Roman Cycle 1 approved programs. Unverified against actual MAST products; confirm footprints, filters, and MA tables first.
+
+Already covered by others (skip): NEO streaks (Cycle 1 program 19035); free-floating planet vs flare anomaly scores (19059); asteroids, KBOs, exocomets in bulge fields (19019, 19027); GC stellar populations and extinction (19078, 19008); flares in ramps (arXiv:2307.05806, Howard group); cosmic-ray rate as space-weather monitor (done for JWST by Rauscher and Fixsen, arXiv:2602.02134; Rauscher works on Roman detectors); pipeline jump detection, 1/f noise.
+
+Ranked:
+
+1. **Star-shaped "cosmic rays"**: jump-flagged pixel clusters in L2 data-quality arrays that are PSF-shaped and sit on catalog stars are real sub-exposure brightness changes (flares, eclipse ingress, accretion flicker) that the pipeline discards. One visit first; full Dataset B about 2 weeks on the Small server. A false-flag rate is publishable even with no events. Feeds automated event detection.
+2. **Paschen-alpha excess from F184**: F184 contains Pa-alpha (1.875 um). F184 vs continuum from F129/F158/F213 flags emission-line stars (Wolf-Rayet, LBVs). Dataset B includes F184 (CAR-910.3, 910.5). Validate on Dong et al. 2011 HST Pa-alpha emitters (arXiv:0911.2226), then list new candidates outside the HST footprint. Catalogs only, about 2 days.
+3. **Chandra GC X-ray counterparts at 0.1 arcsec**: redo Mauerhan 2009 (9,017 sources matched to seeing-limited 2MASS/SIRIUS). Split blends, 6-band colors, 2-week variability, CV candidates. Catalogs only.
+4. **Persistence ghosts in L4 catalogs**: faint unmatched sources at positions of saturated stars in the previous exposure. Contamination rate and flag list. Catalogs only.
+5. **Gum 31 third epoch**: HST 2006, JWST 2022, Roman 2026 proper motions of Herbig-Haro knots in the Cosmic Cliffs (Reiter 2022). Check footprint covers NGC 3324.
+6. Long shots: old bulge nova counterparts (few in footprint), OH/IR maser counterparts (saturation), Fornax A radio-source hosts (DES already covers), compressibility as detector health, other L2 spacecraft in field.
+
+Suggested order: start #2 (fast, catalogs) while building #1 (L1/L2 processing); #3 and #4 reuse the same cross-match code.
