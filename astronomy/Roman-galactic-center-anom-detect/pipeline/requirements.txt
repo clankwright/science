@@ -1,0 +1,10 @@
+numpy
+pandas
+pyarrow
+matplotlib
+scikit-learn
+astropy
+astroquery>=0.4.12
+roman_datamodels
+asdf
+s3fs

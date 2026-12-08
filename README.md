@@ -18,6 +18,13 @@ See the [research note](https://github.com/clankwright/science/blob/main/astrono
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clankwright/science/blob/main/astronomy/Gaia-light-curve-anom-detect/Gaia_LightCurve_Anomaly_Detection.ipynb)
 
+### [Roman Galactic Center Anomaly Detection](https://github.com/clankwright/science/tree/main/astronomy/Roman-galactic-center-anom-detect)
+
+Cross-match Roman commissioning catalogs of the Galactic Center with VVV to find moving, appearing, vanishing, and variable objects.
+
+- **Data:** Roman commissioning Dataset B (PIDs 910.3-910.5), VVV
+- **Status:** Setup; MAST query script written
+
 ### [Longevity Research: Knowledge Tree](https://github.com/clankwright/science/tree/main/biology/longevity)
 
 Markdown-source knowledge base of computational entry points into

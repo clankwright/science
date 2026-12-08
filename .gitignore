@@ -35,6 +35,11 @@ Thumbs.db
 *.pkl
 !*_example.csv
 
+# Roman data downloads
+*.asdf
+*.parquet
+astronomy/Roman-galactic-center-anom-detect/pipeline/data/
+
 # TESS data downloads
 tess_data/
 
