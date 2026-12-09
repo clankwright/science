@@ -101,3 +101,21 @@ Two independent reviews debated the list above over two rounds. Corrections from
 3. **Pa-alpha excess in F184.** Day 1: overlay the Dataset B footprint on the HST Pa-alpha mosaic (Wang 2010). On one 910.3 detector plot F184-F213 vs F158-F213 with a reddening-aware continuum. Go if >= half of Dong's known emitters inside the overlap are recovered, and >= 30% of outliers are new. Per candidate: excess in both 910.3 and 910.5, F213 stable between them. Miras give a deficit, not an excess.
 
 Dropped: particle monitor, Gum 31 HH motions (Reiter group), Chandra counterparts (incremental), novae and masers (dead ends), Fornax A (DES), Isolation Forest on crowded catalogs (blends), compressibility, L2 spacecraft. Persistence ghosts become a by-product flag list of #1.
+
+## Day-1 checks (2026-12-09, Roman Research Nexus, kernel RomanNexus-2026.3)
+
+Data facts found:
+- Dataset B is MAST **program 1054** (not 910; 910 is the commissioning activity number). Execution plans 3, 4, 5 = CAR-910.3/.4/.5; plans 1-2 are Dataset J (F146/F087/F213, MA table IM_66_6_V2).
+- Plan 3: 2026-10-07 19:34 to 10-08 02:58, F062/F184/F213. Plan 4: 2026-10-12 00:31-08:18, F106/F129/F158. Plan 5: 2026-10-19 22:08 to 10-20 01:04, F062/F184/F213. 252 exposures per detector per plan (plan 5: 84), 4,536 detector-exposures in plan 3.
+- Footprint about RA 264.9-269.0, Dec -31.0 to -27.3 (l=0.13, b=-0.52 center; ecliptic latitude -5.7). Each pointing visited 3 times per plan (once per filter) over about 5 hours.
+- MA table IM_60_5: **5 resultants**, frame time 3.16 s, 60.09 s exposure.
+- File sizes per detector-exposure: uncal 171 MB, cal 206 MB, cat 22 MB (Parquet), segm 70 MB. Dataset B total about 5 TB; catalogs alone about 230 GB.
+- Catalog: about 49,000 sources per detector-exposure in F213, kron_abmag limit about 20. Columns include PSF and aperture fluxes, kron_abmag, sharpness, roundness, flags, dust_ebv.
+- Use kernel `romannexus-2026.3` (default python3 kernel lacks roman_datamodels). `MastMissions.get_product` fails on .parquet in astroquery 0.4.12; use `get_cloud_uri_map(fn)` + HTTP GET.
+- Roman ephemeris: JPL Horizons spacecraft ID **-211**; use `location='500@-211'`. Geocentric (SkyBoT code 500) positions of main-belt asteroids are off by 3-13 arcmin from Roman.
+
+Results:
+1. Idea 1 (hidden brightenings): **stage 1 fails.** Public L2 DQ has JUMP_DET (bit 4) set on 0 pixels; no jump step in cal_step (romancal 1.2.0 handles jumps inside ramp fitting). Only 5 resultants (plan assumed >= 6). Any version must start from L1 ramps with own jump detection; weaker than planned.
+2. Idea 2 (asteroids): **go.** Plan 3, 40 brightest SkyBoT objects (V<20.5 of 3,729 known in a 2.8 deg cone), Roman-centric Horizons ephemerides: 17 objects fell in the footprint, 109 predicted detections. All 17 recovered (match < 0.3 arcsec and no source at that position in a later exposure); 12 in >= 2 filters; 65/109 detections recovered. By filter: F062 30/34, F184 17/38, F213 18/37 (crowding in the infrared). Median offset 0.12 arcsec. Median catalog mag minus V: F062 -0.22, F184 -0.24, F213 -0.41. Pipeline keeps moving sources. MPC observatory code for Roman: not yet checked.
+3. Idea 3 (Pa-alpha): footprint passes (about 4 x 3.6 deg vs HST 0.65 x 0.25 deg). Recovery test on Dong et al. emitters not yet run.
+Working files on the Nexus: /home/jovyan/work/roman_gc/ (observation tables, asteroid predictions and matches, cached catalogs).
