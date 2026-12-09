@@ -1,0 +1,336 @@
+# Find moving objects as short tracklets: pairs of same-filter exposures taken 2-12 minutes
+# apart that overlap on the sky. Stars stay put; asteroids move 0.2-10"/min and look
+# elongated along their motion. A candidate pair must:
+#   - be absent at its own position in the other exposure (not static),
+#   - be elongated in both exposures,
+#   - have its displacement direction match both elongation directions (mod 180 deg),
+#   - have similar brightness in both.
+# Run on the Nexus: exec(open('06_tracklets.py').read()); run(plan, filt, limit)
+import sys, os, time
+sys.path.insert(0, '/home/jovyan/work/roman_gc')
+import numpy as np, pandas as pd, fsspec
+from scipy.spatial import cKDTree
+from matplotlib.path import Path
+import known_asteroids as ka
+
+TRK = '/home/jovyan/work/roman_gc/cats_trk'
+os.makedirs(TRK, exist_ok=True)
+COLS = ['ra', 'dec', 'kron_abmag', 'psf_flux', 'psf_flux_err', 'ellipticity', 'orientation_sky',
+        'semimajor', 'semiminor', 'roundness1', 'sharpness', 'warning_flags']
+STATIC_AS = 0.25       # a source with a counterpart this close in the other exposure is static
+ELL_MIN = 0.2
+WEAK_ELL = 0.1
+ROUND_MAX = -0.8     # known asteroids sit at -1.4..-1.6; stars and artifacts near 0
+SMA_RATIO = (0.6, 1.7)  # measured / expected trail semimajor axis
+EXPTIME_MIN = 1.0      # effective exposure, minutes
+PSF_SIG = 0.07         # arcsec
+SNR_MIN = 5
+RATE_MAX = 5.0         # arcsec per minute
+RATE_MIN = 0.15
+PA_TOL = 25.0          # degrees
+DMAG_MAX = 1.0
+
+
+def cat(fset):
+    p = os.path.join(TRK, fset + '.parquet')
+    if not os.path.exists(p):
+        fn = fset + '_cat.parquet'
+        for k in range(4):
+            try:
+                url = ka.m.get_cloud_uri_map(fn)[fn]
+                with fsspec.open(url, 'rb', block_size=2 ** 20) as f:
+                    pd.read_parquet(f, columns=COLS).to_parquet(p, index=False)
+                break
+            except Exception as e:
+                print('  retry', fn, type(e).__name__, str(e)[:60], flush=True); time.sleep(5)
+        else:
+            return None
+    return pd.read_parquet(p)
+
+
+def tan(ra, dec, ra0, dec0):
+    """Gnomonic projection in arcsec; x points east, y north."""
+    ra, dec, ra0, dec0 = map(np.radians, (ra, dec, ra0, dec0))
+    c = np.sin(dec0) * np.sin(dec) + np.cos(dec0) * np.cos(dec) * np.cos(ra - ra0)
+    x = np.cos(dec) * np.sin(ra - ra0) / c
+    y = (np.cos(dec0) * np.sin(dec) - np.sin(dec0) * np.cos(dec) * np.cos(ra - ra0)) / c
+    return np.degrees(x) * 3600, np.degrees(y) * 3600
+
+
+def padiff(a, b):
+    d = np.abs((a - b) % 180)
+    return np.minimum(d, 180 - d)
+
+
+def pairs_for(a, polys, filt, dtmin=0.01, dtmax=0.2):
+    s = a[a.optical_element == filt].sort_values('t')
+    idx = s.index.values
+    out = []
+    for k, i in enumerate(idx):
+        for j in idx[k + 1:]:
+            dt = (a.t[j] - a.t[i]) * 24
+            if dt > dtmax: break
+            if dt < dtmin: continue
+            if Path(polys[i]).intersects_path(Path(polys[j])):
+                out.append((i, j))
+    return out
+
+
+def tracklets(A, B, pa, pb, dt_min, ra0, dec0):
+    """Candidate pairs between catalogs A (earlier) and B (later). Both detections must be non-static,
+    S/N > SNR_MIN, similar in brightness and mildly elongated; at least one must also pass the strict
+    trail tests (elongation, roundness, trail direction along the motion, trail length matching the
+    rate). Blends with stars often spoil the shape of one of the two detections."""
+    for X in (A, B):
+        X['x'], X['y'] = tan(X.ra.values, X.dec.values, ra0, dec0)
+        X['snr'] = X.psf_flux / X.psf_flux_err
+    A = A[pb.contains_points(np.c_[A.ra, A.dec])]; B = B[pa.contains_points(np.c_[B.ra, B.dec])]
+    if len(A) == 0 or len(B) == 0:
+        return pd.DataFrame()
+    dA, _ = cKDTree(np.c_[B.x, B.y]).query(np.c_[A.x, A.y]); dB, _ = cKDTree(np.c_[A.x, A.y]).query(np.c_[B.x, B.y])
+    ca = A[(dA > STATIC_AS) & (A.snr > SNR_MIN) & (A.ellipticity > WEAK_ELL)].reset_index(drop=True)
+    cb = B[(dB > STATIC_AS) & (B.snr > SNR_MIN) & (B.ellipticity > WEAK_ELL)].reset_index(drop=True)
+    if len(ca) == 0 or len(cb) == 0:
+        return pd.DataFrame()
+    pairs = cKDTree(np.c_[ca.x, ca.y]).query_ball_tree(cKDTree(np.c_[cb.x, cb.y]), RATE_MAX * dt_min)
+    ia = np.repeat(np.arange(len(ca)), [len(p) for p in pairs]); ib = np.concatenate([np.asarray(p, int) for p in pairs]) if len(ia) else np.array([], int)
+    if len(ia) == 0:
+        return pd.DataFrame()
+    a_, b_ = ca.iloc[ia].reset_index(drop=True), cb.iloc[ib].reset_index(drop=True)
+    dx, dy = b_.x.values - a_.x.values, b_.y.values - a_.y.values
+    rate = np.hypot(dx, dy) / dt_min
+    pa_full = np.degrees(np.arctan2(dx, dy)) % 360; pa_mot = pa_full % 180
+    dpa1, dpa2 = padiff(pa_mot, a_.orientation_sky.values), padiff(pa_mot, b_.orientation_sky.values)
+    sma_exp = np.hypot(rate * EXPTIME_MIN / np.sqrt(12), PSF_SIG)
+    q1, q2 = a_.semimajor.values / sma_exp, b_.semimajor.values / sma_exp
+    def strong(X, dpa, q):
+        return ((X.ellipticity.values > ELL_MIN) & (X.roundness1.values < ROUND_MAX) & (dpa < PA_TOL)
+                & (q > SMA_RATIO[0]) & (q < SMA_RATIO[1]))
+    s1, s2 = strong(a_, dpa1, q1), strong(b_, dpa2, q2)
+    ok = ((rate > RATE_MIN) & (np.abs(a_.kron_abmag.values - b_.kron_abmag.values) < DMAG_MAX) & (s1 | s2))
+    if not ok.any():
+        return pd.DataFrame()
+    R = pd.DataFrame(dict(ra1=a_.ra.values, dec1=a_.dec.values, ra2=b_.ra.values, dec2=b_.dec.values, rate=rate,
+                          pa=pa_full, mag1=a_.kron_abmag.values, mag2=b_.kron_abmag.values,
+                          ell1=a_.ellipticity.values, ell2=b_.ellipticity.values, r1_1=a_.roundness1.values,
+                          r1_2=b_.roundness1.values, snr1=a_.snr.values, snr2=b_.snr.values, dpa1=dpa1, dpa2=dpa2,
+                          q1=q1, q2=q2, strong1=s1, strong2=s2))[ok]
+    R['cost'] = np.minimum(R.dpa1, R.dpa2) + 20 * np.minimum(np.abs(np.log(R.q1)), np.abs(np.log(R.q2))) - 30 * (R.strong1 & R.strong2)
+    return R.sort_values('cost').drop_duplicates(['ra1', 'dec1']).drop_duplicates(['ra2', 'dec2'])
+
+
+def run(plan, filt, limit=None):
+    a, polys = ka.load_footprints(plan)
+    P = pairs_for(a, polys, filt)
+    if limit: P = P[:limit]
+    print(f'plan {plan} {filt}: {len(P)} exposure pairs', flush=True)
+    from concurrent.futures import ThreadPoolExecutor
+    need = sorted({a.fileSetName[k] for ij in P for k in ij})
+    with ThreadPoolExecutor(8) as ex:
+        for n, _ in enumerate(ex.map(lambda f: cat(f) is not None, need)):
+            if n % 200 == 0: print(f'  prefetched {n}/{len(need)} catalogs', flush=True)
+    res = []
+    for n, (i, j) in enumerate(P):
+        A, B = cat(a.fileSetName[i]), cat(a.fileSetName[j])
+        if A is None or B is None: continue
+        ra0, dec0 = polys[i][:, 0].mean(), polys[i][:, 1].mean()
+        dt = (a.t[j] - a.t[i]) * 1440
+        T = tracklets(A, B, Path(polys[i]), Path(polys[j]), dt, ra0, dec0)
+        if len(T):
+            T['f1'], T['f2'], T['t1'], T['t2'], T['dt_min'] = a.fileSetName[i], a.fileSetName[j], a.t[i], a.t[j], dt
+            res.append(T)
+        if n % 50 == 0:
+            print(f'  {n}/{len(P)} pairs, tracklets so far {sum(len(x) for x in res)}', flush=True)
+    R = pd.concat(res, ignore_index=True) if res else pd.DataFrame()
+    R.to_csv(f'/home/jovyan/work/roman_gc/tracklets_plan{plan}_{filt}.csv', index=False)
+    print(f'plan {plan} {filt}: {len(R)} tracklets', flush=True)
+    return R
+
+
+def score(R, plan):
+    """Label tracklets whose first point matches a known-asteroid hit (same exposure time, < 0.3")."""
+    K = pd.read_csv(f'/home/jovyan/work/roman_gc/asteroid_obs_plan{plan}.csv')
+    K = K[K.hit & (K.sep_as < 0.3)]
+    R = R.copy(); R['known'] = ''
+    for t1, g in R.groupby('t1'):
+        k = K[np.abs(K.t - t1) < 2e-4]
+        if len(k) == 0: continue
+        for ix, r in g.iterrows():
+            d = np.hypot((k.ra_obs.values - r.ra1) * np.cos(np.radians(r.dec1)), k.dec_obs.values - r.dec1) * 3600
+            if d.min() < 0.3:
+                R.at[ix, 'known'] = k.name.iloc[int(np.argmin(d))]
+    return R
+
+
+def confirm(R, plan, filt, tol=0.5, dtmax_h=6.0):
+    """For each pair tracklet, predict the position in every other exposure (any filter, up to dtmax_h
+    away) that covers it, and look for a source there that is not a static star. Returns one row per
+    (tracklet, exposure) check."""
+    a, polys = ka.load_footprints(plan)
+    paths = [Path(p) for p in polys]
+    out = []
+    for n, r in enumerate(R.itertuples()):
+        cosd = np.cos(np.radians(r.dec1))
+        vra = (r.ra2 - r.ra1) / ((r.t2 - r.t1) * 1440); vdec = (r.dec2 - r.dec1) / ((r.t2 - r.t1) * 1440)  # deg/min
+        for i in range(len(a)):
+            fs = a.fileSetName[i]
+            if fs in (r.f1, r.f2): continue
+            dtm = (a.t[i] - r.t1) * 1440
+            if abs(dtm) > dtmax_h * 60: continue
+            pra, pdec = r.ra1 + vra * dtm, r.dec1 + vdec * dtm
+            if not paths[i].contains_point((pra, pdec)): continue
+            C = cat(fs)
+            if C is None: continue
+            d = np.hypot((C.ra.values - pra) * cosd, C.dec.values - pdec) * 3600
+            j = int(np.argmin(d))
+            # static check: is there a source at that same spot in the first exposure too?
+            A = cat(r.f1)
+            ds = np.hypot((A.ra.values - C.ra.values[j]) * cosd, A.dec.values - C.dec.values[j]) * 3600
+            out.append(dict(trk=r.Index, f=fs, filt=a.optical_element[i], dt_min=dtm, d=d[j],
+                            static=ds.min() < 0.25, mag=C.kron_abmag.values[j], ell=C.ellipticity.values[j],
+                            hit=(d[j] < tol) and ds.min() >= 0.25))
+        if n % 20 == 0:
+            print(f'  confirm {n}/{len(R)}', flush=True)
+    return pd.DataFrame(out)
+
+
+def spike_veto(R, mag_lim=16.5, rmax=40.0, pa_tol=6.0, reach0=5.0):
+    """Flag tracklets lying on a diffraction spike: a bright star within rmax whose direction
+    from the star matches the candidate's motion direction (mod 180) within pa_tol."""
+    R = R.copy(); R['spike'] = False; R['spike_star_mag'] = np.nan; R['spike_dist'] = np.nan
+    for f, g in R.groupby('f1'):
+        A = cat(f); Bright = A[A.kron_abmag < mag_lim]
+        for ix, r in g.iterrows():
+            x, y = tan(Bright.ra.values, Bright.dec.values, r.ra1, r.dec1)   # star position relative to candidate
+            d = np.hypot(x, y); m = (d > 1.0) & (d < rmax)
+            if not m.any(): continue
+            pa_star = np.degrees(np.arctan2(-x[m], -y[m])) % 180            # direction star -> candidate
+            dp = padiff(pa_star, r.pa % 180)
+            # brighter stars have longer spikes: reach0 at mag 16, x1.6 per magnitude brighter
+            reach = reach0 * 10 ** (0.2 * (16 - Bright.kron_abmag.values[m]))
+            hit = (dp < pa_tol) & (d[m] < reach)
+            if hit.any():
+                k = np.argmin(np.where(hit, d[m], np.inf))
+                R.at[ix, 'spike'] = True; R.at[ix, 'spike_star_mag'] = Bright.kron_abmag.values[m][k]; R.at[ix, 'spike_dist'] = d[m][k]
+    return R
+
+
+_DM = {}
+
+
+def calimg(fs):
+    import roman_datamodels as rdm
+    if fs not in _DM:
+        if len(_DM) > 6: _DM.clear()
+        fn = fs + '_cal.asdf'
+        for k in range(4):
+            try:
+                url = ka.m.get_cloud_uri_map(fn)[fn]          # presigned URL; fetch a fresh one each try
+                _DM[fs] = rdm.open(fsspec.open(url, 'rb', expand=False).open())
+                break
+            except Exception as e:
+                print('  cal retry', fn, type(e).__name__, flush=True); time.sleep(5 * (k + 1))
+        else:
+            _DM[fs] = None
+    return _DM[fs]
+
+
+def sat_veto(R, scale=0.12, min_pix=12, H=120, pixscale=0.11):
+    """Flag tracklets near a saturated star in either exposure: within scale*npix arcsec of a
+    saturated-pixel blob of at least min_pix pixels (diffraction spikes reach further from bigger stars)."""
+    from scipy import ndimage
+    R = R.copy(); R['satveto'] = False; R['sat_npix'] = 0; R['sat_dist'] = np.nan
+    for ix, r in R.iterrows():
+        for fs, ra, dec in ((r.f1, r.ra1, r.dec1), (r.f2, r.ra2, r.dec2)):
+            dm = calimg(fs)
+            if dm is None: continue
+            x, y = [float(v) for v in dm.meta.wcs.invert(ra, dec)]
+            if not (np.isfinite(x) and np.isfinite(y)): continue
+            xi, yi = int(round(x)), int(round(y)); y0, x0 = max(yi - H, 0), max(xi - H, 0)
+            sat = (np.asarray(dm.dq[y0:yi + H, x0:xi + H]) & 3) > 0   # SATURATED or DO_NOT_USE (masked cores)
+            lab, n = ndimage.label(sat)
+            if n == 0: continue
+            npx = ndimage.sum(sat, lab, range(1, n + 1)); cm = ndimage.center_of_mass(sat, lab, range(1, n + 1))
+            sl = ndimage.find_objects(lab)
+            for s_, (cy, cx), bb in zip(npx, cm, sl):
+                if s_ < min_pix or s_ > 4000: continue
+                if max(bb[0].stop - bb[0].start, bb[1].stop - bb[1].start) > 90: continue   # detector edges, not stars
+                d = np.hypot(cx + x0 - x, cy + y0 - y) * pixscale
+                if d < min(scale * s_, 10.0) and (np.isnan(R.at[ix, 'sat_dist']) or d < R.at[ix, 'sat_dist']):
+                    R.at[ix, 'satveto'] = True; R.at[ix, 'sat_npix'] = int(s_); R.at[ix, 'sat_dist'] = d
+    return R
+
+
+def _phot(dm, ra, dec, r_ap=2.0, r_in=5.0, r_out=8.0):
+    x, y = [float(v) for v in dm.meta.wcs.invert(ra, dec)]
+    H = int(r_out) + 2
+    if not (np.isfinite(x) and np.isfinite(y) and H <= x < 4088 - H and H <= y < 4088 - H): return np.nan, np.nan
+    xi, yi = int(round(x)), int(round(y))
+    cut = np.asarray(dm.data[yi - H:yi + H + 1, xi - H:xi + H + 1], dtype=float)
+    dq = np.asarray(dm.dq[yi - H:yi + H + 1, xi - H:xi + H + 1])
+    yy, xx = np.mgrid[-H:H + 1, -H:H + 1]; rr = np.hypot(xx - (x - xi), yy - (y - yi))
+    good = (dq & 1) == 0
+    ann = good & (rr > r_in) & (rr < r_out); ap = (rr < r_ap)
+    if ann.sum() < 10 or (ap & ~good).any(): return np.nan, np.nan
+    bkg = np.median(cut[ann]); sig = 1.4826 * np.median(np.abs(cut[ann] - bkg))
+    return float((cut[ap] - bkg).sum()), float(sig * np.sqrt(ap.sum()))
+
+
+def forced(R):
+    """Forced photometry at both tracklet positions in both exposures.
+    A mover shows: A@p1 bright, B@p1 faint, B@p2 bright, A@p2 faint."""
+    R = R.copy()
+    for ix, r in R.iterrows():
+        A, B = calimg(r.f1), calimg(r.f2)
+        if A is None or B is None: continue
+        a1, ea1 = _phot(A, r.ra1, r.dec1); b1, eb1 = _phot(B, r.ra1, r.dec1)
+        a2, ea2 = _phot(A, r.ra2, r.dec2); b2, eb2 = _phot(B, r.ra2, r.dec2)
+        d1 = (a1 - b1) / np.hypot(ea1, eb1); d2 = (b2 - a2) / np.hypot(ea2, eb2)
+        R.loc[ix, ['fA1', 'fB1', 'fA2', 'fB2', 'sig_drop1', 'sig_rise2']] = [a1, b1, a2, b2, d1, d2]
+        R.loc[ix, 'flux_ratio'] = (a1 - b1) / (b2 - a2) if (b2 - a2) != 0 else np.nan
+    return R
+
+
+def vet(R):
+    """Spike and saturated-star vetoes, then forced photometry. passed = a real mover signature."""
+    if len(R) == 0: return R
+    V = sat_veto(spike_veto(R, reach0=3))
+    V = V[~V.spike & ~V.satveto]
+    if len(V) == 0: return V
+    V = forced(V)
+    V['passed'] = (V.sig_drop1 > 5) & (V.sig_rise2 > 5) & (V.flux_ratio > 0.4) & (V.flux_ratio < 2.5)
+    return V
+
+
+def full(plan, filt, limit=None):
+    R = run(plan, filt, limit)
+    print('vetting', len(R), flush=True)
+    V = vet(R)
+    V = score(V, plan) if len(V) else V
+    V.to_csv(f'/home/jovyan/work/roman_gc/tracklets_plan{plan}_{filt}_vetted.csv', index=False)
+    P = V[V.passed] if len(V) else V
+    print(f'plan {plan} {filt}: {len(R)} raw, {len(V)} after vetoes, {len(P)} passed forced photometry; '
+          f'known {(P.known != "").sum() if len(P) else 0}, unknown {(P.known == "").sum() if len(P) else 0}', flush=True)
+    return V
+
+
+def third(V, plan, filt, dtmax_h=0.25):
+    """Forced photometry at the predicted position in every other same-filter exposure within dtmax_h.
+    Reference: the same sky spot in exposure A (object was elsewhere then). sig3 = (fC - fA) / err."""
+    a, polys = ka.load_footprints(plan); paths = [Path(p) for p in polys]
+    s = a[a.optical_element == filt]
+    rows = []
+    for ix, r in V.iterrows():
+        vra = (r.ra2 - r.ra1) / ((r.t2 - r.t1) * 1440); vdec = (r.dec2 - r.dec1) / ((r.t2 - r.t1) * 1440)
+        for i in s.index:
+            fs = a.fileSetName[i]
+            if fs in (r.f1, r.f2) or abs(a.t[i] - r.t1) * 24 > dtmax_h: continue
+            dtm = (a.t[i] - r.t1) * 1440
+            pra, pdec = r.ra1 + vra * dtm, r.dec1 + vdec * dtm
+            if not paths[i].contains_point((pra, pdec)): continue
+            C, A = calimg(fs), calimg(r.f1)
+            if C is None or A is None: continue
+            fc, ec = _phot(C, pra, pdec); fa, ea = _phot(A, pra, pdec)
+            rows.append(dict(idx=ix, f3=fs, dt3_min=dtm, f3flux=fc, ref=fa, sig3=(fc - fa) / np.hypot(ec, ea),
+                             ratio3=fc / ((r.fA1 - r.fB1 + r.fB2 - r.fA2) / 2) if np.isfinite(fc) else np.nan))
+    return pd.DataFrame(rows)

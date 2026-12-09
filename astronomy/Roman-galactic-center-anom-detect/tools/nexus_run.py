@@ -1,0 +1,84 @@
+"""Run Python code in a Roman Research Nexus kernel from the local machine.
+
+Reuses the login cookies of a Firefox profile that is signed in to the Nexus.
+No credentials are stored here; the profile is read at run time.
+
+Usage:
+  nexus_run.py --profile /tmp/invisible_profile_X code.py   # run a file
+  echo 'print(1)' | nexus_run.py --profile ...               # run stdin
+Options: --kernel ID (default: first kernel named --kernel-name), --timeout S
+"""
+import argparse, json, os, shutil, sqlite3, sys, tempfile, time, uuid
+
+import requests
+import websocket
+
+HOST = 'roman.science.stsci.edu'
+USER = 'landonmutch'
+BASE = f'https://{HOST}/user/{USER}'
+
+
+def cookies(profile):
+    tmp = tempfile.mkdtemp()
+    for suf in ('', '-wal'):
+        src = os.path.join(profile, 'cookies.sqlite' + suf)
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(tmp, 'cookies.sqlite' + suf))
+    c = sqlite3.connect(os.path.join(tmp, 'cookies.sqlite'))
+    rows = c.execute("select name, value from moz_cookies where host = ?", (HOST,)).fetchall()
+    c.close()
+    shutil.rmtree(tmp)
+    return dict(rows)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('file', nargs='?')
+    ap.add_argument('--profile', required=True)
+    ap.add_argument('--kernel')
+    ap.add_argument('--kernel-name', default='romannexus-2026.3')
+    ap.add_argument('--timeout', type=float, default=3600)
+    a = ap.parse_args()
+    code = open(a.file).read() if a.file else sys.stdin.read()
+
+    ck = cookies(a.profile)
+    s = requests.Session()
+    s.cookies.update(ck)
+    r = s.get(f'{BASE}/api/kernels', timeout=30)
+    if r.status_code != 200 or 'json' not in r.headers.get('content-type', ''):
+        sys.exit(f'Nexus API not reachable (HTTP {r.status_code}); server stopped or login expired')
+    kernels = r.json()
+    kid = a.kernel or next((k['id'] for k in kernels if k['name'] == a.kernel_name), None)
+    if not kid:
+        sys.exit(f'no running kernel named {a.kernel_name}: {[k["name"] for k in kernels]}')
+
+    hdr = ['Cookie: ' + '; '.join(f'{k}={v}' for k, v in ck.items())]
+    ws = websocket.create_connection(f'wss://{HOST}/user/{USER}/api/kernels/{kid}/channels',
+                                     header=hdr, timeout=a.timeout)
+    mid = uuid.uuid4().hex
+    ws.send(json.dumps({'header': {'msg_id': mid, 'username': 'u', 'session': uuid.uuid4().hex,
+                                   'msg_type': 'execute_request', 'version': '5.3'},
+                        'parent_header': {}, 'metadata': {}, 'channel': 'shell',
+                        'content': {'code': code, 'silent': False, 'store_history': True,
+                                    'user_expressions': {}, 'allow_stdin': False}}))
+    t0, rc = time.time(), 0
+    while time.time() - t0 < a.timeout:
+        m = json.loads(ws.recv())
+        if m.get('parent_header', {}).get('msg_id') != mid:
+            continue
+        c, t = m['content'], m['msg_type']
+        if t == 'stream':
+            print(c['text'], end='', flush=True)
+        elif t == 'execute_result':
+            print(c['data'].get('text/plain', ''), flush=True)
+        elif t == 'error':
+            print('ERROR', c['ename'], c['evalue'], *c['traceback'][-3:], sep='\n', flush=True)
+            rc = 1
+        elif t == 'status' and c['execution_state'] == 'idle':
+            break
+    ws.close()
+    sys.exit(rc)
+
+
+if __name__ == '__main__':
+    main()

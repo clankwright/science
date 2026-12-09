@@ -116,6 +116,30 @@ Data facts found:
 
 Results:
 1. Idea 1 (hidden brightenings): **stage 1 fails.** Public L2 DQ has JUMP_DET (bit 4) set on 0 pixels; no jump step in cal_step (romancal 1.2.0 handles jumps inside ramp fitting). Only 5 resultants (plan assumed >= 6). Any version must start from L1 ramps with own jump detection; weaker than planned.
-2. Idea 2 (asteroids): **go.** Plan 3, 40 brightest SkyBoT objects (V<20.5 of 3,729 known in a 2.8 deg cone), Roman-centric Horizons ephemerides: 17 objects fell in the footprint, 109 predicted detections. All 17 recovered (match < 0.3 arcsec and no source at that position in a later exposure); 12 in >= 2 filters; 65/109 detections recovered. By filter: F062 30/34, F184 17/38, F213 18/37 (crowding in the infrared). Median offset 0.12 arcsec. Median catalog mag minus V: F062 -0.22, F184 -0.24, F213 -0.41. Pipeline keeps moving sources. MPC observatory code for Roman: not yet checked.
+2. Idea 2 (asteroids): **go.** Plan 3, 40 brightest SkyBoT objects (V<20.5 of 3,729 known in a 2.8 deg cone), Roman-centric Horizons ephemerides: 17 objects fell in the footprint, 109 predicted detections. All 17 recovered (match < 0.3 arcsec and no source at that position in a later exposure); 12 in >= 2 filters; 65/109 detections recovered. By filter: F062 30/34, F184 17/38, F213 18/37 (crowding in the infrared). Median offset 0.12 arcsec. Median catalog mag minus V: F062 -0.22, F184 -0.24, F213 -0.41. Pipeline keeps moving sources. MPC observatory code for Roman: **289** (MPC obscodes API).
 3. Idea 3 (Pa-alpha): footprint passes (about 4 x 3.6 deg vs HST 0.65 x 0.25 deg). Recovery test on Dong et al. emitters not yet run.
 Working files on the Nexus: /home/jovyan/work/roman_gc/ (observation tables, asteroid predictions and matches, cached catalogs).
+
+## Asteroids: full known-object run and new-object search (2026-12-09)
+
+Known asteroids (pipeline/02_known_asteroids.py, all three plans, SkyBoT V < 22, Roman-centric Horizons):
+- 956 known objects predicted in the footprint, 6,476 predicted detections. Recovered 777 objects, 1,977 detections (match < 0.3", no counterpart > 0.5 h away). 130 objects in >= 2 plans, 6 in all 3, 112 with >= 5 detections. Median offset 0.10", 90% within 0.21".
+- Recovery per detection by V: <= 18: 77%; 18-19: 55%; 19-22: 27-35%. By filter: F062 ~85%, F106 50%, F129 30%, F158 10%, F184/F213 3-5% (crowding).
+- Types: main belt almost all; 17 Mars-crosser, 16 Hungaria, 15 Cybele, 5 NEA detections (3 Apollo, 2 Amor).
+- False-match test (analysis/03_false_match.py, predictions shifted 3"): false hit rate 1.9% overall, 5.5% in F062 (unflagged cosmic rays make one-off sources the control check cannot reject). With match < 0.2" and ellipticity > 0.2: 0.25% (F062 0.5%), 694 objects kept.
+- Trailed asteroids are measurably elongated in the catalog: median ellipticity 0.44, roundness1 about -1.45, semimajor 0.19-0.20" in F062 (stars and chance matches: ellipticity 0.12, roundness1 about 0). Motion of main-belt objects here: PA 77-90 deg (eastward), 0.7-0.9"/min.
+- A few catalog files are missing on MAST (404 from retrieve_product), e.g. r0105403008001001025_0001_wfi16_f184.
+
+Exposure pattern (analysis/05_coverage.py): plan 3 visits each sky spot at t = 0, 2.5, 5 h in F062, F184, F213 (one filter per visit), each visit 2-3 dithered exposures 1.6-9 min apart. Plan 4 the same with F106, F129, F158. Plan 5 only 3 single exposures about 2 h apart (no same-filter pairs). Dither offsets 120-550".
+
+New-object search (analysis/06_tracklets.py, run by 08_run_search.py): pair same-filter exposures 0.6-12 min apart; non-static elongated sources with matching trail direction and trail length; vetoes; forced photometry; third-exposure check. Pilot on 60 pairs of plan 3 F062, lessons:
+- Raw pairing of non-static sources gives about 2,300 false tracklets per pair. Shape cuts (ellipticity, roundness1, trail length vs rate, trail direction) cut this to about 1 per pair.
+- Most survivors were **diffraction spikes** of saturated stars (spike fragments are elongated radially and shift between exposures). Veto: saturated or masked pixel blobs in the DQ array within 0.12" x npix (capped 10") of the candidate; catalog bright-star alignment veto helps a little.
+- **Forced photometry** at both positions in both cal images is decisive: real movers fade at position 1 and appear at position 2 (known: 19-52 sigma, flux ratio 0.9-1.1); blends and spikes do not.
+- Remaining false pairs are one-off transients (likely cosmic rays) paired by chance; they fail the **third-exposure** forced photometry check (all 7 pilot cases < 1.5 sigma).
+- Requiring the strict shape tests in only one of the two detections raised known-object recovery from 2/5 to 3/4 measurable in the pilot (blends spoil one detection's shape).
+- Pilot result: no new objects in 60 pairs.
+
+Tools: tools/nexus_run.py runs code in the Nexus kernel from the local machine using a signed-in Firefox profile's cookies (no stored credentials). tools/nexus_put.sh uploads a file; tools/nexus_png.sh fetches a plot.
+
+MPC reporting: archival submissions from a public archive need one-time approval by the MPC's SARC committee and a program code (MPC newsletter, Sept 2025); submit in ADES format. No public sign of STScI or the Roman team reporting commissioning astrometry yet.
