@@ -118,3 +118,39 @@ def jump_check(P, calimg):
             P.loc[ix, f'jump_sig{k}'] = J['maxsig'] if J else np.nan
         P.loc[ix, 'cr_like'] = any(J is not None and len(J['intervals']) == 1 for J in res)
     return P
+
+
+def _jump_worker(fs, rows):
+    import tracklets_v2 as tk
+    try:
+        dm = open_uncal(fs); C = tk.calimg(fs, cache={})
+    except Exception as e:
+        print('  jump image failed', fs, type(e).__name__, flush=True); dm = C = None
+    res = []
+    for r in rows.itertuples():
+        J = None
+        if dm is not None and C is not None:
+            try:
+                x, y = [float(v) for v in C.meta.wcs.invert(r.ra, r.dec)]
+                if np.isfinite(x) and np.isfinite(y): J = jumps_at(dm, x, y)
+            except Exception as e:
+                print('  jump check failed', fs, type(e).__name__, flush=True)
+        res.append(dict(key=r.key, J=J))
+    return res
+
+
+def jump_check_fast(P, threads=3):
+    """Same result as jump_check(), grouped by exposure (each raw file downloaded once)."""
+    import tracklets_v2 as tk
+    T = pd.DataFrame([dict(key=(ix, 1), fs=r.f1, ra=r.ra1, dec=r.dec1) for ix, r in P.iterrows()] +
+                     [dict(key=(ix, 2), fs=r.f2, ra=r.ra2, dec=r.dec2) for ix, r in P.iterrows()])
+    R = tk._by_image(T, _jump_worker, threads=threads, label='jumps')
+    J = dict(zip(R.key, R.J))
+    P = P.copy()
+    for ix in P.index:
+        res = [J.get((ix, 1)), J.get((ix, 2))]
+        for k, j in enumerate(res, 1):
+            P.loc[ix, f'jump_int{k}'] = ','.join(map(str, j['intervals'])) if j else 'na'
+            P.loc[ix, f'jump_sig{k}'] = j['maxsig'] if j else np.nan
+        P.loc[ix, 'cr_like'] = any(j is not None and len(j['intervals']) == 1 for j in res)
+    return P

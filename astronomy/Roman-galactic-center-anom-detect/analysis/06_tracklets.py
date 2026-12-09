@@ -423,3 +423,52 @@ def streak_veto(R, half_len=25.0, width=0.6, pa_tol=10.0, nmin=3):
                 & (padiff(A.orientation_sky.values, r.pa % 180) < pa_tol) & (A.ellipticity.values > 0.3)
             R.at[ix, 'streak_n'] = int(m.sum()); R.at[ix, 'streak'] = m.sum() >= nmin
     return R
+
+
+def _by_image(tasks, worker, threads=4, label=''):
+    """tasks: DataFrame with column fs plus whatever worker needs. worker(fs, rows) -> list of dicts.
+    Each image is downloaded once; images are processed in parallel."""
+    from concurrent.futures import ThreadPoolExecutor
+    groups = list(tasks.groupby('fs'))
+    out = []
+    with ThreadPoolExecutor(threads) as ex:
+        for n, res in enumerate(ex.map(lambda g: worker(*g), groups)):
+            out += res
+            if n % 100 == 0: print(f'  {label} {n}/{len(groups)} images', flush=True)
+    return pd.DataFrame(out)
+
+
+def _phot_worker(fs, rows):
+    try:
+        dm = calimg(fs, cache={})
+    except Exception as e:
+        print('  phot image failed', fs, type(e).__name__, flush=True); dm = None
+    res = []
+    for r in rows.itertuples():
+        f, e = _phot(dm, r.ra, r.dec) if dm is not None else (np.nan, np.nan)
+        res.append(dict(key=r.key, flux=f, err=e))
+    return res
+
+
+def third_fast(V, plan, filt, dtmax_h=0.25):
+    """Same result as third(), but grouped by image: forced photometry at the predicted position in
+    each other same-filter exposure (C) and at the same spot in exposure A (reference)."""
+    a, polys = ka.load_footprints(plan); paths = [Path(p) for p in polys]
+    s = a[a.optical_element == filt]
+    T = []
+    for ix, r in V.iterrows():
+        vra = (r.ra2 - r.ra1) / ((r.t2 - r.t1) * 1440); vdec = (r.dec2 - r.dec1) / ((r.t2 - r.t1) * 1440)
+        for i in s.index:
+            fs = a.fileSetName[i]
+            if fs in (r.f1, r.f2) or abs(a.t[i] - r.t1) * 24 > dtmax_h: continue
+            dtm = (a.t[i] - r.t1) * 1440; pra, pdec = r.ra1 + vra * dtm, r.dec1 + vdec * dtm
+            if paths[i].contains_point((pra, pdec)):
+                T.append(dict(idx=ix, f3=fs, f1=r.f1, dt3_min=dtm, ra=pra, dec=pdec))
+    T = pd.DataFrame(T)
+    if len(T) == 0: return T
+    T['key'] = range(len(T))
+    C = _by_image(T.assign(fs=T.f3), _phot_worker, label='third C').set_index('key')
+    A = _by_image(T.assign(fs=T.f1), _phot_worker, label='third ref').set_index('key')
+    T['f3flux'] = C.flux.reindex(T.key).values; T['ref'] = A.flux.reindex(T.key).values
+    T['sig3'] = (T.f3flux - T.ref) / np.hypot(C.err.reindex(T.key).values, A.err.reindex(T.key).values)
+    return T

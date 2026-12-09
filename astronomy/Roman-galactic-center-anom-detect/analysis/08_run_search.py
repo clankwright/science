@@ -27,12 +27,24 @@ for plan, filt in [(3, 'F062'), (4, 'F106'), (4, 'F129')]:
         V = tk.score(V, plan) if len(V) else V
         V.to_csv(vetted); open(vetted + '.done', 'w').write(str(len(V)))
     P = V[V.passed] if len(V) else V
-    T3 = tk.third(P, plan, filt) if len(P) else pd.DataFrame()
-    T3.to_csv(f'{W}/tracklets_{tag}_third.csv', index=False)
+    t3f = f'{W}/tracklets_{tag}_third.csv'
+    if os.path.exists(t3f + '.done'):
+        T3 = pd.read_csv(t3f)
+    else:
+        T3 = tk.third_fast(P, plan, filt) if len(P) else pd.DataFrame()
+        T3.to_csv(t3f, index=False); open(t3f + '.done', 'w').write(str(len(T3)))
     if len(T3):
         P = P.join(T3.groupby('idx').sig3.max().rename('sig3_max'))
+    print(f'{tag}: third-exposure check done', flush=True)
     if len(P):
-        P = jp.jump_check(P, tk.calimg)      # cosmic-ray test from our own L1 jump detection
+        # cosmic-ray test from our own L1 jump detection, on candidates that matter:
+        # confirmed in a third exposure, or with no third exposure available
+        s3_ = P['sig3_max'] if 'sig3_max' in P else pd.Series(np.nan, index=P.index)
+        need = P[s3_.isna() | (s3_ > 5)]
+        print(f'{tag}: jump check on {len(need)} of {len(P)} tracklets', flush=True)
+        Jc = jp.jump_check_fast(need)
+        P = P.join(Jc[['jump_int1', 'jump_sig1', 'jump_int2', 'jump_sig2', 'cr_like']])
+        P['cr_like'] = P.cr_like.fillna(False).astype(bool)
     s3 = P['sig3_max'] if 'sig3_max' in P else pd.Series(np.nan, index=P.index)
     print(f'{tag}: raw {len(R)}, passed {len(P)} (known {(P.known != "").sum()}), '
           f'with third exposure {s3.notna().sum()}, third confirmed >5 sigma {(s3 > 5).sum()} '
