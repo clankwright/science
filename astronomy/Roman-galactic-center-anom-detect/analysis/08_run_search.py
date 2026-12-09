@@ -21,7 +21,9 @@ for plan, filt in [(3, 'F062'), (4, 'F106'), (4, 'F129')]:
     if os.path.exists(vetted + '.done'):
         V = pd.read_csv(vetted, index_col=0); V['known'] = V.known.fillna('')
     else:
-        V = tk.vet(R, ckpt=f'{W}/ckpt/vet_{tag}')
+        logf = f'{W}/run_search.log'
+        redo = [l.split()[2] for l in open(logf) if 'pair failed' in l and tag.split('_')[1].lower() in l] if os.path.exists(logf) else []
+        V = tk.vet(R, ckpt=f'{W}/ckpt/vet_{tag}', redo_f1=redo)
         V = tk.score(V, plan) if len(V) else V
         V.to_csv(vetted); open(vetted + '.done', 'w').write(str(len(V)))
     P = V[V.passed] if len(V) else V

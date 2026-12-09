@@ -14,14 +14,10 @@ SAT_DN = 55000      # treat brighter raw values as saturated / nonlinear
 
 
 def open_uncal(fs):
-    fn = fs + '_uncal.asdf'
-    for k in range(5):
-        try:
-            url = ka.m.get_cloud_uri_map(fn)[fn]
-            return rdm.open(fsspec.open(url, 'rb', expand=False).open())
-        except Exception as e:
-            print('  uncal retry', fn, type(e).__name__, flush=True); time.sleep(10 * (k + 1))
-    return None
+    """Whole-file download (presigned links expire in seconds), then open from memory."""
+    import tracklets_v2 as tk
+    b = tk.fetch(fs + '_uncal.asdf')
+    return rdm.open(b) if b is not None else None
 
 
 def jumps(dm, nsig=6.0):
@@ -110,10 +106,13 @@ def jump_check(P, calimg):
     for ix, r in P.iterrows():
         res = []
         for fs, ra, dec in ((r.f1, r.ra1, r.dec1), (r.f2, r.ra2, r.dec2)):
-            dm, C = un(fs), calimg(fs)
-            if dm is None or C is None: res.append(None); continue
-            x, y = [float(v) for v in C.meta.wcs.invert(ra, dec)]
-            res.append(jumps_at(dm, x, y) if np.isfinite(x) and np.isfinite(y) else None)
+            try:
+                dm, C = un(fs), calimg(fs)
+                if dm is None or C is None: res.append(None); continue
+                x, y = [float(v) for v in C.meta.wcs.invert(ra, dec)]
+                res.append(jumps_at(dm, x, y) if np.isfinite(x) and np.isfinite(y) else None)
+            except Exception as e:
+                print('  jump check failed', fs, type(e).__name__, str(e)[:60], flush=True); res.append(None)
         for k, J in enumerate(res, 1):
             P.loc[ix, f'jump_int{k}'] = ','.join(map(str, J['intervals'])) if J else 'na'
             P.loc[ix, f'jump_sig{k}'] = J['maxsig'] if J else np.nan

@@ -31,15 +31,28 @@ PA_TOL = 25.0          # degrees
 DMAG_MAX = 1.0
 
 
+def fetch(fn, tries=5):
+    """Download a whole MAST file into memory in one request. MAST's presigned links expire after
+    about 4 seconds, so lazy (range) reads that come later fail with 403."""
+    import io, requests
+    for k in range(tries):
+        try:
+            url = ka.m.get_cloud_uri_map(fn)[fn]
+            r = requests.get(url, timeout=600); r.raise_for_status()
+            return io.BytesIO(r.content)
+        except Exception as e:
+            print('  fetch retry', fn, type(e).__name__, str(e)[:60], flush=True); time.sleep(5 * (k + 1))
+    return None
+
+
 def cat(fset):
     p = os.path.join(TRK, fset + '.parquet')
     if not os.path.exists(p):
         fn = fset + '_cat.parquet'
         for k in range(4):
             try:
-                url = ka.m.get_cloud_uri_map(fn)[fn]
-                with fsspec.open(url, 'rb', block_size=2 ** 20) as f:
-                    pd.read_parquet(f, columns=COLS).to_parquet(p, index=False)
+                b = fetch(fn)
+                pd.read_parquet(b, columns=COLS).to_parquet(p, index=False)
                 break
             except Exception as e:
                 print('  retry', fn, type(e).__name__, str(e)[:60], flush=True); time.sleep(5)
@@ -232,15 +245,8 @@ def calimg(fs, cache=None):
     if fs not in _DM_:
         if cache is None and len(_DM) > 6: _DM.clear()
         fn = fs + '_cal.asdf'
-        for k in range(4):
-            try:
-                url = ka.m.get_cloud_uri_map(fn)[fn]          # presigned URL; fetch a fresh one each try
-                _DM_[fs] = rdm.open(fsspec.open(url, 'rb', expand=False).open())
-                break
-            except Exception as e:
-                print('  cal retry', fn, type(e).__name__, flush=True); time.sleep(5 * (k + 1))
-        else:
-            _DM_[fs] = None
+        b = fetch(fn)
+        _DM_[fs] = rdm.open(b) if b is not None else None
     return _DM_[fs]
 
 
@@ -302,11 +308,14 @@ def forced(R, cache=None):
 
 
 def _vet_pair(G):
-    try:
-        return _vet_pair_(G)
-    except Exception as e:
-        print('  pair failed', G.f1.iloc[0], type(e).__name__, str(e)[:80], flush=True)
-        return G.iloc[:0]
+    """Returns (vetted rows, ok). Retries with fresh download links (presigned URLs expire)."""
+    for k in range(3):
+        try:
+            return _vet_pair_(G), True
+        except Exception as e:
+            err = f'{type(e).__name__} {str(e)[:60]}'; time.sleep(5 * (k + 1))
+    print('  pair failed', G.f1.iloc[0], G.f2.iloc[0], err, flush=True)
+    return G.iloc[:0], False
 
 
 def _vet_pair_(G):
@@ -318,7 +327,7 @@ def _vet_pair_(G):
     return V
 
 
-def vet(R, threads=6, ckpt=None, batch=100):
+def vet(R, threads=6, ckpt=None, batch=100, redo_f1=()):
     """Spike and saturated-star vetoes, then forced photometry, one exposure pair per job, in parallel.
     passed = a real mover signature. With ckpt (a directory), results are saved every `batch` pairs
     and pairs already saved are skipped on restart."""
@@ -332,13 +341,24 @@ def vet(R, threads=6, ckpt=None, batch=100):
         os.makedirs(ckpt, exist_ok=True)
         for f in sorted(glob.glob(os.path.join(ckpt, 'batch_*.pkl'))):
             keys, V = pd.read_pickle(f); done |= set(keys); out.append(V)
+        fpath = os.path.join(ckpt, 'failed.txt')
+        failed = set(tuple(l.split('|')) for l in open(fpath).read().split()) if os.path.exists(fpath) else set()
+        redo = {k for k in done if k in failed or k[0] in set(redo_f1)}
+        if redo:
+            done -= redo
+            out = [v[[(a, b) not in redo for a, b in zip(v.f1, v.f2)]] if len(v) else v for v in out]
+            print(f'  redoing {len(redo)} previously failed pairs', flush=True)
         print(f'  checkpoint: {len(done)} of {len(groups)} pairs already vetted', flush=True)
     todo = [k for k in groups if k not in done]
     nb = len(glob.glob(os.path.join(ckpt, 'batch_*.pkl'))) if ckpt else 0
     with ThreadPoolExecutor(threads) as ex:
         for b0 in range(0, len(todo), batch):
             keys = todo[b0:b0 + batch]
-            res = [v for v in ex.map(_vet_pair, [groups[k] for k in keys]) if len(v)]
+            rs = list(ex.map(_vet_pair, [groups[k] for k in keys]))
+            bad = [k for k, (v, ok) in zip(keys, rs) if not ok]
+            if bad and ckpt:
+                open(os.path.join(ckpt, 'failed.txt'), 'a').write(''.join(f'{a}|{b}\n' for a, b in bad))
+            res = [v for v, ok in rs if len(v)]
             V = pd.concat(res) if res else R.iloc[:0]
             out.append(V)
             if ckpt:
