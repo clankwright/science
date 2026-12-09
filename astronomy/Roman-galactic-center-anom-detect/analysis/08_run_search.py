@@ -44,7 +44,7 @@ for plan, filt in [(3, 'F062'), (4, 'F106'), (4, 'F129')]:
         print(f'{tag}: jump check on {len(need)} of {len(P)} tracklets', flush=True)
         Jc = jp.jump_check_fast(need)
         P = P.join(Jc[['jump_int1', 'jump_sig1', 'jump_int2', 'jump_sig2', 'cr_like']])
-        P['cr_like'] = P.cr_like.fillna(False).astype(bool)
+        P['cr_like'] = jp.cr_rule(P).fillna(False).astype(bool) & P.jump_int1.notna()
     s3 = P['sig3_max'] if 'sig3_max' in P else pd.Series(np.nan, index=P.index)
     print(f'{tag}: raw {len(R)}, passed {len(P)} (known {(P.known != "").sum()}), '
           f'with third exposure {s3.notna().sum()}, third confirmed >5 sigma {(s3 > 5).sum()} '

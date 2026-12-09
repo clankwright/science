@@ -154,3 +154,15 @@ def jump_check_fast(P, threads=3):
             P.loc[ix, f'jump_sig{k}'] = j['maxsig'] if j else np.nan
         P.loc[ix, 'cr_like'] = any(j is not None and len(j['intervals']) == 1 for j in res)
     return P
+
+
+def cr_rule(P, ratio_max=3.0):
+    """Cosmic-ray classification from the jump columns (tuned on plan 3 F062: flags 1% of known
+    asteroids, 6% of third-exposure-confirmed unknowns, 81% of unconfirmed unknowns).
+    CR-like = jumps at both detections fall in a single readout interval (or none at one), AND
+    either the two intervals differ or the jump is too strong for the source flux."""
+    i1, i2 = P.jump_int1.astype(str).replace('nan', ''), P.jump_int2.astype(str).replace('nan', '')
+    single = (i1.str.len().eq(1) & i2.str.len().le(1)) | (i2.str.len().eq(1) & i1.str.len().le(1))
+    smax = P[['jump_sig1', 'jump_sig2']].max(axis=1)
+    ratio = smax / np.sqrt(P.fA1.clip(lower=1))
+    return single & ((i1 != i2) | (ratio > ratio_max))
