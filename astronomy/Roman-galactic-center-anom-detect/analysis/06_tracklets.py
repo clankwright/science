@@ -218,31 +218,32 @@ def spike_veto(R, mag_lim=16.5, rmax=40.0, pa_tol=6.0, reach0=5.0):
 _DM = {}
 
 
-def calimg(fs):
+def calimg(fs, cache=None):
     import roman_datamodels as rdm
-    if fs not in _DM:
-        if len(_DM) > 6: _DM.clear()
+    _DM_ = _DM if cache is None else cache
+    if fs not in _DM_:
+        if cache is None and len(_DM) > 6: _DM.clear()
         fn = fs + '_cal.asdf'
         for k in range(4):
             try:
                 url = ka.m.get_cloud_uri_map(fn)[fn]          # presigned URL; fetch a fresh one each try
-                _DM[fs] = rdm.open(fsspec.open(url, 'rb', expand=False).open())
+                _DM_[fs] = rdm.open(fsspec.open(url, 'rb', expand=False).open())
                 break
             except Exception as e:
                 print('  cal retry', fn, type(e).__name__, flush=True); time.sleep(5 * (k + 1))
         else:
-            _DM[fs] = None
-    return _DM[fs]
+            _DM_[fs] = None
+    return _DM_[fs]
 
 
-def sat_veto(R, scale=0.12, min_pix=12, H=120, pixscale=0.11):
+def sat_veto(R, scale=0.12, min_pix=12, H=120, pixscale=0.11, cache=None):
     """Flag tracklets near a saturated star in either exposure: within scale*npix arcsec of a
     saturated-pixel blob of at least min_pix pixels (diffraction spikes reach further from bigger stars)."""
     from scipy import ndimage
     R = R.copy(); R['satveto'] = False; R['sat_npix'] = 0; R['sat_dist'] = np.nan
     for ix, r in R.iterrows():
         for fs, ra, dec in ((r.f1, r.ra1, r.dec1), (r.f2, r.ra2, r.dec2)):
-            dm = calimg(fs)
+            dm = calimg(fs, cache)
             if dm is None: continue
             x, y = [float(v) for v in dm.meta.wcs.invert(ra, dec)]
             if not (np.isfinite(x) and np.isfinite(y)): continue
@@ -276,12 +277,12 @@ def _phot(dm, ra, dec, r_ap=2.0, r_in=5.0, r_out=8.0):
     return float((cut[ap] - bkg).sum()), float(sig * np.sqrt(ap.sum()))
 
 
-def forced(R):
+def forced(R, cache=None):
     """Forced photometry at both tracklet positions in both exposures.
     A mover shows: A@p1 bright, B@p1 faint, B@p2 bright, A@p2 faint."""
     R = R.copy()
     for ix, r in R.iterrows():
-        A, B = calimg(r.f1), calimg(r.f2)
+        A, B = calimg(r.f1, cache), calimg(r.f2, cache)
         if A is None or B is None: continue
         a1, ea1 = _phot(A, r.ra1, r.dec1); b1, eb1 = _phot(B, r.ra1, r.dec1)
         a2, ea2 = _phot(A, r.ra2, r.dec2); b2, eb2 = _phot(B, r.ra2, r.dec2)
@@ -291,13 +292,31 @@ def forced(R):
     return R
 
 
-def vet(R):
-    """Spike and saturated-star vetoes, then forced photometry. passed = a real mover signature."""
+def _vet_pair(G):
+    cache = {}
+    V = sat_veto(G, cache=cache)
+    V = V[~V.satveto]
+    if len(V): V = forced(V, cache=cache)
+    cache.clear()
+    return V
+
+
+def vet(R, threads=6):
+    """Spike and saturated-star vetoes, then forced photometry, one exposure pair per job, in parallel.
+    passed = a real mover signature."""
+    from concurrent.futures import ThreadPoolExecutor
     if len(R) == 0: return R
-    V = sat_veto(spike_veto(R, reach0=3))
-    V = V[~V.spike & ~V.satveto]
+    R = spike_veto(R, reach0=3); R = R[~R.spike]
+    groups = [g for _, g in R.groupby(['f1', 'f2'])]
+    out = []
+    with ThreadPoolExecutor(threads) as ex:
+        for n, V in enumerate(ex.map(_vet_pair, groups)):
+            out.append(V)
+            if n % 100 == 0: print(f'  vetted {n}/{len(groups)} pairs', flush=True)
+    V = pd.concat([v for v in out if len(v)], ignore_index=False) if out else R.iloc[:0]
     if len(V) == 0: return V
-    V = forced(V)
+    for c in ('sig_drop1', 'sig_rise2', 'flux_ratio'):
+        if c not in V: V[c] = np.nan
     V['passed'] = (V.sig_drop1 > 5) & (V.sig_rise2 > 5) & (V.flux_ratio > 0.4) & (V.flux_ratio < 2.5)
     return V
 

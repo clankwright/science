@@ -38,8 +38,9 @@ def main():
     ap.add_argument('--kernel')
     ap.add_argument('--kernel-name', default='romannexus-2026.3')
     ap.add_argument('--timeout', type=float, default=3600)
+    ap.add_argument('--new-kernel', action='store_true', help='start a new kernel and print its id')
+    ap.add_argument('--interrupt', action='store_true', help='interrupt the kernel and exit')
     a = ap.parse_args()
-    code = open(a.file).read() if a.file else sys.stdin.read()
 
     ck = cookies(a.profile)
     s = requests.Session()
@@ -48,10 +49,21 @@ def main():
     if r.status_code != 200 or 'json' not in r.headers.get('content-type', ''):
         sys.exit(f'Nexus API not reachable (HTTP {r.status_code}); server stopped or login expired')
     kernels = r.json()
+    def xsrf():
+        # the user server sets its own _xsrf cookie on /user/<name>/ when the lab page is loaded
+        s.get(f'{BASE}/lab', timeout=30)
+        tok = [c.value for c in s.cookies if c.name == '_xsrf' and c.path.startswith('/user/')]
+        return {'X-XSRFToken': tok[-1] if tok else ck.get('_xsrf', '')}
+    if a.new_kernel:
+        k = s.post(f'{BASE}/api/kernels', json={'name': a.kernel_name}, headers=xsrf(), timeout=60)
+        print(k.status_code, k.json().get('id')); return
     kid = a.kernel or next((k['id'] for k in kernels if k['name'] == a.kernel_name), None)
     if not kid:
         sys.exit(f'no running kernel named {a.kernel_name}: {[k["name"] for k in kernels]}')
 
+    if a.interrupt:
+        k = s.post(f'{BASE}/api/kernels/{kid}/interrupt', headers=xsrf(), timeout=60); print('interrupt', k.status_code); return
+    code = open(a.file).read() if a.file else sys.stdin.read()
     hdr = ['Cookie: ' + '; '.join(f'{k}={v}' for k, v in ck.items())]
     ws = websocket.create_connection(f'wss://{HOST}/user/{USER}/api/kernels/{kid}/channels',
                                      header=hdr, timeout=a.timeout)
