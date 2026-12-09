@@ -17,12 +17,17 @@ with tarfile.open(fileobj=b, mode='w:gz') as t:
     for p in {a.patterns!r}:
         for f in sorted(glob.glob(p)):
             if os.path.getsize(f) < 200e6: t.add(f)
-print('B64START' + base64.b64encode(b.getvalue()).decode() + 'B64END')
+import time
+enc = base64.b64encode(b.getvalue()).decode()
+print('B64START', end='', flush=True)
+for i in range(0, len(enc), 400000):   # stay under the server's ~1 MB/s output rate limit
+    print(enc[i:i + 400000], end='', flush=True); time.sleep(0.6)
+print('B64END', flush=True)
 '''
 while True:
     try:
         out = subprocess.run([sys.executable, os.path.join(here, 'nexus_run.py'), '--profile', a.profile, '--kernel', a.kernel,
-                              '--timeout', '900'], input=code, capture_output=True, text=True, timeout=1000).stdout
+                              '--timeout', '1800'], input=code, capture_output=True, text=True, timeout=1900).stdout
         m = re.search(r'B64START(.*)B64END', out, re.S)
         if not m: raise RuntimeError(out[-200:])
         with tarfile.open(fileobj=io.BytesIO(base64.b64decode(m.group(1))), mode='r:gz') as t:

@@ -406,3 +406,20 @@ def third(V, plan, filt, dtmax_h=0.25):
             rows.append(dict(idx=ix, f3=fs, dt3_min=dtm, f3flux=fc, ref=fa, sig3=(fc - fa) / np.hypot(ec, ea),
                              ratio3=fc / ((r.fA1 - r.fB1 + r.fB2 - r.fA2) / 2) if np.isfinite(fc) else np.nan))
     return pd.DataFrame(rows)
+
+
+def streak_veto(R, half_len=25.0, width=0.6, pa_tol=10.0, nmin=3):
+    """Flag tracklets lying on a long straight feature (scattered-light streak, distant-star spike,
+    satellite trail): at least nmin other sources in exposure A within half_len arcsec along the line
+    of motion (within `width` of it) and elongated along the same direction."""
+    R = R.copy(); R['streak'] = False; R['streak_n'] = 0
+    for f, g in R.groupby('f1'):
+        A = cat(f)
+        for ix, r in g.iterrows():
+            x, y = tan(A.ra.values, A.dec.values, r.ra1, r.dec1)
+            th = np.radians(r.pa)
+            along = x * np.sin(th) + y * np.cos(th); across = x * np.cos(th) - y * np.sin(th)
+            m = (np.abs(along) < half_len) & (np.abs(along) > 1.0) & (np.abs(across) < width) \
+                & (padiff(A.orientation_sky.values, r.pa % 180) < pa_tol) & (A.ellipticity.values > 0.3)
+            R.at[ix, 'streak_n'] = int(m.sum()); R.at[ix, 'streak'] = m.sum() >= nmin
+    return R

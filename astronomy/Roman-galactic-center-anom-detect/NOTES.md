@@ -143,3 +143,13 @@ New-object search (analysis/06_tracklets.py, run by 08_run_search.py): pair same
 Tools: tools/nexus_run.py runs code in the Nexus kernel from the local machine using a signed-in Firefox profile's cookies (no stored credentials). tools/nexus_put.sh uploads a file; tools/nexus_png.sh fetches a plot.
 
 MPC reporting: archival submissions from a public archive need one-time approval by the MPC's SARC committee and a program code (MPC newsletter, Sept 2025); submit in ADES format. No public sign of STScI or the Roman team reporting commissioning astrometry yet.
+
+### Search results, plan 3 F062 (2026-12-09, preliminary)
+- 4,869 exposure pairs, 57,137 raw tracklets; 25,452 after spike/saturation vetoes; 2,364 pass forced photometry (305 known-asteroid tracklets of 197 objects, 2,059 unlabeled).
+- Third-exposure check (forced photometry at the predicted position in another same-visit exposure): known 186/191 confirmed (97%); unlabeled 396/1,353 confirmed, 957 fail (chance pairs, mostly cosmic rays).
+- Identification against all known objects (SkyBoT 3 epochs, no V cut, converted to Roman-centric with Horizons -211; 100% agreement on known labels, median 0.1"): third-confirmed = 206 objects, 178 known (V up to 24.4), 28 unidentified groups.
+- Targeted check (SkyBoT cone 30' at each candidate's own time, Roman-centric): all 28 have no known object within 60" (method recovers known objects at 0.05-0.11"). SkyBoT ignores location code 289 (returns geocentric).
+- Artifacts among them: long static streaks (scattered light or spikes of stars off the image) give fake motion along the streak (#43242, #21235). New streak veto catches some (1 known falsely flagged of 186). 26 candidates remain.
+- Five are bright (F062 20.1-21.1) and confirmed in three exposures. Hypothesis: ground surveys are incomplete in the dense Galactic plane, so Roman finds brighter unknown asteroids here than elsewhere.
+- Still to do: L1 jump (cosmic-ray) check on the candidates, linking across plans 3/4/5 for orbits, MPC check before any claim.
+- MAST presigned links expire after about 4 s (X-Amz-Expires=4): lazy range reads fail with 403. Download whole files in one request.
