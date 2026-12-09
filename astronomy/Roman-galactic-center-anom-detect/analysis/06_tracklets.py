@@ -129,8 +129,16 @@ def run(plan, filt, limit=None):
     with ThreadPoolExecutor(8) as ex:
         for n, _ in enumerate(ex.map(lambda f: cat(f) is not None, need)):
             if n % 200 == 0: print(f'  prefetched {n}/{len(need)} catalogs', flush=True)
-    res = []
+    ck = f'/home/jovyan/work/roman_gc/ckpt/pairs_plan{plan}_{filt}'; os.makedirs(ck, exist_ok=True)
+    import glob
+    res, start = [], 0
+    files = sorted(glob.glob(os.path.join(ck, 'upto_*.pkl')))
+    if files and not limit:
+        start, res = pd.read_pickle(files[-1]); print(f'  checkpoint: resuming at pair {start}', flush=True)
     for n, (i, j) in enumerate(P):
+        if n < start: continue
+        if n and n % 200 == 0 and not limit:
+            tmp = os.path.join(ck, '.tmp.pkl'); pd.to_pickle((n, res), tmp); os.replace(tmp, os.path.join(ck, f'upto_{n:06d}.pkl'))
         A, B = cat(a.fileSetName[i]), cat(a.fileSetName[j])
         if A is None or B is None: continue
         ra0, dec0 = polys[i][:, 0].mean(), polys[i][:, 1].mean()
@@ -265,10 +273,11 @@ def sat_veto(R, scale=0.12, min_pix=12, H=120, pixscale=0.11, cache=None):
 def _phot(dm, ra, dec, r_ap=2.0, r_in=5.0, r_out=8.0):
     x, y = [float(v) for v in dm.meta.wcs.invert(ra, dec)]
     H = int(r_out) + 2
-    if not (np.isfinite(x) and np.isfinite(y) and H <= x < 4088 - H and H <= y < 4088 - H): return np.nan, np.nan
+    if not (np.isfinite(x) and np.isfinite(y) and H + 1 <= x < 4087 - H and H + 1 <= y < 4087 - H): return np.nan, np.nan
     xi, yi = int(round(x)), int(round(y))
     cut = np.asarray(dm.data[yi - H:yi + H + 1, xi - H:xi + H + 1], dtype=float)
     dq = np.asarray(dm.dq[yi - H:yi + H + 1, xi - H:xi + H + 1])
+    if cut.shape != (2 * H + 1, 2 * H + 1): return np.nan, np.nan
     yy, xx = np.mgrid[-H:H + 1, -H:H + 1]; rr = np.hypot(xx - (x - xi), yy - (y - yi))
     good = (dq & 1) == 0
     ann = good & (rr > r_in) & (rr < r_out); ap = (rr < r_ap)
@@ -293,6 +302,14 @@ def forced(R, cache=None):
 
 
 def _vet_pair(G):
+    try:
+        return _vet_pair_(G)
+    except Exception as e:
+        print('  pair failed', G.f1.iloc[0], type(e).__name__, str(e)[:80], flush=True)
+        return G.iloc[:0]
+
+
+def _vet_pair_(G):
     cache = {}
     V = sat_veto(G, cache=cache)
     V = V[~V.satveto]
@@ -301,19 +318,35 @@ def _vet_pair(G):
     return V
 
 
-def vet(R, threads=6):
+def vet(R, threads=6, ckpt=None, batch=100):
     """Spike and saturated-star vetoes, then forced photometry, one exposure pair per job, in parallel.
-    passed = a real mover signature."""
+    passed = a real mover signature. With ckpt (a directory), results are saved every `batch` pairs
+    and pairs already saved are skipped on restart."""
     from concurrent.futures import ThreadPoolExecutor
+    import glob
     if len(R) == 0: return R
     R = spike_veto(R, reach0=3); R = R[~R.spike]
-    groups = [g for _, g in R.groupby(['f1', 'f2'])]
-    out = []
+    groups = {k: g for k, g in R.groupby(['f1', 'f2'])}
+    done, out = set(), []
+    if ckpt:
+        os.makedirs(ckpt, exist_ok=True)
+        for f in sorted(glob.glob(os.path.join(ckpt, 'batch_*.pkl'))):
+            keys, V = pd.read_pickle(f); done |= set(keys); out.append(V)
+        print(f'  checkpoint: {len(done)} of {len(groups)} pairs already vetted', flush=True)
+    todo = [k for k in groups if k not in done]
+    nb = len(glob.glob(os.path.join(ckpt, 'batch_*.pkl'))) if ckpt else 0
     with ThreadPoolExecutor(threads) as ex:
-        for n, V in enumerate(ex.map(_vet_pair, groups)):
+        for b0 in range(0, len(todo), batch):
+            keys = todo[b0:b0 + batch]
+            res = [v for v in ex.map(_vet_pair, [groups[k] for k in keys]) if len(v)]
+            V = pd.concat(res) if res else R.iloc[:0]
             out.append(V)
-            if n % 100 == 0: print(f'  vetted {n}/{len(groups)} pairs', flush=True)
-    V = pd.concat([v for v in out if len(v)], ignore_index=False) if out else R.iloc[:0]
+            if ckpt:
+                tmp = os.path.join(ckpt, f'.tmp_{nb:05d}.pkl'); pd.to_pickle((keys, V), tmp)
+                os.replace(tmp, os.path.join(ckpt, f'batch_{nb:05d}.pkl')); nb += 1      # atomic
+            print(f'  vetted {len(done) + b0 + len(keys)}/{len(groups)} pairs', flush=True)
+    out = [v for v in out if len(v)]
+    V = pd.concat(out) if out else R.iloc[:0]
     if len(V) == 0: return V
     for c in ('sig_drop1', 'sig_rise2', 'flux_ratio'):
         if c not in V: V[c] = np.nan
