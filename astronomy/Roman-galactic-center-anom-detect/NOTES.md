@@ -27,7 +27,7 @@ Collected 2026-12-08, the day Roman commissioning data went public.
 - Python: `astroquery.mast.MastMissions(mission='roman')`, `query_criteria(..., program_category=['COM'])`, `get_product_list`, `filter_products(file_suffix='_cat')`, `get_product`. Needs astroquery >= 0.4.12.
 - Example notebook on the Nexus: `references/roman_notebooks/content/notebooks/data_discovery_and_access/data_discovery_and_access.ipynb`.
 - Public S3 `s3://stpubdata/roman/` holds only `crds` and `nexus` (OpenUniverse sims, SOC sims, TVAC ground tests). No commissioning science data; find files via MAST search.
-- Outage 2026-12-08: the MAST Roman search API (`https://mast.stsci.edu/search/roman/api/v0.1/search`) hung for every query, from both the Nexus and outside, for several hours. The search UI page loaded fine. Retry later.
+- Outage 2026-12-08: the MAST Roman search API (`https://mast.stsci.edu/search/roman/api/v0.1/search`) hung for every query, from both the Nexus and outside, for several hours. The search UI page loaded fine. Retry later. STScI help desk (ticket INC0228855, 2026-12-08 15:31 EST): "MAST is currently experiencing heavy load for Roman queries"; web forms and Astroquery likely to time out or return internal server errors. Responding again (slowly, ~49 s for a small query) by 2026-12-09 00:54 UTC.
 
 ## Roman Research Nexus (STScI cloud JupyterHub)
 
