@@ -444,6 +444,44 @@ def streak_veto(R, half_len=25.0, width=0.6, pa_tol=10.0, nmin=3):
     return R
 
 
+def line_through(dm, ra, de, rmin=1.0, rmax=8.0, ps=0.11, step=2.0):
+    """Strongest straight bright line through a point, at any angle. Returns (fraction, angle_deg):
+    the max over angle of the fraction of 0.5-arcsec bins, on both sides of the point, whose median
+    along a 3-px-wide line exceeds the local background + 1 MAD. Streaks and spikes give ~1;
+    crowded-field real movers give 0.1-0.6 (plan 3/4 tests, 2026-12-10)."""
+    from scipy.ndimage import map_coordinates
+    x0, y0 = [float(v) for v in dm.meta.wcs.invert(ra, de)]
+    img = np.asarray(dm.data, float); H = int(rmax / ps) + 3
+    yi, xi = int(round(y0)), int(round(x0)); cut = img[max(yi - H, 0):yi + H, max(xi - H, 0):xi + H]
+    if cut.size == 0 or not np.isfinite(cut).any(): return np.nan, np.nan
+    bk = np.nanmedian(cut); thr = bk + 1.4826 * np.nanmedian(np.abs(cut - bk))
+    s = np.concatenate([-np.arange(rmin / ps, rmax / ps, 0.5)[::-1], np.arange(rmin / ps, rmax / ps, 0.5)])
+    b = np.floor(s * ps / 0.5).astype(int)
+    best = (-1, np.nan)
+    for th in np.radians(np.arange(0, 180, step)):
+        u = np.array([np.cos(th), np.sin(th)]); p = np.array([-u[1], u[0]])
+        v = np.nanmean([map_coordinates(img, [y0 + s * u[1] + o * p[1], x0 + s * u[0] + o * p[0]], order=1, cval=np.nan)
+                        for o in (-1, 0, 1)], axis=0)
+        med = pd.Series(v).groupby(b).median()
+        f = np.nanmean(med.values > thr) if med.notna().sum() >= 10 else np.nan
+        if f > best[0]: best = (f, np.degrees(th))
+    return best
+
+
+def line_veto(R, fmin=0.65, dth=15.0):
+    """Flag tracklets whose two detections both sit on a straight bright line at the same angle.
+    Catches long streaks that shift sideways between dithers (their angle differs from the fake
+    motion direction, so streak_veto and spike_veto miss them; plan 4, 2026-12-10)."""
+    R = R.copy(); res = []
+    for ix, r in R.iterrows():
+        fA, tA = line_through(calimg(r.f1), r.ra1, r.dec1); fB, tB = line_through(calimg(r.f2), r.ra2, r.dec2)
+        res.append((fA, tA, fB, tB))
+    a = np.array(res, float)
+    R['line_fA'], R['line_thA'], R['line_fB'], R['line_thB'] = a.T
+    R['line'] = (np.fmin(R.line_fA, R.line_fB) >= fmin) & (padiff(R.line_thA.values, R.line_thB.values) <= dth)
+    return R
+
+
 def _by_image(tasks, worker, threads=4, label=''):
     """tasks: DataFrame with column fs plus whatever worker needs. worker(fs, rows) -> list of dicts.
     Each image is downloaded once; images are processed in parallel."""
