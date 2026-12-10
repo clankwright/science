@@ -31,10 +31,29 @@ PA_TOL = 25.0          # degrees
 DMAG_MAX = 1.0
 
 
+_S3 = None
+
+
+def _s3():
+    global _S3
+    if _S3 is None:
+        import s3fs
+        _S3 = s3fs.S3FileSystem(anon=True)
+    return _S3
+
+
 def fetch(fn, tries=5):
     """Download a whole MAST file into memory in one request. MAST's presigned links expire after
     about 4 seconds, so lazy (range) reads that come later fail with 403."""
     import io, requests
+    # Public AWS copy (same region as the Nexus): fast and no presigned links. L1 (uncal) is not there.
+    for lvl in (('L2', 'L3') if not fn.endswith('_uncal.asdf') else ()):
+        try:
+            return io.BytesIO(_s3().cat(f'stpubdata/roman/public/1054/{lvl}/{fn}'))
+        except FileNotFoundError:
+            continue
+        except Exception as e:
+            print('  s3 retry', fn, type(e).__name__, str(e)[:60], flush=True)
     for k in range(tries):
         try:
             url = ka.m.get_cloud_uri_map(fn)[fn]

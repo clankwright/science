@@ -8,6 +8,7 @@ Usage:
   echo 'print(1)' | nexus_run.py --profile ...               # run stdin
 Options: --kernel ID (default: first kernel named --kernel-name), --timeout S
 """
+import json
 import argparse, json, os, shutil, sqlite3, sys, tempfile, time, uuid
 
 import requests
@@ -28,7 +29,29 @@ def cookies(profile):
     rows = c.execute("select name, value from moz_cookies where host = ?", (HOST,)).fetchall()
     c.close()
     shutil.rmtree(tmp)
-    return dict(rows)
+    d = dict(rows)
+    # cookies refreshed outside the browser (e.g. after a server restart) override the profile's
+    if os.path.exists(OVERRIDE):
+        d.update(json.load(open(OVERRIDE)))
+    return d
+
+
+OVERRIDE = os.path.expanduser('~/.cache/nexus_cookies.json')
+
+
+def refresh_user_cookie(profile):
+    """After the user server restarts, its per-server OAuth cookie is new. Run the hub OAuth flow
+    with the profile's hub cookies and save the resulting cookies to OVERRIDE (mode 600)."""
+    import requests
+    s = requests.Session(); s.cookies.update(cookies(profile))
+    r = s.get(f'{BASE}/lab', timeout=60, allow_redirects=True)
+    new = {c.name: c.value for c in s.cookies if c.name.startswith('jupyterhub-user') or c.name == '_xsrf'}
+    os.makedirs(os.path.dirname(OVERRIDE), exist_ok=True)
+    old = json.load(open(OVERRIDE)) if os.path.exists(OVERRIDE) else {}
+    old.update(new)
+    fd = os.open(OVERRIDE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f: json.dump(old, f)
+    return r.status_code, r.url, sorted(new)
 
 
 def main():
