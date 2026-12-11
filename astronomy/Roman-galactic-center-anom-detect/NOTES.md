@@ -191,3 +191,10 @@ MPC reporting: archival submissions from a public archive need one-time approval
 - False-link control: plan 4 shifted 6' in 8 directions -> 0 links in all 8. Chance links at this density are rare (< ~1 in 8 runs), which conflicts with the failed third-exposure check; open.
 - No other unknown links: most Oct 7 unknowns move out of the plan 4 footprint in 5 days.
 - Link 1 wider third-exposure search (r0105404005001001018_0001_wfi08_f106, 35.2 min after the plan 4 pair; out/link1_third_wide.png): along-track 1-sigma 1.5". Template-subtracted, nothing at the expected S/N ~8 within +-8". Only source near the prediction (1.23" along, 0.35" cross) is a flagged hot pixel (DQ DO_NOT_USE + OTHER_BAD_PIXEL, IPC-coupled neighbors flagged) accumulating charge in all three read intervals (not a cosmic ray). The object could only hide on that pixel (~0.8 sigma along-track). Verdict: link very likely false; not reportable.
+
+## Plan 3 F062 streak survey (2026-12-10, analysis/17_streak_survey.py)
+
+- 1,512 detector images (1,432 with same-sky references; mean searched fraction 0.60), 3.7 h on the small server. Each image differenced against the two nearest other exposures of the same sky (reprojected), lines >= 15" via Hough.
+- 7,674 raw lines. Filters: not pointing at a bright/saturated star (star_ext <= 3), fill >= 0.4, median S/N >= 8 -> 5,393; drop diffraction-spike angles (PA 12, 49.5, 73.5, 107.5, 133.5, 168 +-4 deg; fixed roll in plan 3) -> 2,234; drop features recurring at the same detector position in >1 exposure (e.g. a bright fixed artifact on wfi05) -> 2,047; isolated (<= 2 lines within 200 px) with two references -> 241 streaks in 153 images, 66 exposures (roman_gc/streak_survey_plan3_F062_final.csv). Median length 17", longest 91".
+- The spike-angle cut also removes real streaks along those angles: both hand-studied 011_0003 streaks (PA 130 and 76) are cut; the video adds them back by hand.
+- Not yet: ramp timing per streak, linking streaks across consecutive exposures (a fast mover would reappear shifted).
