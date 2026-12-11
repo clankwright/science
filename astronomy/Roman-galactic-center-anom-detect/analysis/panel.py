@@ -1,6 +1,6 @@
 # Fixed side panel for the blink video: same layout, font and field widths on every frame, so
 # nothing moves or resizes; only the values change. Written for a general audience.
-# draw_panel(im, info, colors, thumb) overlays it on the right PW pixels of the frame: no background
+# draw_panel(im, info, colors, thumb) overlays it on the left PW pixels of the frame: no background
 # box, text with a dark outline so the exposure shows through.
 import os
 import numpy as np
@@ -28,13 +28,13 @@ def _num(v, w, fmt):
 def draw_panel(im, info, colors, thumb=None, view_box=None):
     """im: PIL frame. info: values. colors: swatches. thumb: PIL thumbnail of the whole area;
     view_box: (x0, y0, x1, y1) of the current view in thumbnail pixels."""
-    W, H = im.size; x0 = W - PW
+    W, H = im.size; x0 = 0                       # panel on the left edge
     d = ImageDraw.Draw(im)
     _text = d.text
     def text(xy, t, fill, font, anchor=None):              # outlined text, readable over stars
         _text(xy, t, fill=fill, font=font, anchor=anchor, stroke_width=3, stroke_fill=(0, 0, 0))
     d.text = text
-    X = x0 + 20; R = W - 20; y = [16]
+    X = x0 + 20; R = x0 + PW - 20; y = [16]
 
     def head(t):
         y[0] += 8; d.text((X, y[0]), t, fill=HEAD, font=F_H); y[0] += 26
