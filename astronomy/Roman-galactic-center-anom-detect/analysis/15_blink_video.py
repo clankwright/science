@@ -120,7 +120,7 @@ for m in meta['markers']:
 dets = {}
 for dd in meta.get('dets', []): dets.setdefault(dd['f'], []).append(dd)
 for dd_list in dets.values():
-    for dd in dd_list: dd['path'] = Path(np.asarray(dd['poly']))
+    for dd in dd_list: P_ = np.asarray(dd['poly']); dd['bb'] = (P_[:, 0].min(), P_[:, 1].min(), P_[:, 0].max(), P_[:, 1].max())
 THUMB, TSC = thumbnail()
 
 xs = list(range(0, max(NX - IW, 0) + 1, IW)); ys = list(range(0, max(NY - WH, 0) + 1, WH))
@@ -202,7 +202,7 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
         f = frames[k]
         cov = ~gap; ncov = int(cov.sum())
         n_cr = ncomp((sm == 3) & cov)
-        inview = [dd for dd in dets.get(k, []) if dd['path'].intersects_path(rect, filled=True)]
+        inview = [dd for dd in dets.get(k, []) if dd['bb'][0] < x0 + IW and dd['bb'][2] > x0 and dd['bb'][1] < y0 + WH and dd['bb'][3] > y0]
         cosd = np.cos(np.radians(de_c))
         dx = (f.get('ra_ref', np.nan) - first.get('ra_ref', np.nan)) * cosd * 3600
         dy = (f.get('dec_ref', np.nan) - first.get('dec_ref', np.nan)) * 3600
