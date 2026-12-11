@@ -81,7 +81,7 @@ for wi, y0 in enumerate(ys):
             label = (f"Roman 1054 plan 3 F062   exposure {f['expo']}   "
                      f"t {f['dt_min']:+.1f} min   window {nwin} (x {x0}, y {y0})")
             d.rectangle([0, 0, WW, 44], fill=(0, 0, 0)); d.text((12, 6), label, fill=(230, 230, 230), font=font)
-            d.text((WW - 1480, 6), 'green candidate   blue known   orange vetoed   dim blue = no data (median of others)   purple = saturated', fill=(200, 200, 200), font=font)
+            d.text((WW - 1540, 6), 'green candidate   blue known   orange vetoed   dim blue = no data (median of others)   purple = saturated', fill=(200, 200, 200), font=font)
             imgs.append(np.asarray(im))
         # group exposures with nearly the same coverage of this window (Jaccard >= 0.8 on a
         # coarse mask); each group blinks in time order, LOOPS times, then the next group
