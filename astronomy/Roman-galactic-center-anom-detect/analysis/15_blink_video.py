@@ -250,7 +250,6 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
         info.update(n_stars=n_stars, view_w=IW * mw['ps'] / 60, view_h=WH * mw['ps'] / 60, moon_frac=MOON_AS / (IW * mw['ps']),
                     timeline=dict(t0=min(TIMES), t1=max(TIMES), times=TIMES, cur=k, inview=inview_k),
                     map_trail=TRAIL, map_dets=[[(a_ * TSC, b_ * TSC) for a_, b_ in dd['poly']] for dd in dets.get(k, [])])
-        edge_arrow(d, x0, y0, f"Milky Way center {info['gc_deg']:.1f} deg")
         panel.draw_panel(im, info, PCOL, THUMB, vbox)
         imgs.append(np.asarray(im))
     # group exposures with nearly the same coverage of this view (Jaccard >= 0.8 on a coarse mask);
