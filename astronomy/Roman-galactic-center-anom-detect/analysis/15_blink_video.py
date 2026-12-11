@@ -23,16 +23,17 @@ FPS, HOLD, LOOPS = 10, 5, 2          # each exposure shown 0.5 s; each window lo
 FILT, BAND = 'F062', '0.48-0.76 um'
 EXPTIME, PIX_CM2 = 60.0, 1e-6        # s; one 10 um pixel in cm2 (output pixels are native size)
 # pixel classes from 14_viewer_pilot.classify_pixels: 1 star core, 2 particle splash, 3 cosmic ray,
-# 4 bad pixel / empty, 5 afterglow (tint), 6 guide-window edge
-CLS_RGB = {1: (255, 0, 255), 2: (255, 220, 0), 4: (0, 170, 150), 6: (150, 255, 150)}
-TINT = {3: np.array([255, 40, 40], np.float32), 5: np.array([255, 120, 200], np.float32)}   # 60% tints
+# 4 bad pixel / empty, 5 afterglow (tint), 6 guide-window strip (faint tint)
+CLS_RGB = {1: (255, 0, 255), 2: (255, 220, 0), 4: (0, 170, 150)}
+TINT = {3: (np.array([255, 40, 40], np.float32), 0.6), 5: (np.array([255, 120, 200], np.float32), 0.6),
+        6: (np.array([150, 255, 150], np.float32), 0.15)}           # (color, strength)
 STREAK_RGB = (255, 255, 255)
 VAR_UP, VAR_DOWN = (255, 255, 255), (140, 140, 140)
 ARROW_MIN = 5.0                      # motion arrows show 5 minutes of motion
 MIN_COVER = 0.25                     # a frame must cover this fraction of the view
 COL = dict(candidate=(57, 255, 20), known=(0, 191, 255), vetoed=(255, 165, 0))
 GAP_TINT = np.array([0.42, 0.48, 0.62], np.float32)
-PCOL = {0: (60, 70, 100), 1: CLS_RGB[1], 2: CLS_RGB[2], 3: (255, 40, 40), 4: CLS_RGB[4], 5: (255, 120, 200), 6: CLS_RGB[6],
+PCOL = {0: (60, 70, 100), 1: CLS_RGB[1], 2: CLS_RGB[2], 3: (255, 40, 40), 4: CLS_RGB[4], 5: (255, 120, 200), 6: (150, 255, 150),
         'cand': COL['candidate'], 'known': COL['known'], 'veto': COL['vetoed'], 'streak': STREAK_RGB, 'var': VAR_UP}
 
 t_start = time.time()
@@ -170,8 +171,8 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
         gap = c == 0
         rgb = np.repeat(c[..., None], 3, axis=2); rgb[gap] = tint[gap]
         for cv, col in CLS_RGB.items(): rgb[(sm == cv) & ~gap] = col
-        for cv, col in TINT.items():
-            m_ = (sm == cv) & ~gap; rgb[m_] = (0.4 * rgb[m_] + 0.6 * col).astype(np.uint8)
+        for cv, (col, a_) in TINT.items():
+            m_ = (sm == cv) & ~gap; rgb[m_] = ((1 - a_) * rgb[m_] + a_ * col).astype(np.uint8)
         frame = np.zeros((WH, WW, 3), np.uint8); frame[:, :IW] = rgb
         im = Image.fromarray(frame); d = ImageDraw.Draw(im)
         nst = 0

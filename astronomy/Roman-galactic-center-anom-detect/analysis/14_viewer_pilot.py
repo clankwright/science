@@ -80,7 +80,7 @@ from scipy.ndimage import binary_erosion as _ero
 
 def classify_pixels(fs, dm, data, bk, sg):
     """Classes: 1 star core, 2 saturated hit, 3 cosmic ray, 4 defect/empty, 5 possible persistence
-    (pixels saturated in an earlier exposure on the same detector), 6 guide-window edge."""
+    (pixels saturated in an earlier exposure on the same detector), 6 guide-window strip."""
     dq = np.asarray(dm.dq).astype(np.int64)
     cls = np.zeros(data.shape, np.uint8)
     sat = (dq & 2) > 0
@@ -115,7 +115,7 @@ def classify_pixels(fs, dm, data, bk, sg):
     else:
         PERS[det] = satnow.copy()
     gw = ((dq >> 4) & 1).astype(bool)
-    if gw.any(): cls[(gw & ~_ero(gw, iterations=3)) & (cls == 0)] = 6
+    if gw.any(): cls[gw & (cls == 0)] = 6                 # whole guide-window strip (tinted in the video)
     for c in CLS_STATS: CLS_STATS[c] = CLS_STATS.get(c, 0) + int((cls == c).sum())
     return cls
 for k, e in enumerate(frames):

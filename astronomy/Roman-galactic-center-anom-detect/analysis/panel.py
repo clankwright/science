@@ -75,7 +75,7 @@ def draw_panel(im, info, colors, thumb=None, view_box=None):
     row('cosmic-ray hits', _num(i['n_cr'], 5, 'd'), f"{_num(i['cr_rate'], 4, '.1f')} per cm2 per second, deep space at L2", colors[3], 'tint')
     row('bad pixels', _num(i['defect'], 5, '.2f') + '%', 'fixed to the detector, shift with the camera', colors[4])
     row('afterglow', _num(i['persist'], 5, '.2f') + '%', 'where a bright star sat in an earlier shot', colors[5], 'tint')
-    row('guide-star area', ('yes' if i['gw'] else 'no').rjust(5), 'pixels read fast to steer the telescope', colors[6], 'square')
+    row('guide-star strip', ('yes' if i['gw'] else 'no').rjust(5), 'pixels read fast to steer the telescope', colors[6], 'tint')
     row('no data', _num(i['nodata'], 5, '.1f') + '%', 'gaps between the 18 detectors (shown dim)', colors[0])
 
     head('MOVING AND CHANGING')
