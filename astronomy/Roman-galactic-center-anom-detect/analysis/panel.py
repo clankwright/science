@@ -85,8 +85,25 @@ def draw_panel(im, info, colors, thumb=None, view_box=None):
     row('fast streaks', _num(i['n_streak'], 4, 'd'), 'long trails within one 60-second shot', colors['streak'], 'bracket')
     row('changing stars', _num(i['n_var'], 4, 'd'), 'brightness changed by over 25%', colors['var'], 'square')
 
-    head('SKY')
+    head('THIS VIEW')
+    row('stars visible', '~' + _num(int(float(f"{i['n_stars']:.2g}")), 7, ',d'), 'one of the most crowded skies there is')
+    row('size', f"{i['view_w']:4.1f}' x {i['view_h']:3.1f}'", f"1/{i['moon_frac']:.0f} of the full Moon's width")
     row('background glow', _num(i['bkg'], 7, '.3f') + ' ' + i['unit'])
+
+    # time strip: every shot of the area on one line; this view's shots brighter, current one lit
+    tl = i.get('timeline')
+    if tl:
+        y[0] += 12; d.text((X, y[0]), 'SHOTS OF THIS AREA, 1 MINUTE EACH', fill=HEAD, font=F_S); y[0] += 22
+        t0_, t1_ = tl['t0'], tl['t1']; L0, L1 = X + 6, R - 6; yy = y[0] + 12
+        fx = lambda t: L0 + (L1 - L0) * (t - t0_) / max(t1_ - t0_, 1e-6)
+        d.line([L0, yy, L1, yy], fill=(0, 0, 0), width=5); d.line([L0, yy, L1, yy], fill=DIM, width=1)
+        for j, t in enumerate(tl['times']):
+            xx = fx(t); cur = j == tl['cur']; inv = j in tl['inview']
+            col = (255, 255, 0) if cur else (TXT if inv else (90, 90, 100))
+            h_ = 12 if cur else (8 if inv else 5)
+            d.line([xx, yy - h_, xx, yy + h_], fill=(0, 0, 0), width=6 if cur else 4); d.line([xx, yy - h_, xx, yy + h_], fill=col, width=3 if cur else 2)
+        d.text((L0, yy + 16), f"{t0_:+.0f} min", fill=DIM, font=F_S); d.text((L1, yy + 16), f"{t1_:+.0f} min", fill=DIM, font=F_S, anchor='ra')
+        d.text(((L0 + L1) / 2, yy + 16), 'lit: in this view', fill=DIM, font=F_S, anchor='ma')
 
     # bottom block: area map with the current view, compass, scale bar
     th_ = thumb.size[1] if thumb is not None else 200
@@ -97,6 +114,10 @@ def draw_panel(im, info, colors, thumb=None, view_box=None):
         region = im.crop((tx0, ty0, tx0 + thumb.size[0], ty0 + thumb.size[1]))
         im.paste(Image.blend(region, thumb, 0.75), (tx0, ty0))
         d.rectangle([tx0 - 1, ty0 - 1, tx0 + thumb.size[0], ty0 + thumb.size[1]], outline=DIM, width=1)
+        for P_ in i.get('map_dets', []):                     # this shot's 18 detectors
+            d.polygon([(tx0 + a_, ty0 + b_) for a_, b_ in P_], outline=(110, 150, 220))
+        for bx in i.get('map_trail', []):                     # views already shown
+            d.rectangle([tx0 + bx[0], ty0 + bx[1], tx0 + bx[2], ty0 + bx[3]], outline=(120, 110, 40), width=1)
         if view_box is not None:
             vx0, vy0, vx1, vy1 = view_box
             d.rectangle([tx0 + vx0, ty0 + vy0, tx0 + vx1, ty0 + vy1], outline=(255, 255, 0), width=2)

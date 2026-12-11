@@ -122,6 +122,33 @@ for dd in meta.get('dets', []): dets.setdefault(dd['f'], []).append(dd)
 for dd_list in dets.values():
     for dd in dd_list: P_ = np.asarray(dd['poly']); dd['bb'] = (P_[:, 0].min(), P_[:, 1].min(), P_[:, 0].max(), P_[:, 1].max())
 THUMB, TSC = thumbnail()
+GC = SkyCoord(0 * u.deg, 0 * u.deg, frame='galactic').icrs                 # Milky Way center (Sgr A*)
+TIMES = [float(f['dt_min']) for f in frames]
+MOON_AS = 31.0 * 60
+GC_RGB = (255, 200, 120)
+
+
+def edge_arrow(d, x0, y0, label):
+    """Arrow at the frame edge pointing from the view center toward the galactic center."""
+    gx, gy = [float(v) for v in wcs.all_world2pix(GC.ra.deg, GC.dec.deg, 0)]; gy = NY - gy
+    cx, cy = x0 + IW / 2, y0 + WH / 2; vx, vy = gx - cx, gy - cy; L = np.hypot(vx, vy)
+    if L < 1: return
+    ux, uy = vx / L, vy / L
+    # where the ray leaves the frame (inset 40 px), in frame coordinates
+    hx, hy = IW / 2 - 40, WH / 2 - 40
+    s_ = min(hx / abs(ux) if ux else 1e9, hy / abs(uy) if uy else 1e9)
+    ex, ey = IW / 2 + ux * s_, WH / 2 + uy * s_
+    if ex < panel.PW + 20: ex = panel.PW + 20                       # keep clear of the panel text
+    sx_, sy_ = ex - ux * 90, ey - uy * 90
+    for col, wd in (((0, 0, 0), 7), (GC_RGB, 3)):
+        d.line([sx_, sy_, ex, ey], fill=col, width=wd)
+    d.polygon([(ex + ux * 6, ey + uy * 6), (ex - ux * 16 - uy * 10, ey - uy * 16 + ux * 10), (ex - ux * 16 + uy * 10, ey - uy * 16 - ux * 10)], fill=GC_RGB)
+    tx_, ty_ = sx_ - ux * 14, sy_ - uy * 14
+    anchor = ('r' if ux > 0.3 else ('l' if ux < -0.3 else 'm')) + ('d' if uy > 0.3 else ('a' if uy < -0.3 else 'm'))
+    d.text((tx_, ty_), label, fill=GC_RGB, font=small, anchor=anchor, stroke_width=3, stroke_fill=(0, 0, 0))
+
+
+TRAIL = []
 
 xs = list(range(0, max(NX - IW, 0) + 1, IW)); ys = list(range(0, max(NY - WH, 0) + 1, WH))
 if xs[-1] + IW < NX: xs.append(NX - IW)
@@ -166,6 +193,9 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
     vbox = (x0 * TSC, y0 * TSC, (x0 + IW) * TSC, (y0 + WH) * TSC)
     rect = Path([[x0, y0], [x0 + IW, y0], [x0 + IW, y0 + WH], [x0, y0 + WH]])
     first = frames[crops[0][0]]
+    # stars visible in this view: local maxima of the median image above 5 noise units
+    Lm_ = lin(Tm.astype(np.uint8)); n_stars = int(((Lm_ == maximum_filter(Lm_, 5)) & (Lm_ > 5)).sum())
+    inview_k = {k for k, _, _ in crops}
     imgs = []
     for fi, (k, c, sm) in enumerate(crops, start=1):
         gap = c == 0
@@ -217,6 +247,10 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
                     n_known=cnt['known'], n_cand=cnt['candidate'], n_veto=cnt['vetoed'], n_streak=nst, n_var=len(vk),
                     bkg=float(np.median([dd['bk'] for dd in inview])) if inview else np.nan,
                     unit=(inview[0]['unit'] if inview else 'DN/s'))
+        info.update(n_stars=n_stars, view_w=IW * mw['ps'] / 60, view_h=WH * mw['ps'] / 60, moon_frac=MOON_AS / (IW * mw['ps']),
+                    timeline=dict(t0=min(TIMES), t1=max(TIMES), times=TIMES, cur=k, inview=inview_k),
+                    map_trail=TRAIL, map_dets=[[(a_ * TSC, b_ * TSC) for a_, b_ in dd['poly']] for dd in dets.get(k, [])])
+        edge_arrow(d, x0, y0, f"Milky Way center {info['gc_deg']:.1f} deg")
         panel.draw_panel(im, info, PCOL, THUMB, vbox)
         imgs.append(np.asarray(im))
     # group exposures with nearly the same coverage of this view (Jaccard >= 0.8 on a coarse mask);
@@ -234,6 +268,7 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
             for i_ in g:
                 for _ in range(HOLD):
                     w.send(np.ascontiguousarray(imgs[i_])); nvid += 1
+    TRAIL.append(vbox)
     print(f'view {vi}/{NVIEW} at ({x0},{y0}): {len(crops)} frames, {len(groups)} groups, {time.time() - t_start:.0f}s', flush=True)
 w.close()
 st = dict(views=NVIEW, video_frames=nvid, seconds=nvid / FPS, mb=round(os.path.getsize(OUTF) / 1e6, 1),
