@@ -61,6 +61,7 @@ stats['frames'] = [dict(expo=e, t=float(expos[e]), dt_min=float((expos[e] - t0) 
 print('frames', len(frames), 'detector images', len(cand), flush=True)
 
 CANVAS = {}; SAT = {}
+DETINFO = []; FRINFO = {}                          # per detector image / per frame metadata for the panel
 # pixel classes: 1 saturated star core, 2 particle event (snowball / heavy hit: saturated blob on plain
 # background), 3 cosmic-ray hit (own jump detection on the raw ramp), 4 static detector defect
 STATIC_BITS = (1 << 10) | (1 << 11)            # DEAD, HOT (plus any empty pixel not saturated, below)
@@ -91,7 +92,7 @@ def classify_pixels(fs, dm, data, bk, sg):
             R = np.asarray(u.data, np.float32); tot = R[-1] - R[0]; del R
             # a cosmic ray puts most of the pixel's charge into one interval; stars accumulate steadily
             m = (J['flag'] & (J['size'] > 0.6 * np.maximum(tot, 1)))[4:-4, 4:-4]
-            cls[_dil(m, iterations=1) & (cls == 0)] = 3
+            cls[m & (cls == 0)] = 3
             del u, J
         else:
             print('  no raw file for', fs, flush=True)
@@ -103,9 +104,9 @@ def classify_pixels(fs, dm, data, bk, sg):
         y0, y1 = max(sl[0].start - 10, 0), min(sl[0].stop + 10, data.shape[0])
         x0, x1 = max(sl[1].start - 10, 0), min(sl[1].stop + 10, data.shape[1])
         blob = lab[y0:y1, x0:x1] == j + 1
-        ring = _dil(blob, iterations=8) & ~_dil(blob, iterations=3)
+        ring = _dil(blob, iterations=2) & ~blob               # immediate neighbors of the blob
         rv = data[y0:y1, x0:x1][ring]; rv = rv[np.isfinite(rv)]
-        star = rv.size > 0 and np.median(rv) > bk + 5 * sg      # any star halo around the core
+        star = rv.size > 0 and np.median(rv) > bk + 20 * sg     # star cores: neighbors >= ~70 sigma; hits: ~0
         cls[y0:y1, x0:x1][blob] = 1 if star else 2
     det = fs.split('_')[-2]; satnow = cls == 1
     if det in PERS:
@@ -132,6 +133,14 @@ for k, e in enumerate(frames):
         # Pixels are drawn as the pipeline left them (empty = black). Artifacts are classified per
         # pixel into a separate lossless map that the video colors (see classify_pixels).
         satpix = classify_pixels(fs, dm, data, bk, sg)
+        unit = str(getattr(dm.data, 'unit', '') or 'DN/s')
+        vxp, vyp = w.all_world2pix(np.asarray(polys[i])[:, 0], np.asarray(polys[i])[:, 1], 0)
+        DETINFO.append(dict(f=k, det=fs.split('_')[-2][3:], bk=float(bk), sg=float(sg), unit=unit,
+                            poly=[[round(float(px_), 1), round(float(NY - py_), 1)] for px_, py_ in zip(vxp, vyp)]))
+        if k not in FRINFO:
+            ex = dm.meta.exposure; wi = dm.meta.wcsinfo
+            FRINFO[k] = dict(utc=str(ex.start_time.isot)[:19].replace('T', ' '),
+                             ra_ref=float(getattr(wi, 'ra_ref', np.nan)), dec_ref=float(getattr(wi, 'dec_ref', np.nan)))
         for _, st in STREAKS[STREAKS.fs == fs].iterrows():
             ra_, de_ = dm.meta.wcs([st.x0, st.x1], [st.y0, st.y1])
             gx_, gy_ = w.all_world2pix(np.asarray(ra_, float), np.asarray(de_, float), 0)
@@ -228,7 +237,8 @@ for i, r in V.iterrows():
                       mag=round(float(r.mag1), 2), rate=round(float(r.rate), 2), name=str(name),
                       vx=round(vx, 2), vy=round(vy, 2)))
 stats['cls_px'] = CLS_STATS; stats['n_streaks'] = len(SMARK)
-json.dump(dict(NX=NX, NY=NY, tile=TILE, zmax=ZMAX, frames=stats['frames'], markers=M, streaks=SMARK,
+for k_, fi_ in FRINFO.items(): stats['frames'][k_].update(fi_)
+json.dump(dict(NX=NX, NY=NY, tile=TILE, zmax=ZMAX, frames=stats['frames'], markers=M, streaks=SMARK, dets=DETINFO,
                wcs=dict(ra0=ra0, dec0=dec0, ps=PS, crpix=list(map(float, w.wcs.crpix)))),
           open(f'{OUT}/meta.json', 'w'))
 stats['n_markers'] = len(M)
