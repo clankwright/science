@@ -30,7 +30,7 @@ TINT = {3: (np.array([255, 40, 40], np.float32), 0.6), 5: (np.array([255, 120, 2
 STREAK_RGB = (255, 255, 255)
 VAR_UP, VAR_DOWN = (255, 255, 255), (140, 140, 140)
 ARROW_MIN = 5.0                      # motion arrows show 5 minutes of motion
-MIN_COVER = 0.25                     # a frame must cover this fraction of the view
+MIN_COVER = 0.6                      # a frame must cover this fraction of the view
 COL = dict(candidate=(57, 255, 20), known=(0, 191, 255), vetoed=(255, 165, 0))
 GAP_TINT = np.array([0.42, 0.48, 0.62], np.float32)
 PCOL = {0: (60, 70, 100), 1: CLS_RGB[1], 2: CLS_RGB[2], 3: (255, 40, 40), 4: CLS_RGB[4], 5: (255, 120, 200), 6: (150, 255, 150),
@@ -43,6 +43,7 @@ frames = meta['frames']
 small = panel._font(18)
 mw = meta['wcs']; wcs = WCS(naxis=2); wcs.wcs.ctype = ['RA---TAN', 'DEC--TAN']; wcs.wcs.crval = [mw['ra0'], mw['dec0']]
 wcs.wcs.cdelt = [-mw['ps'] / 3600, mw['ps'] / 3600]; wcs.wcs.crpix = mw['crpix']
+ROT = np.radians(mw.get('rot_deg', 0.0)); wcs.wcs.pc = [[np.cos(ROT), -np.sin(ROT)], [np.sin(ROT), np.cos(ROT)]]
 
 
 def window(k, x0, y0):
@@ -164,7 +165,21 @@ def tile_cover(k, x0, y0):
     return n / tot
 
 
-VIEWS = [(x0, y0) for y0 in ys for x0 in xs if sum(tile_cover(k, x0, y0) >= MIN_COVER for k in range(len(frames))) >= 2]
+# snake order: rows alternate direction (no jumps), ending at the side nearest the Milky Way center
+_gx, _gy = [float(v) for v in wcs.all_world2pix(*[float(q) for q in (SkyCoord(0 * u.deg, 0 * u.deg, frame='galactic').icrs.ra.deg,
+                                                                      SkyCoord(0 * u.deg, 0 * u.deg, frame='galactic').icrs.dec.deg)], 0)]
+_gy = NY - _gy
+rows = [[(x0, y0) for x0 in xs if sum(tile_cover(k, x0, y0) >= MIN_COVER for k in range(len(frames))) >= 2] for y0 in ys]
+rows = [r for r in rows if r]
+if abs(_gy - NY / 2) >= abs(_gx - NX / 2) * WH / IW:                # center lies above/below: rows march toward it
+    if _gy < NY / 2: rows = rows[::-1]
+    last_lr = _gx > NX / 2
+else:                                                               # center lies left/right: rows still go top->bottom
+    last_lr = _gx > NX / 2
+VIEWS = []
+for ri, r in enumerate(rows):
+    lr = last_lr if (len(rows) - 1 - ri) % 2 == 0 else not last_lr
+    VIEWS += r if lr else r[::-1]
 NVIEW = len(VIEWS)
 print('views', NVIEW, flush=True)
 ncomp = lambda m: int(label(m, structure=np.ones((3, 3)))[1]) if m.any() else 0
@@ -247,7 +262,7 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
                     n_known=cnt['known'], n_cand=cnt['candidate'], n_veto=cnt['vetoed'], n_streak=nst, n_var=len(vk),
                     bkg=float(np.median([dd['bk'] for dd in inview])) if inview else np.nan,
                     unit=(inview[0]['unit'] if inview else 'DN/s'))
-        info.update(n_stars=n_stars, view_w=IW * mw['ps'] / 60, view_h=WH * mw['ps'] / 60, moon_frac=MOON_AS / (IW * mw['ps']),
+        info.update(rot_deg=float(np.degrees(ROT)), n_stars=n_stars, view_w=IW * mw['ps'] / 60, view_h=WH * mw['ps'] / 60, moon_frac=MOON_AS / (IW * mw['ps']),
                     timeline=dict(t0=min(TIMES), t1=max(TIMES), times=TIMES, cur=k, inview=inview_k),
                     map_trail=TRAIL, map_dets=[[(a_ * TSC, b_ * TSC) for a_, b_ in dd['poly']] for dd in dets.get(k, [])])
         panel.draw_panel(im, info, PCOL, THUMB, vbox)

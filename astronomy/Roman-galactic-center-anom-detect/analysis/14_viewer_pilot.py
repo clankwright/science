@@ -32,10 +32,20 @@ t0 = ref.t.min()
 corners = np.vstack([np.asarray(polys[i]) for i in ref.index])        # (ra, dec) vertices
 ra0, dec0 = np.mean(corners[:, 0]), np.mean(corners[:, 1])
 
-# output grid: TAN, north up, east left
+# output grid: TAN, rotated so the detector array's long side runs along x (fewest blank corners)
 w = WCS(naxis=2); w.wcs.ctype = ['RA---TAN', 'DEC--TAN']; w.wcs.crval = [ra0, dec0]
 w.wcs.cdelt = [-PS / 3600, PS / 3600]; w.wcs.crpix = [0, 0]
+px, py = w.all_world2pix(corners[:, 0], corners[:, 1], 0)            # north-up pixel frame
+best = None
+for th_ in np.radians(np.arange(0, 180, 0.25)):                      # minimum-area bounding rectangle
+    xr = px * np.cos(th_) + py * np.sin(th_); yr = -px * np.sin(th_) + py * np.cos(th_)
+    ar = np.ptp(xr) * np.ptp(yr)
+    if best is None or ar < best[0]: best = (ar, th_, np.ptp(xr), np.ptp(yr))
+ROT = best[1] if best[2] >= best[3] else best[1] + np.pi / 2      # long side horizontal
+ROT = (ROT + np.pi / 2) % np.pi - np.pi / 2                         # smallest turn, -90..90 deg
+w.wcs.pc = [[np.cos(ROT), -np.sin(ROT)], [np.sin(ROT), np.cos(ROT)]]
 px, py = w.all_world2pix(corners[:, 0], corners[:, 1], 0)
+print('canvas rotation', round(float(np.degrees(ROT)), 2), 'deg', flush=True)
 x0, y0 = np.floor(px.min()) - 50, np.floor(py.min()) - 50
 NX, NY = int(np.ceil(px.max() - x0)) + 50, int(np.ceil(py.max() - y0)) + 50
 w.wcs.crpix = [1 - x0, 1 - y0]                                          # shift so the grid starts at 0
@@ -239,7 +249,7 @@ for i, r in V.iterrows():
 stats['cls_px'] = CLS_STATS; stats['n_streaks'] = len(SMARK)
 for k_, fi_ in FRINFO.items(): stats['frames'][k_].update(fi_)
 json.dump(dict(NX=NX, NY=NY, tile=TILE, zmax=ZMAX, frames=stats['frames'], markers=M, streaks=SMARK, dets=DETINFO,
-               wcs=dict(ra0=ra0, dec0=dec0, ps=PS, crpix=list(map(float, w.wcs.crpix)))),
+               wcs=dict(ra0=ra0, dec0=dec0, ps=PS, crpix=list(map(float, w.wcs.crpix)), rot_deg=float(np.degrees(ROT)))),
           open(f'{OUT}/meta.json', 'w'))
 stats['n_markers'] = len(M)
 stats['total_s'] = round(time.time() - t_start, 1)

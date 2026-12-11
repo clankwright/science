@@ -1,3 +1,4 @@
+import math
 # Fixed side panel for the blink video: same layout, font and field widths on every frame, so
 # nothing moves or resizes; only the values change. Written for a general audience.
 # draw_panel(im, info, colors, thumb) overlays it on the left PW pixels of the frame: no background
@@ -123,10 +124,13 @@ def draw_panel(im, info, colors, thumb=None, view_box=None):
         tw = thumb.size[0]
     else:
         tw = 240
-    cx = X + tw + 90; cy = yb + 90                               # compass: north up, east left
-    d.line([cx, cy, cx, cy - 46], fill=TXT, width=2); d.polygon([(cx, cy - 54), (cx - 6, cy - 42), (cx + 6, cy - 42)], fill=TXT)
-    d.line([cx, cy, cx - 46, cy], fill=TXT, width=2); d.polygon([(cx - 54, cy), (cx - 42, cy - 6), (cx - 42, cy + 6)], fill=TXT)
-    d.text((cx, cy - 58), 'N', fill=TXT, font=F_S, anchor='md'); d.text((cx - 60, cy), 'E', fill=TXT, font=F_S, anchor='rm')
+    cx = X + tw + 90; cy = yb + 90                               # compass, turned with the canvas
+    r_ = math.radians(i.get('rot_deg', 0.0))
+    for lab, (ux, uy) in (('N', (math.sin(r_), -math.cos(r_))), ('E', (-math.cos(r_), -math.sin(r_)))):
+        ex, ey = cx + ux * 46, cy + uy * 46; tx_, ty_ = cx + ux * 54, cy + uy * 54
+        d.line([cx, cy, ex, ey], fill=TXT, width=2)
+        d.polygon([(tx_, ty_), (ex - uy * 6, ey + ux * 6), (ex + uy * 6, ey - ux * 6)], fill=TXT)
+        d.text((cx + ux * 66, cy + uy * 66), lab, fill=TXT, font=F_S, anchor='mm')
     bl = int(round(10 / PS))                                     # 10 arcsec scale bar
     sx, sy = cx - 70, yb + 150
     d.line([sx, sy, sx + bl, sy], fill=TXT, width=3); d.line([sx, sy - 6, sx, sy + 6], fill=TXT, width=2); d.line([sx + bl, sy - 6, sx + bl, sy + 6], fill=TXT, width=2)
