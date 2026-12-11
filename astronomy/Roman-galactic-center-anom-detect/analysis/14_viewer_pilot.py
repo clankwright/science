@@ -60,9 +60,10 @@ stats['frames'] = [dict(expo=e, t=float(expos[e]), dt_min=float((expos[e] - t0) 
                         ndet=int((cand.expo == e).sum())) for e in frames]
 print('frames', len(frames), 'detector images', len(cand), flush=True)
 
-CANVAS = {}
+CANVAS = {}; SAT = {}
 for k, e in enumerate(frames):
     canvas = np.lib.format.open_memmap(f'/tmp/frame{k}.npy', mode='w+', dtype=np.uint8, shape=(NY, NX))
+    satmap = np.lib.format.open_memmap(f'/tmp/sat{k}.npy', mode='w+', dtype=np.uint8, shape=(NY, NX))
     for i in cand.index[cand.expo == e]:
         td = time.time()
         fs = a.fileSetName[i]
@@ -72,7 +73,9 @@ for k, e in enumerate(frames):
         data = np.asarray(dm.data, dtype=np.float32)
         samp = data[::16, ::16]; samp = samp[np.isfinite(samp)]
         bk = np.median(samp); sg = 1.4826 * np.median(np.abs(samp - bk))
-        # Pixels the pipeline left empty (saturated cores, defects, masked hits) are drawn black as is.
+        # Pixels the pipeline left empty are drawn black as is, except empty pixels flagged SATURATED
+        # (DQ bit 2), which go to a separate lossless mask (the video colors them light purple).
+        satpix = (~np.isfinite(data)) & ((np.asarray(dm.dq).astype(np.int64) & 2) > 0)
         # bounding box of this detector on the grid
         vx, vy = w.all_world2pix(np.asarray(polys[i])[:, 0], np.asarray(polys[i])[:, 1], 0)
         bx0, bx1 = max(int(vx.min()) - 8, 0), min(int(vx.max()) + 8, NX)
@@ -96,10 +99,13 @@ for k, e in enumerate(frames):
             u = (np.clip(np.nan_to_num(u, nan=0.0), 0, 1) * 254 + 1).astype(np.uint8)   # empty pixels -> 1 (black)
             blk = canvas[ys:ye, bx0:bx1]
             blk[ok] = u[ok]
+            ix = np.clip(np.rint(sx), 0, data.shape[1] - 1).astype(np.int32); iy = np.clip(np.rint(sy), 0, data.shape[0] - 1).astype(np.int32)
+            sb = satmap[ys:ye, bx0:bx1]
+            sb[ok] = satpix[iy[ok], ix[ok]]
         del data, dm
         stats['det_times'].append(round(time.time() - td, 1))
         print(f'  frame {k} {fs} {time.time() - td:.1f}s', flush=True)
-    canvas.flush(); CANVAS[k] = canvas
+    canvas.flush(); CANVAS[k] = canvas; satmap.flush(); SAT[k] = satmap
 
 # tile pyramid, Leaflet CRS.Simple layout: OUT/f{k}/{z}/{x}/{y}.jpg, y down
 t_tiles = time.time()
@@ -107,6 +113,14 @@ ZMAX = int(np.ceil(np.log2(max(NX, NY) / TILE)))
 ntiles = 0
 for k in CANVAS:
     img = np.asarray(CANVAS[k])[::-1]          # flip so north is up (row 0 = top)
+    sm = np.asarray(SAT[k])[::-1]              # saturation mask: full-resolution PNG tiles only
+    for ty in range(int(np.ceil(sm.shape[0] / TILE))):
+        for tx in range(int(np.ceil(sm.shape[1] / TILE))):
+            t = sm[ty * TILE:(ty + 1) * TILE, tx * TILE:(tx + 1) * TILE]
+            if not t.any(): continue
+            p = np.zeros((TILE, TILE), np.uint8); p[:t.shape[0], :t.shape[1]] = t
+            d = f'{OUT}/f{k}/{ZMAX}/{tx}'; os.makedirs(d, exist_ok=True)
+            Image.fromarray(p * 255).save(f'{d}/{ty}_sat.png', optimize=True)
     for z in range(ZMAX, -1, -1):
         H, Wd = img.shape
         for ty in range(int(np.ceil(H / TILE))):

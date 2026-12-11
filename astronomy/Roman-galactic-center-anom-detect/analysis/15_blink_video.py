@@ -7,9 +7,10 @@ from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
 
 SRC = '/tmp/viewer_pilot'
-OUTF = '/home/jovyan/work/roman_gc/blink_area_v4.mp4'
+OUTF = '/home/jovyan/work/roman_gc/blink_area_v5.mp4'
 WW, WH = 3440, 1440
 FPS, HOLD, LOOPS = 10, 5, 2          # each exposure shown 0.5 s; each window loops twice
+SAT_RGB = (175, 150, 215)              # faint light purple for empty saturated star cores
 MIN_COVER = 0.25                     # a frame must cover this fraction of the window
 COL = dict(candidate=(57, 255, 20), known=(0, 191, 255), vetoed=(255, 165, 0))
 
@@ -24,7 +25,7 @@ except TypeError:
 
 def window(k, x0, y0):
     """Native-resolution crop [y0:y0+WH, x0:x0+WW] of frame k (rows from the top), from tiles."""
-    out = np.zeros((WH, WW), np.uint8)
+    out = np.zeros((WH, WW), np.uint8); sat = np.zeros((WH, WW), bool)
     for ty in range(y0 // T, (y0 + WH - 1) // T + 1):
         for tx in range(x0 // T, (x0 + WW - 1) // T + 1):
             p = f'{SRC}/f{k}/{Z}/{tx}/{ty}.jpg'
@@ -33,7 +34,11 @@ def window(k, x0, y0):
             ys, xs = ty * T - y0, tx * T - x0
             a0, b0 = max(ys, 0), max(xs, 0); a1, b1 = min(ys + T, WH), min(xs + T, WW)
             out[a0:a1, b0:b1] = t[a0 - ys:a1 - ys, b0 - xs:b1 - xs]
-    return out
+            ps = p.replace('.jpg', '_sat.png')
+            if os.path.exists(ps):
+                m = np.asarray(Image.open(ps)) > 127
+                sat[a0:a1, b0:b1] = m[a0 - ys:a1 - ys, b0 - xs:b1 - xs]
+    return out, sat
 
 marks = {}
 for m in meta['markers']:
@@ -51,19 +56,20 @@ for wi, y0 in enumerate(ys):
     for x0 in xs:
         crops = []
         for k in range(len(frames)):
-            c = window(k, x0, y0)
-            if (c > 0).mean() >= MIN_COVER: crops.append((k, c))
+            c, sm = window(k, x0, y0)
+            if (c > 0).mean() >= MIN_COVER: crops.append((k, c, sm))
         if len(crops) < 2: continue
         nwin += 1
         # static sky: median of the exposures covering each pixel; shown dimmed and blue-tinted
         # where an exposure has no data, so detector gaps do not jump between frames
-        S = np.stack([c for _, c in crops]).astype(np.float32); S[S == 0] = np.nan
+        S = np.stack([c for _, c, _ in crops]).astype(np.float32); S[S == 0] = np.nan
         Tm = np.nan_to_num(np.nanmedian(S, axis=0)); del S
         tint = (Tm[..., None] * np.array([0.42, 0.48, 0.62], np.float32)).astype(np.uint8)
         imgs = []
-        for k, c in crops:
+        for k, c, sm in crops:
             rgb = np.repeat(c[..., None], 3, axis=2); gap = c == 0
             rgb[gap] = tint[gap]
+            rgb[sm & ~gap] = SAT_RGB             # empty saturated star cores: faint light purple
             im = Image.fromarray(rgb); d = ImageDraw.Draw(im)
             for m in marks.get(k, []):
                 x, y = m['x'] - x0, m['y'] - y0
@@ -75,11 +81,11 @@ for wi, y0 in enumerate(ys):
             label = (f"Roman 1054 plan 3 F062   exposure {f['expo']}   "
                      f"t {f['dt_min']:+.1f} min   window {nwin} (x {x0}, y {y0})")
             d.rectangle([0, 0, WW, 44], fill=(0, 0, 0)); d.text((12, 6), label, fill=(230, 230, 230), font=font)
-            d.text((WW - 1260, 6), 'green candidate   blue known   orange vetoed   dim blue = no data (median of others)', fill=(200, 200, 200), font=font)
+            d.text((WW - 1480, 6), 'green candidate   blue known   orange vetoed   dim blue = no data (median of others)   purple = saturated', fill=(200, 200, 200), font=font)
             imgs.append(np.asarray(im))
         # group exposures with nearly the same coverage of this window (Jaccard >= 0.8 on a
         # coarse mask); each group blinks in time order, LOOPS times, then the next group
-        cm = [(c[::16, ::16] > 0) for _, c in crops]
+        cm = [(c[::16, ::16] > 0) for _, c, _ in crops]
         groups = []
         for i_ in range(len(crops)):
             for g in groups:
@@ -96,5 +102,5 @@ for wi, y0 in enumerate(ys):
 w.close()
 st = dict(windows=nwin, video_frames=nvid, seconds=nvid / FPS, mb=round(os.path.getsize(OUTF) / 1e6, 1),
           build_s=round(time.time() - t_start, 1))
-json.dump(st, open('/home/jovyan/work/roman_gc/blink_area_v4_stats.json', 'w'))
+json.dump(st, open('/home/jovyan/work/roman_gc/blink_area_v5_stats.json', 'w'))
 print('DONE', st, flush=True)
