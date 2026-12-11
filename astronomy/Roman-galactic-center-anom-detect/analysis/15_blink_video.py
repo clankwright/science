@@ -26,7 +26,7 @@ EXPTIME, PIX_CM2 = 60.0, 1e-6        # s; one 10 um pixel in cm2 (output pixels 
 # 4 bad pixel / empty, 5 afterglow (tint), 6 guide-window strip (faint tint)
 CLS_RGB = {1: (255, 0, 255), 2: (255, 220, 0), 4: (0, 170, 150)}
 TINT = {3: (np.array([255, 40, 40], np.float32), 0.6), 5: (np.array([255, 120, 200], np.float32), 0.6),
-        6: (np.array([150, 255, 150], np.float32), 0.15)}           # (color, strength)
+}           # (color, strength); guide-window strip (class 6) left untinted
 STREAK_RGB = (255, 255, 255)
 VAR_UP, VAR_DOWN = (255, 255, 255), (140, 140, 140)
 ARROW_MIN = 5.0                      # motion arrows show 5 minutes of motion
