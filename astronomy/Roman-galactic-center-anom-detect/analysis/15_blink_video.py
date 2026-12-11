@@ -212,8 +212,15 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
     Lm_ = lin(Tm.astype(np.uint8)); n_stars = int(((Lm_ == maximum_filter(Lm_, 5)) & (Lm_ > 5)).sum())
     inview_k = {k for k, _, _ in crops}
     imgs = []
+    Lmed = lin(Tm.astype(np.uint8))
     for fi, (k, c, sm) in enumerate(crops, start=1):
         gap = c == 0
+        # afterglow: keep the pink only where this shot shows extra light over the median of the
+        # covering shots (3x3 mean >= 3 noise units); elsewhere it is only where afterglow could be
+        p5 = (sm == 5) & ~gap
+        if p5.any():
+            ex = uniform_filter(np.where(gap, 0, lin(c) - Lmed), 3) >= 3.0
+            sm = sm.copy(); sm[p5 & ~ex] = 0
         rgb = np.repeat(c[..., None], 3, axis=2); rgb[gap] = tint[gap]
         for cv, col in CLS_RGB.items(): rgb[(sm == cv) & ~gap] = col
         for cv, (col, a_) in TINT.items():

@@ -31,6 +31,13 @@ ref = a[a.expo == REF_EXPO]
 t0 = ref.t.min()
 corners = np.vstack([np.asarray(polys[i]) for i in ref.index])        # (ra, dec) vertices
 ra0, dec0 = np.mean(corners[:, 0]), np.mean(corners[:, 1])
+from matplotlib.path import Path as _P
+_refp = [_P(np.asarray(polys[i])) for i in ref.index]
+_near = a[(a.optical_element == FILT) & (np.abs(a.t - t0) * 1440 < DT_MIN)]
+_ov = {a.expo[i] for i in _near.index if any(rp.intersects_path(_P(np.asarray(polys[i])), filled=True) for rp in _refp)}
+SEL_EXPOS = sorted(_ov)
+corners = np.vstack([np.asarray(polys[i]) for i in _near.index if a.expo[i] in _ov])   # union of those shots
+print('shots overlapping the reference shot', len(SEL_EXPOS), flush=True)
 
 # output grid: TAN, rotated so the detector array's long side runs along x (fewest blank corners)
 w = WCS(naxis=2); w.wcs.ctype = ['RA---TAN', 'DEC--TAN']; w.wcs.crval = [ra0, dec0]
@@ -56,7 +63,7 @@ print('grid', NX, NY, f'{NX * NY / 1e6:.0f} Mpx', flush=True)
 # frames: same-filter exposures overlapping the grid within DT_MIN
 from matplotlib.path import Path
 gpoly = Path(np.c_[[0, NX, NX, 0], [0, 0, NY, NY]])
-cand = a[(a.optical_element == FILT) & (np.abs(a.t - t0) * 1440 < DT_MIN)].copy()
+cand = a[(a.optical_element == FILT) & (np.abs(a.t - t0) * 1440 < DT_MIN) & a.expo.isin(SEL_EXPOS)].copy()
 keep = []
 for i in cand.index:
     vx, vy = w.all_world2pix(np.asarray(polys[i])[:, 0], np.asarray(polys[i])[:, 1], 0)
