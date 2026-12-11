@@ -182,3 +182,11 @@ MPC reporting: archival submissions from a public archive need one-time approval
 - Clustered vetoed tracklets (#28872, #29024) start on one transient in 011_0001 and pair with unrelated sources in two later exposures; both fail the third-exposure check.
 - Fast streaks: several in exposure 011_0003. Read pattern IM_60_5 = resultants [1],[2],[14-18],[19], frame time 3.16 s (charge windows ~0-6 s, 6-50 s, 50-60 s). 22" streak (wfi06, PA 76): charge in the 50-60 s window (if a mover, >= 2"/s). 51" streak (wfi02, PA 310): bright 10" head (S/N 25-76, saturating knot), faint dashes, a 10" gap, another knot; charge in the 6-50 s window. Streak pixels carry no JUMP_DET flag. No known asteroid within 2 deg moves faster than ~4"/min. Gaps along a straight track argue against a grazing cosmic ray (continuous deposition); sharpness implies > a few thousand km if optical. Open: tumbling debris / fast NEO / grazing CR.
 - analysis/16_streaks.py: template-difference + Hough streak finder on the pilot tiles, with ramp timing per streak. 351 hits, mostly star residuals (steady-light timing ~1.13); needs a stricter filter. Some long streaks are instantaneous (all charge in one window, S/N 150-500): cosmic-ray-like. 17 steady-light streak hits in 011_0001 near RA 267.23, Dec -28.90: unexplained.
+
+## Re-link with cleaned lists (2026-12-10, analysis/18_relink.py)
+
+- Known-asteroid rule tightened: known if SkyBoT match <= 2", or <= 15" with predicted-vs-measured motion residual <= 0.2". Far matches (15-60") are now unknown.
+- Clean unknowns (no line flag, not known): plan 3 F062 161 (57 tier A); plan 4 F106+F129 71 (12 tier A).
+- Real run: 1 link, the same one as before (plan 3 #46364-type tracklet index 511 -> plan 4 F106 index 33; a 1.975 AU, e 0.176, i 9.9 deg, rms 0.035"). It previously failed the third-exposure check (nothing at the predicted spot 35 min later).
+- False-link control: plan 4 shifted 6' in 8 directions -> 0 links in all 8. Chance links at this density are rare (< ~1 in 8 runs), which conflicts with the failed third-exposure check; open.
+- No other unknown links: most Oct 7 unknowns move out of the plan 4 footprint in 5 days.
