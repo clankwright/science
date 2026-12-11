@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
 
 SRC = '/tmp/viewer_pilot'
-OUTF = '/home/jovyan/work/roman_gc/blink_area_v5.mp4'
+OUTF = '/home/jovyan/work/roman_gc/blink_area_v6.mp4'
 WW, WH = 3440, 1440
 FPS, HOLD, LOOPS = 10, 5, 2          # each exposure shown 0.5 s; each window loops twice
 # artifact colors: 1 saturated star core, 2 particle event (snowball / heavy hit), 3 cosmic-ray hit,
@@ -83,8 +83,9 @@ for wi, y0 in enumerate(ys):
             f = frames[k]
             label = (f"Roman 1054 plan 3 F062   exposure {f['expo']}   "
                      f"t {f['dt_min']:+.1f} min   window {nwin} (x {x0}, y {y0})")
-            d.rectangle([0, 0, WW, 44], fill=(0, 0, 0)); d.text((12, 6), label, fill=(230, 230, 230), font=font)
-            d.text((WW - 1540, 6), 'circles: green candidate  blue known  orange vetoed   pixels: magenta star core  yellow saturated hit  red cosmic ray  teal defect  dim blue no data', fill=(200, 200, 200), font=font)
+            d.rectangle([0, 0, WW, 58], fill=(0, 0, 0)); d.text((12, 12), label, fill=(230, 230, 230), font=font)
+            d.text((WW - 1720, 3), 'circles: green candidate, blue known, orange vetoed', fill=(200, 200, 200), font=small)
+            d.text((WW - 1720, 30), 'pixels: magenta star core, yellow saturated hit, red cosmic ray, teal defect/empty, dim blue no data', fill=(200, 200, 200), font=small)
             imgs.append(np.asarray(im))
         # group exposures with nearly the same coverage of this window (Jaccard >= 0.8 on a
         # coarse mask); each group blinks in time order, LOOPS times, then the next group
@@ -105,5 +106,5 @@ for wi, y0 in enumerate(ys):
 w.close()
 st = dict(windows=nwin, video_frames=nvid, seconds=nvid / FPS, mb=round(os.path.getsize(OUTF) / 1e6, 1),
           build_s=round(time.time() - t_start, 1))
-json.dump(st, open('/home/jovyan/work/roman_gc/blink_area_v5_stats.json', 'w'))
+json.dump(st, open('/home/jovyan/work/roman_gc/blink_area_v6_stats.json', 'w'))
 print('DONE', st, flush=True)

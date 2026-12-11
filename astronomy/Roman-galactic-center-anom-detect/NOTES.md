@@ -174,7 +174,7 @@ MPC reporting: archival submissions from a public archive need one-time approval
 
 ## Things seen in the video (2026-12-10)
 
-- Cosmic-ray shower: ~100 flagged hits in an 8" patch, one exposure only (011_0001 wfi13), next to a bright star by coincidence (out/patch_check.png).
+- Correction: the "cosmic-ray shower" (011_0001 wfi13, out/patch_check.png) is a fixed hot-pixel cluster on detector 13 (593 pixels flagged HOT, same pixels bright in every exposure); it seemed transient only because dithers move that sky onto other detectors.
 - Snowball: round 3" masked disk (empty rim, DO_NOT_USE core), one exposure only (011_0002 wfi03) (out/snowball_check.png).
 - Large circular masked detector defect with a bright rim (window 50); curved masked tracks (low-energy particles).
 - Real nebulosity, fixed on the sky in three dithers: RA 267.606, Dec -28.888 (l 0.58, b -0.88), diffuse patch with diagonal filaments. SIMBAD lookup failed (TAP 404, script service 404) on 2026-12-10; retry.

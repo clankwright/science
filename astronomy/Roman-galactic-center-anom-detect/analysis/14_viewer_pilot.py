@@ -63,7 +63,7 @@ print('frames', len(frames), 'detector images', len(cand), flush=True)
 CANVAS = {}; SAT = {}
 # pixel classes: 1 saturated star core, 2 particle event (snowball / heavy hit: saturated blob on plain
 # background), 3 cosmic-ray hit (own jump detection on the raw ramp), 4 static detector defect
-STATIC_BITS = sum(1 << b for b in (3, 9, 10, 11, 12, 13, 15, 16, 17, 19, 30))   # DROPOUT..OTHER_BAD
+STATIC_BITS = (1 << 10) | (1 << 11)            # DEAD, HOT (plus any empty pixel not saturated, below)
 CLS_STATS = {1: 0, 2: 0, 3: 0, 4: 0}
 from scipy.ndimage import label as _label, find_objects as _fobj, binary_dilation as _dil
 import jumps as _jp
@@ -71,18 +71,21 @@ import jumps as _jp
 def classify_pixels(fs, dm, data, bk, sg):
     dq = np.asarray(dm.dq).astype(np.int64)
     cls = np.zeros(data.shape, np.uint8)
-    cls[(dq & STATIC_BITS) > 0] = 4
+    sat = (dq & 2) > 0
+    cls[((dq & STATIC_BITS) > 0) | (~np.isfinite(data) & ~sat)] = 4
     try:                                            # cosmic rays: single-interval jumps on the raw ramp
         u = _jp.open_uncal(fs)
         if u is not None:
-            J = _jp.jumps(u, nsig=8.0); m = J['flag'][4:-4, 4:-4]
+            J = _jp.jumps(u, nsig=8.0)
+            R = np.asarray(u.data, np.float32); tot = R[-1] - R[0]; del R
+            # a cosmic ray puts most of the pixel's charge into one interval; stars accumulate steadily
+            m = (J['flag'] & (J['size'] > 0.6 * np.maximum(tot, 1)))[4:-4, 4:-4]
             cls[_dil(m, iterations=1) & (cls == 0)] = 3
             del u, J
         else:
             print('  no raw file for', fs, flush=True)
     except Exception as e:
         print('  jump check failed', fs, type(e).__name__, str(e)[:80], flush=True)
-    sat = (dq & 2) > 0
     lab, n = _label(sat, structure=np.ones((3, 3)))
     for j, sl in enumerate(_fobj(lab)):
         if sl is None: continue
@@ -91,7 +94,7 @@ def classify_pixels(fs, dm, data, bk, sg):
         blob = lab[y0:y1, x0:x1] == j + 1
         ring = _dil(blob, iterations=8) & ~_dil(blob, iterations=3)
         rv = data[y0:y1, x0:x1][ring]; rv = rv[np.isfinite(rv)]
-        star = rv.size > 0 and np.median(rv) > bk + 30 * sg     # bright halo around a star core
+        star = rv.size > 0 and np.median(rv) > bk + 5 * sg      # any star halo around the core
         cls[y0:y1, x0:x1][blob] = 1 if star else 2
     for c in CLS_STATS: CLS_STATS[c] += int((cls == c).sum())
     return cls
