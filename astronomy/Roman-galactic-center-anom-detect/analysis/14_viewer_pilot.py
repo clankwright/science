@@ -61,6 +61,40 @@ stats['frames'] = [dict(expo=e, t=float(expos[e]), dt_min=float((expos[e] - t0) 
 print('frames', len(frames), 'detector images', len(cand), flush=True)
 
 CANVAS = {}; SAT = {}
+# pixel classes: 1 saturated star core, 2 particle event (snowball / heavy hit: saturated blob on plain
+# background), 3 cosmic-ray hit (own jump detection on the raw ramp), 4 static detector defect
+STATIC_BITS = sum(1 << b for b in (3, 9, 10, 11, 12, 13, 15, 16, 17, 19, 30))   # DROPOUT..OTHER_BAD
+CLS_STATS = {1: 0, 2: 0, 3: 0, 4: 0}
+from scipy.ndimage import label as _label, find_objects as _fobj, binary_dilation as _dil
+import jumps as _jp
+
+def classify_pixels(fs, dm, data, bk, sg):
+    dq = np.asarray(dm.dq).astype(np.int64)
+    cls = np.zeros(data.shape, np.uint8)
+    cls[(dq & STATIC_BITS) > 0] = 4
+    try:                                            # cosmic rays: single-interval jumps on the raw ramp
+        u = _jp.open_uncal(fs)
+        if u is not None:
+            J = _jp.jumps(u, nsig=8.0); m = J['flag'][4:-4, 4:-4]
+            cls[_dil(m, iterations=1) & (cls == 0)] = 3
+            del u, J
+        else:
+            print('  no raw file for', fs, flush=True)
+    except Exception as e:
+        print('  jump check failed', fs, type(e).__name__, str(e)[:80], flush=True)
+    sat = (dq & 2) > 0
+    lab, n = _label(sat, structure=np.ones((3, 3)))
+    for j, sl in enumerate(_fobj(lab)):
+        if sl is None: continue
+        y0, y1 = max(sl[0].start - 10, 0), min(sl[0].stop + 10, data.shape[0])
+        x0, x1 = max(sl[1].start - 10, 0), min(sl[1].stop + 10, data.shape[1])
+        blob = lab[y0:y1, x0:x1] == j + 1
+        ring = _dil(blob, iterations=8) & ~_dil(blob, iterations=3)
+        rv = data[y0:y1, x0:x1][ring]; rv = rv[np.isfinite(rv)]
+        star = rv.size > 0 and np.median(rv) > bk + 30 * sg     # bright halo around a star core
+        cls[y0:y1, x0:x1][blob] = 1 if star else 2
+    for c in CLS_STATS: CLS_STATS[c] += int((cls == c).sum())
+    return cls
 for k, e in enumerate(frames):
     canvas = np.lib.format.open_memmap(f'/tmp/frame{k}.npy', mode='w+', dtype=np.uint8, shape=(NY, NX))
     satmap = np.lib.format.open_memmap(f'/tmp/sat{k}.npy', mode='w+', dtype=np.uint8, shape=(NY, NX))
@@ -73,9 +107,9 @@ for k, e in enumerate(frames):
         data = np.asarray(dm.data, dtype=np.float32)
         samp = data[::16, ::16]; samp = samp[np.isfinite(samp)]
         bk = np.median(samp); sg = 1.4826 * np.median(np.abs(samp - bk))
-        # Pixels the pipeline left empty are drawn black as is, except empty pixels flagged SATURATED
-        # (DQ bit 2), which go to a separate lossless mask (the video colors them light purple).
-        satpix = (~np.isfinite(data)) & ((np.asarray(dm.dq).astype(np.int64) & 2) > 0)
+        # Pixels are drawn as the pipeline left them (empty = black). Artifacts are classified per
+        # pixel into a separate lossless map that the video colors (see classify_pixels).
+        satpix = classify_pixels(fs, dm, data, bk, sg)
         # bounding box of this detector on the grid
         vx, vy = w.all_world2pix(np.asarray(polys[i])[:, 0], np.asarray(polys[i])[:, 1], 0)
         bx0, bx1 = max(int(vx.min()) - 8, 0), min(int(vx.max()) + 8, NX)
@@ -101,7 +135,7 @@ for k, e in enumerate(frames):
             blk[ok] = u[ok]
             ix = np.clip(np.rint(sx), 0, data.shape[1] - 1).astype(np.int32); iy = np.clip(np.rint(sy), 0, data.shape[0] - 1).astype(np.int32)
             sb = satmap[ys:ye, bx0:bx1]
-            sb[ok] = satpix[iy[ok], ix[ok]]
+            sb[ok] = satpix[iy[ok], ix[ok]]       # class map (nearest pixel)
         del data, dm
         stats['det_times'].append(round(time.time() - td, 1))
         print(f'  frame {k} {fs} {time.time() - td:.1f}s', flush=True)
@@ -113,14 +147,14 @@ ZMAX = int(np.ceil(np.log2(max(NX, NY) / TILE)))
 ntiles = 0
 for k in CANVAS:
     img = np.asarray(CANVAS[k])[::-1]          # flip so north is up (row 0 = top)
-    sm = np.asarray(SAT[k])[::-1]              # saturation mask: full-resolution PNG tiles only
+    sm = np.asarray(SAT[k])[::-1]              # artifact class map: full-resolution PNG tiles only
     for ty in range(int(np.ceil(sm.shape[0] / TILE))):
         for tx in range(int(np.ceil(sm.shape[1] / TILE))):
             t = sm[ty * TILE:(ty + 1) * TILE, tx * TILE:(tx + 1) * TILE]
             if not t.any(): continue
             p = np.zeros((TILE, TILE), np.uint8); p[:t.shape[0], :t.shape[1]] = t
             d = f'{OUT}/f{k}/{ZMAX}/{tx}'; os.makedirs(d, exist_ok=True)
-            Image.fromarray(p * 255).save(f'{d}/{ty}_sat.png', optimize=True)
+            Image.fromarray(p).save(f'{d}/{ty}_cls.png', optimize=True)
     for z in range(ZMAX, -1, -1):
         H, Wd = img.shape
         for ty in range(int(np.ceil(H / TILE))):
