@@ -1,11 +1,12 @@
 # Fixed side panel for the blink video: same layout, font and field widths on every frame, so
 # nothing moves or resizes; only the values change. Written for a general audience.
-# draw_panel(im, info, colors, thumb) paints it on the right PW pixels of the frame.
+# draw_panel(im, info, colors, thumb) overlays it on the right PW pixels of the frame: no background
+# box, text with a dark outline so the exposure shows through.
 import os
 import numpy as np
 from PIL import ImageDraw, ImageFont, Image
 
-PW = 560                                   # panel width (px); the image area is the frame width - PW
+PW = 560                                   # panel width (px), overlaid on the image
 PS = 0.11                                  # arcsec per image pixel
 BG = (12, 12, 16); RULE = (60, 60, 70); HEAD = (150, 170, 200); TXT = (225, 225, 225); DIM = (135, 135, 145)
 
@@ -29,12 +30,15 @@ def draw_panel(im, info, colors, thumb=None, view_box=None):
     view_box: (x0, y0, x1, y1) of the current view in thumbnail pixels."""
     W, H = im.size; x0 = W - PW
     d = ImageDraw.Draw(im)
-    d.rectangle([x0, 0, W, H], fill=BG); d.line([x0, 0, x0, H], fill=RULE, width=2)
+    _text = d.text
+    def text(xy, t, fill, font, anchor=None):              # outlined text, readable over stars
+        _text(xy, t, fill=fill, font=font, anchor=anchor, stroke_width=3, stroke_fill=(0, 0, 0))
+    d.text = text
     X = x0 + 20; R = W - 20; y = [16]
 
     def head(t):
         y[0] += 8; d.text((X, y[0]), t, fill=HEAD, font=F_H); y[0] += 26
-        d.line([X, y[0], R, y[0]], fill=RULE, width=1); y[0] += 6
+        d.line([X, y[0], R, y[0]], fill=(0, 0, 0), width=4); d.line([X, y[0], R, y[0]], fill=HEAD, width=1); y[0] += 6
 
     def row(label, value, note=None, sw=None, shape='box'):
         tx = X
@@ -85,23 +89,26 @@ def draw_panel(im, info, colors, thumb=None, view_box=None):
     row('background glow', _num(i['bkg'], 7, '.3f') + ' ' + i['unit'])
 
     # bottom block: area map with the current view, compass, scale bar
-    yb = H - 196
+    th_ = thumb.size[1] if thumb is not None else 200
+    yb = H - 60 - th_ - 24
     d.text((X, yb), 'AREA MAP', fill=HEAD, font=F_S)
     if thumb is not None:
         tx0, ty0 = X, yb + 20
-        im.paste(thumb, (tx0, ty0))
+        region = im.crop((tx0, ty0, tx0 + thumb.size[0], ty0 + thumb.size[1]))
+        im.paste(Image.blend(region, thumb, 0.75), (tx0, ty0))
+        d.rectangle([tx0 - 1, ty0 - 1, tx0 + thumb.size[0], ty0 + thumb.size[1]], outline=DIM, width=1)
         if view_box is not None:
             vx0, vy0, vx1, vy1 = view_box
             d.rectangle([tx0 + vx0, ty0 + vy0, tx0 + vx1, ty0 + vy1], outline=(255, 255, 0), width=2)
         tw = thumb.size[0]
     else:
         tw = 240
-    cx = X + tw + 70; cy = yb + 80                               # compass: north up, east left
+    cx = X + tw + 90; cy = yb + 90                               # compass: north up, east left
     d.line([cx, cy, cx, cy - 46], fill=TXT, width=2); d.polygon([(cx, cy - 54), (cx - 6, cy - 42), (cx + 6, cy - 42)], fill=TXT)
     d.line([cx, cy, cx - 46, cy], fill=TXT, width=2); d.polygon([(cx - 54, cy), (cx - 42, cy - 6), (cx - 42, cy + 6)], fill=TXT)
     d.text((cx, cy - 58), 'N', fill=TXT, font=F_S, anchor='md'); d.text((cx - 60, cy), 'E', fill=TXT, font=F_S, anchor='rm')
     bl = int(round(10 / PS))                                     # 10 arcsec scale bar
-    sx, sy = cx - 60, yb + 130
+    sx, sy = cx - 70, yb + 150
     d.line([sx, sy, sx + bl, sy], fill=TXT, width=3); d.line([sx, sy - 6, sx, sy + 6], fill=TXT, width=2); d.line([sx + bl, sy - 6, sx + bl, sy + 6], fill=TXT, width=2)
     d.text((sx + bl + 10, sy), '10"', fill=TXT, font=F_S, anchor='lm')
     d.text((sx, sy + 14), 'Moon is 180x wider', fill=DIM, font=F_S)

@@ -1,7 +1,7 @@
 # Blink video from the viewer pilot tiles (14_viewer_pilot.py): step across the area in
 # full-resolution views; in each view, blink through every exposure that covers it. Each frame is
-# 3440x1440: the sky image on the left (3440 - panel.PW wide) and a fixed information panel on the
-# right (analysis/panel.py). Output: roman_gc/blink_area_v7.mp4.
+# 3440x1440 of sky with a fixed, see-through information panel overlaid on the right
+# (analysis/panel.py). Output: roman_gc/blink_area_v7.mp4.
 import os, json, time, sys
 sys.path.insert(0, '/home/jovyan/work/roman_gc')
 import numpy as np
@@ -18,7 +18,7 @@ SRC = '/tmp/viewer_pilot'
 OUTF = globals().get('OUTF_OVERRIDE') or '/home/jovyan/work/roman_gc/blink_area_v7.mp4'
 ONLY_WIN = globals().get('ONLY_WIN')  # optional list of window numbers to render (testing)
 WW, WH = 3440, 1440                  # video frame
-IW = WW - panel.PW                   # sky image width
+IW = WW                              # sky image fills the frame; the panel is overlaid
 FPS, HOLD, LOOPS = 10, 5, 2          # each exposure shown 0.5 s; each window loops twice
 FILT, BAND = 'F062', '0.48-0.76 um'
 EXPTIME, PIX_CM2 = 60.0, 1e-6        # s; one 10 um pixel in cm2 (output pixels are native size)
