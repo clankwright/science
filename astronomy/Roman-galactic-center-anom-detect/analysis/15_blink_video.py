@@ -117,7 +117,7 @@ smarks = {}
 for st in meta.get('streaks', []): smarks.setdefault(st['f'], []).append(st)
 marks = {}
 for m in meta['markers']:
-    if m['c'] in COL: marks.setdefault(m['f'], []).append(m)
+    if m['c'] in COL and m['c'] != 'vetoed': marks.setdefault(m['f'], []).append(m)   # false alarms not drawn
 dets = {}
 for dd in meta.get('dets', []): dets.setdefault(dd['f'], []).append(dd)
 for dd_list in dets.values():
