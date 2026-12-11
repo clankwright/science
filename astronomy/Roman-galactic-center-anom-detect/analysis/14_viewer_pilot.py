@@ -64,11 +64,22 @@ CANVAS = {}; SAT = {}
 # pixel classes: 1 saturated star core, 2 particle event (snowball / heavy hit: saturated blob on plain
 # background), 3 cosmic-ray hit (own jump detection on the raw ramp), 4 static detector defect
 STATIC_BITS = (1 << 10) | (1 << 11)            # DEAD, HOT (plus any empty pixel not saturated, below)
-CLS_STATS = {1: 0, 2: 0, 3: 0, 4: 0}
+CLS_STATS = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}
+# streaks from the plan 3 survey (analysis/17_streak_survey.py, filtered), plus two studied by hand
+STREAKS = pd.read_csv(f'{W}/streak_survey_plan{PLAN}_{FILT}_final.csv') if os.path.exists(f'{W}/streak_survey_plan{PLAN}_{FILT}_final.csv') else pd.DataFrame(columns=['fs', 'x0', 'y0', 'x1', 'y1', 'len_as'])
+STREAKS = pd.concat([STREAKS[['fs', 'x0', 'y0', 'x1', 'y1', 'len_as']], pd.DataFrame([
+    dict(fs='r0105403003001001011_0003_wfi02_f062', x0=1357.0, y0=2445.0, x1=891.0, y1=2357.0, len_as=51.2),
+    dict(fs='r0105403003001001011_0003_wfi06_f062', x0=1191.0, y0=944.0, x1=1302.0, y1=833.0, len_as=22.3)])], ignore_index=True)
+SMARK = []                                        # streak markers on the output grid
 from scipy.ndimage import label as _label, find_objects as _fobj, binary_dilation as _dil
 import jumps as _jp
 
+PERS = {}                                         # detector -> union of earlier saturated pixels
+from scipy.ndimage import binary_erosion as _ero
+
 def classify_pixels(fs, dm, data, bk, sg):
+    """Classes: 1 star core, 2 saturated hit, 3 cosmic ray, 4 defect/empty, 5 possible persistence
+    (pixels saturated in an earlier exposure on the same detector), 6 guide-window edge."""
     dq = np.asarray(dm.dq).astype(np.int64)
     cls = np.zeros(data.shape, np.uint8)
     sat = (dq & 2) > 0
@@ -96,7 +107,15 @@ def classify_pixels(fs, dm, data, bk, sg):
         rv = data[y0:y1, x0:x1][ring]; rv = rv[np.isfinite(rv)]
         star = rv.size > 0 and np.median(rv) > bk + 5 * sg      # any star halo around the core
         cls[y0:y1, x0:x1][blob] = 1 if star else 2
-    for c in CLS_STATS: CLS_STATS[c] += int((cls == c).sum())
+    det = fs.split('_')[-2]; satnow = cls == 1
+    if det in PERS:
+        cls[_dil(PERS[det], iterations=2) & (cls == 0)] = 5
+        PERS[det] |= satnow
+    else:
+        PERS[det] = satnow.copy()
+    gw = ((dq >> 4) & 1).astype(bool)
+    if gw.any(): cls[(gw & ~_ero(gw, iterations=3)) & (cls == 0)] = 6
+    for c in CLS_STATS: CLS_STATS[c] = CLS_STATS.get(c, 0) + int((cls == c).sum())
     return cls
 for k, e in enumerate(frames):
     canvas = np.lib.format.open_memmap(f'/tmp/frame{k}.npy', mode='w+', dtype=np.uint8, shape=(NY, NX))
@@ -113,6 +132,11 @@ for k, e in enumerate(frames):
         # Pixels are drawn as the pipeline left them (empty = black). Artifacts are classified per
         # pixel into a separate lossless map that the video colors (see classify_pixels).
         satpix = classify_pixels(fs, dm, data, bk, sg)
+        for _, st in STREAKS[STREAKS.fs == fs].iterrows():
+            ra_, de_ = dm.meta.wcs([st.x0, st.x1], [st.y0, st.y1])
+            gx_, gy_ = w.all_world2pix(np.asarray(ra_, float), np.asarray(de_, float), 0)
+            SMARK.append(dict(f=k, x0=round(float(gx_[0]), 1), y0=round(float(NY - gy_[0]), 1), x1=round(float(gx_[1]), 1),
+                              y1=round(float(NY - gy_[1]), 1), len=round(float(st.len_as), 1)))
         # bounding box of this detector on the grid
         vx, vy = w.all_world2pix(np.asarray(polys[i])[:, 0], np.asarray(polys[i])[:, 1], 0)
         bx0, bx1 = max(int(vx.min()) - 8, 0), min(int(vx.max()) + 8, NX)
@@ -193,13 +217,18 @@ M = []
 for i, r in V.iterrows():
     c = cls(i)
     name = C.id_name.get(i, '') or (F.known[i] if i in F.index else '')
+    xa, ya = w.all_world2pix(r.ra1, r.dec1, 0); xb, yb = w.all_world2pix(r.ra2, r.dec2, 0)
+    dtm = (r.t2 - r.t1) * 1440 if 't1' in r and 't2' in r and r.t2 != r.t1 else np.nan
+    vx, vy = (float(xb - xa) / dtm, -float(yb - ya) / dtm) if np.isfinite(dtm) else (0.0, 0.0)   # px/min, y down
     for n, (e, ra, de) in enumerate(((r.e1, r.ra1, r.dec1), (r.e2, r.ra2, r.dec2))):
         if e not in fidx: continue
         x, y = w.all_world2pix(ra, de, 0)
         if not (0 <= x < NX and 0 <= y < NY): continue
         M.append(dict(id=int(i), f=fidx[e], x=round(float(x), 1), y=round(float(NY - y), 1), c=c, n=n + 1,
-                      mag=round(float(r.mag1), 2), rate=round(float(r.rate), 2), name=str(name)))
-json.dump(dict(NX=NX, NY=NY, tile=TILE, zmax=ZMAX, frames=stats['frames'], markers=M,
+                      mag=round(float(r.mag1), 2), rate=round(float(r.rate), 2), name=str(name),
+                      vx=round(vx, 2), vy=round(vy, 2)))
+stats['cls_px'] = CLS_STATS; stats['n_streaks'] = len(SMARK)
+json.dump(dict(NX=NX, NY=NY, tile=TILE, zmax=ZMAX, frames=stats['frames'], markers=M, streaks=SMARK,
                wcs=dict(ra0=ra0, dec0=dec0, ps=PS, crpix=list(map(float, w.wcs.crpix)))),
           open(f'{OUT}/meta.json', 'w'))
 stats['n_markers'] = len(M)
