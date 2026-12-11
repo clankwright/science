@@ -5,7 +5,7 @@
 import os, json, time, sys
 sys.path.insert(0, '/home/jovyan/work/roman_gc')
 import numpy as np
-from scipy.ndimage import maximum_filter, uniform_filter, label
+from scipy.ndimage import maximum_filter, uniform_filter, label, binary_dilation
 from PIL import Image, ImageDraw, ImageFont
 from matplotlib.path import Path
 from astropy.wcs import WCS
@@ -217,6 +217,12 @@ for vi, (x0, y0) in enumerate(VIEWS, start=1):
         gap = c == 0
         # afterglow: keep the pink only where this shot shows extra light over the median of the
         # covering shots (3x3 mean >= 3 noise units); elsewhere it is only where afterglow could be
+        # saturated blobs touching a bad-pixel patch belong to the defect, not a particle splash
+        if ((sm == 2) & ~gap).any() and (sm == 4).any():
+            lab_, nl_ = label(sm == 2, structure=np.ones((3, 3)))
+            near4 = binary_dilation(sm == 4, iterations=2)
+            hit = np.unique(lab_[near4 & (lab_ > 0)])
+            if len(hit): sm = sm.copy(); sm[np.isin(lab_, hit)] = 4
         p5 = (sm == 5) & ~gap
         if p5.any():
             ex = uniform_filter(np.where(gap, 0, lin(c) - Lmed), 3) >= 3.0

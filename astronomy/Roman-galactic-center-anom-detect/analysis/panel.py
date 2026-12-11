@@ -81,7 +81,7 @@ def draw_panel(im, info, colors, thumb=None, view_box=None):
     head('MOVING AND CHANGING')
     row('known asteroids', _num(i['n_known'], 4, 'd'), 'arrow shows 5 minutes of motion', colors['known'], 'ring')
     row('unidentified movers', _num(i['n_cand'], 4, 'd'), 'moving, but not in any catalog', colors['cand'], 'ring')
-    row('fast streaks', _num(i['n_streak'], 4, 'd'), 'long trails within one 60-second shot', colors['streak'], 'bracket')
+    row('particle tracks', _num(i['n_streak'], 4, 'd'), 'long straight hits drawn in under 3 seconds', colors['streak'], 'bracket')
     row('changing stars', _num(i['n_var'], 4, 'd'), 'brightness changed by over 25%', colors['var'], 'square')
 
     head('THIS VIEW')
