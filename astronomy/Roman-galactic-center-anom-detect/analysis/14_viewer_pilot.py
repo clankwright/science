@@ -84,7 +84,7 @@ DETINFO = []; FRINFO = {}                          # per detector image / per fr
 STATIC_BITS = (1 << 10) | (1 << 11)            # DEAD, HOT (plus any empty pixel not saturated, below)
 CLS_STATS = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}
 # streaks from the plan 3 survey (analysis/17_streak_survey.py, filtered), plus two studied by hand
-STREAKS = pd.read_csv(f'{W}/streak_survey_plan{PLAN}_{FILT}_final.csv') if os.path.exists(f'{W}/streak_survey_plan{PLAN}_{FILT}_final.csv') else pd.DataFrame(columns=['fs', 'x0', 'y0', 'x1', 'y1', 'len_as'])
+STREAKS = pd.read_csv(f'{W}/streak_survey_plan{PLAN}_{FILT}_real.csv') if os.path.exists(f'{W}/streak_survey_plan{PLAN}_{FILT}_real.csv') else pd.DataFrame(columns=['fs', 'x0', 'y0', 'x1', 'y1', 'len_as'])
 STREAKS = pd.concat([STREAKS[['fs', 'x0', 'y0', 'x1', 'y1', 'len_as']], pd.DataFrame([
     dict(fs='r0105403003001001011_0003_wfi02_f062', x0=1357.0, y0=2445.0, x1=891.0, y1=2357.0, len_as=51.2),
     dict(fs='r0105403003001001011_0003_wfi06_f062', x0=1191.0, y0=944.0, x1=1302.0, y1=833.0, len_as=22.3)])], ignore_index=True)
