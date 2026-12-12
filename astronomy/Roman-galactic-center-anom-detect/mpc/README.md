@@ -1,8 +1,11 @@
-# MPC submission: known asteroids in Roman program 1054
+# MPC submission: known asteroids in Roman programs 1054 and 1083
 
 Files:
-- `roman_1054_known_asteroids.psv`: ADES report, pipe-separated (PSV) format. 1,736 positions of 738 known asteroids (724 numbered), Oct 7, 12 and 19-20, 2026.
-- `roman_1054_known_asteroids.xml`: the same report in ADES XML. It passes the official `submit.xsd` schema (IAU-ADES/ADES-Master, checked 2026-12-10).
+- `roman_known_asteroids.psv`: ADES report, pipe-separated (PSV) format. 5,434 positions of 788 known asteroids (769 numbered):
+  - Program 1054 (Galactic Center, 60 s exposures): 1,736 positions of 738 objects, Oct 7, 12 and 19-20, 2026.
+  - Program 1083 plan 1 (dataset K, ecliptic field RA 303 Dec -20, 294 s exposures): 3,698 positions of 50 objects, Sep 30 to Oct 1, 2026 (F146, F106, F158). Built by analysis/25_k_known.py; 52 of 58 predicted objects matched.
+- `roman_known_asteroids.xml`: the same report in ADES XML. It passes the official `submit.xsd` schema (IAU-ADES/ADES-Master, checked 2026-12-12).
+- Replaces `roman_1054_known_asteroids.*` (2026-12-10); the 1054 rows are unchanged apart from 0.01 s time and 0.001" rms rounding.
 
 Selection: catalog match within 0.3" of the Roman-centric JPL prediction, catalog flags 0, no static source within 0.5" in a control exposure, signal-to-noise above 5. Offsets from the JPL predictions: median 0.105", 90% under 0.21".
 
@@ -18,6 +21,7 @@ Uncertainty: rmsRA = rmsDec = sqrt(0.10^2 + (0.15/SNR)^2) arcsec.
 4. Code 289 is listed as a satellite observatory with two-line observations, so check with the MPC that ADES `sys/ctr/pos1-3` (ICRF_KM, ctr 399) is the format they want for Roman.
 5. `mode` is CCD. Roman's detectors are HgCdTe with CMOS readout; ask whether the MPC prefers CMO.
 6. Ask the MPC whether they want the Roman filter photometry. It is left out for now: there is no ADES band code for Roman filters.
+7. Program 1083 gives a median 78 positions per object over 8 hours (one every 5 minutes, no dithering). Ask the MPC whether to thin these (for example a few per filter block); `out/mpc_obs_selected_K.csv` has all rows to choose from.
 
 ## Draft request to the MPC
 
@@ -29,7 +33,7 @@ Subject: Program code request: archival Roman (code 289) astrometry of known ast
 
 > Hello,
 >
-> I have measured positions of known minor planets in the public Nancy Grace Roman Space Telescope commissioning data (MAST program 1054, Galactic Center field, October 7 to 20, 2026). The set has 1,736 positions of 738 known objects, measured from the romancal level 2 source catalogs, with the spacecraft's geocentric position from JPL Horizons (ID -211) for each observation. Your database shows no code 289 observations for the objects I checked, and many of them have no other observations since October 1.
+> I have measured positions of known minor planets in the public Nancy Grace Roman Space Telescope commissioning data (MAST program 1054, Galactic Center field, October 7 to 20, 2026, and program 1083, an ecliptic field, September 30 to October 1). The set has 5,434 positions of 788 known objects, measured from the romancal level 2 source catalogs, with the spacecraft's geocentric position from JPL Horizons (ID -211) for each observation. Your database shows no code 289 observations for the objects I checked, and many of them have no other observations since October 1.
 >
 > I see code 289 has program code 0 (T. Barclay). If the Roman team already plans to report these observations, please tell me and I will not duplicate them. Otherwise I would like a program code to submit these, and confirmation of the preferred format for code 289 (ADES with sys ICRF_KM, ctr 399). The report validates against submit.xsd. I can also include photometry in the Roman filters (F062 to F213, AB magnitudes) if useful.
 >

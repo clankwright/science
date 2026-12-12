@@ -25,9 +25,11 @@ def cookies(profile):
         src = os.path.join(profile, 'cookies.sqlite' + suf)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(tmp, 'cookies.sqlite' + suf))
-    c = sqlite3.connect(os.path.join(tmp, 'cookies.sqlite'))
-    rows = c.execute("select name, value from moz_cookies where host = ?", (HOST,)).fetchall()
-    c.close()
+    rows = []
+    if os.path.exists(os.path.join(tmp, 'cookies.sqlite')):     # the browser profile may be gone
+        c = sqlite3.connect(os.path.join(tmp, 'cookies.sqlite'))
+        rows = c.execute("select name, value from moz_cookies where host = ?", (HOST,)).fetchall()
+        c.close()
     shutil.rmtree(tmp)
     d = dict(rows)
     # cookies refreshed outside the browser (e.g. after a server restart) override the profile's

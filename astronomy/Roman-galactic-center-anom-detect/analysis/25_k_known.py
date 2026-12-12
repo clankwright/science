@@ -26,7 +26,7 @@ def run():
     res = ka.measure(a, polys, pred, 'K')
     res['snr'] = res.psf_flux / res.psf_flux_err
     res['t_mid'] = res.t
-    sel = res[res.hit & (res.sep_as < 0.3) & (res.flags.fillna(1) == 0) & (res.ctrl_min_as.fillna(9) > 0.5) & (res.snr > 5)]
+    sel = res[res.hit & (res.sep_as < 0.3) & (res['flags'].fillna(1) == 0) & (res.ctrl_min_as.fillna(9) > 0.5) & (res.snr > 5)]
     sel.to_csv(f'{ka.WORK}/mpc_obs_selected_K.csv', index=False)
     print(f'K: predicted {len(pred)} detections of {pred.name.nunique()} objects; hits {int(res.hit.sum())}; '
           f'selected for MPC {len(sel)} positions of {sel.name.nunique()} objects', flush=True)
