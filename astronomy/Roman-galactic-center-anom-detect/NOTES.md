@@ -238,4 +238,4 @@ Method: forced aperture photometry (r 2 px, sky 6-10 px) on every cal image cove
 - Same 150-star comparison set as 22_ml_vet. Result vs Oct 7: F213 (same filter) +0.287 (n 5, sd 0.005), F146 +0.271 (color prediction, n 35, sd 0.018), F087 +0.252 (n 5). Steady within 7 h; achromatic within 0.03 from 0.87 to 2.1 um.
 - Candidate 3 relative flux: Sep 30 0.78, Oct 7 1.00, Oct 12 1.36, Oct 20 1.70. The rise speeds up, then slows: the shape of a microlensing peak. Single-lens fit on per-date, per-filter means: chi2 2.5 for 12 points, peak about MJD 61330 (Oct 17), tE 11-286 d (unconstrained), best u0 0.065, blend fraction 0.2. The same method misplaced KMT-2105's peak, so take the date loosely.
 - Caveat: J plan 2 was taken before the first focus adjustment with the 0.1 Hz oscillation. The comparison stars share the PSF, so aperture losses calibrate out unless the target's blend differs.
-- tools/nexus_restart.py does not recreate /home/jovyan/work/roman_gc -> /home/landonmutch/roman_gc; do it by hand after a restart.
+- tools/nexus_restart.py now recreates the /home/jovyan/work/roman_gc symlink after a restart.

@@ -50,6 +50,12 @@ def main():
     r = s2.post(f'{n.BASE}/api/kernels', json={'name': 'romannexus-2026.3'}, headers={'X-XSRFToken': x} if x else {}, timeout=120)
     kid = r.json()['id']
     print('kernel', kid, flush=True)
+    # /home/jovyan/work is wiped on restart; the persistent work folder lives on EFS
+    import subprocess
+    code = ("import os\np='/home/jovyan/work/roman_gc'\nos.makedirs('/home/jovyan/work', exist_ok=True)\n"
+            "os.path.lexists(p) or os.symlink('/home/landonmutch/roman_gc', p)\nprint('link', os.path.islink(p))\n")
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'nexus_run.py'), '--profile', a.profile,
+                    '--kernel', kid, '--timeout', '60'], input=code, text=True)
     return kid
 
 
