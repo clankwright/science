@@ -239,3 +239,9 @@ Method: forced aperture photometry (r 2 px, sky 6-10 px) on every cal image cove
 - Candidate 3 relative flux: Sep 30 0.78, Oct 7 1.00, Oct 12 1.36, Oct 20 1.70. The rise speeds up, then slows: the shape of a microlensing peak. Single-lens fit on per-date, per-filter means: chi2 2.5 for 12 points, peak about MJD 61330 (Oct 17), tE 11-286 d (unconstrained), best u0 0.065, blend fraction 0.2. The same method misplaced KMT-2105's peak, so take the date loosely.
 - Caveat: J plan 2 was taken before the first focus adjustment with the 0.1 Hz oscillation. The comparison stars share the PSF, so aperture losses calibrate out unless the target's blend differs.
 - tools/nexus_restart.py now recreates the /home/jovyan/work/roman_gc symlink after a restart.
+
+## Orion JuMBO test with dataset C (2026-12-11): not viable
+
+- JuMBO list: Pearson & McCaughrean 2023 (arXiv:2310.01231) table, 42 pair centers (out/orion/jumbos_pm2023.csv). Dataset C = program 1083 plan 3 (F062/F106/F146/F158/F213, 294 s); plan 1 is dataset K. All 42 covered, 3 exposures per filter.
+- Roman L4 catalogs within 0.6" of each pair center: 19 of 42 have no source in any filter; most others show one unresolved source in F146-F213; only JuMBO 18, 26, 40 split into two (F158/F213). Separations are 0.07-1.0"; the C images were taken before final focus, in bright nebulosity.
+- JWST NIRCam already resolves all pairs at 3-4x Roman's resolution and greater depth, so Roman adds nothing except a 4-year second epoch, and the published table gives only pair centers. Literature: Luhman 2024 argues the sources are reddened background stars; VLA proper-motion limits for JuMBO 24 (arXiv:2504.15519). Dropped.
