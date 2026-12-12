@@ -13,10 +13,11 @@ Uncertainty: rmsRA = rmsDec = sqrt(0.10^2 + (0.15/SNR)^2) arcsec.
 ## Before submitting
 
 1. Fill the header placeholders: `[SUBMITTER NAME, POSTAL ADDRESS]`, `[MEASURER NAME]`, `[OBSERVERS]`. For archival data the observers are usually the facility team, for example "Roman Space Telescope commissioning team"; ask the MPC what they want.
-2. Confirm the reference catalog. The image metadata records a WCS fit (9,237 stars, rms 0.014") but not the catalog name. The romancal default is Gaia DR3 (`astCat` Gaia3). Check the romancal version's TweakRegStep `abs_refcat` default, or ask the Roman help desk.
+2. Reference catalog: confirmed 2026-12-11. The cal files were made by romancal 1.2.0 with tweakreg COMPLETE, and that version's TweakRegStep default `abs_refcat` is `GAIADR3_S3` (Gaia DR3), so `astCat` Gaia3 stands. Only an explicit pipeline override would change this.
 3. Get a program code from the MPC (one-time). Add `! prog XX` handling as the MPC instructs, then regenerate the XML.
 4. Code 289 is listed as a satellite observatory with two-line observations, so check with the MPC that ADES `sys/ctr/pos1-3` (ICRF_KM, ctr 399) is the format they want for Roman.
-5. Ask the MPC whether they want the Roman filter photometry. It is left out for now: there is no ADES band code for Roman filters.
+5. `mode` is CCD. Roman's detectors are HgCdTe with CMOS readout; ask whether the MPC prefers CMO.
+6. Ask the MPC whether they want the Roman filter photometry. It is left out for now: there is no ADES band code for Roman filters.
 
 ## Draft request to the MPC
 
@@ -34,3 +35,7 @@ Subject: Program code request: archival Roman (code 289) astrometry of known ast
 >
 > [NAME]
 > [CONTACT]
+
+## Status checks
+
+- 2026-12-11: MPC get-obs for 25 random objects from this report: none has code 289 observations, and only 1 has any observation since 2026-10-01. The report is still new data.
