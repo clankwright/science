@@ -20,12 +20,12 @@ import astropy.units as u
 from astropy.time import Time
 
 W = '/home/jovyan/work/roman_gc'
-OUT = f'{W}/kstack'; os.makedirs(OUT, exist_ok=True)
+OUT = os.environ.get('KSTACK_OUT', f'{W}/kstack'); os.makedirs(OUT, exist_ok=True)
 BIN = 2
 PIX = 0.11 * BIN                  # arcsec per binned pixel
 RATE = (0.25, 2.2)                # arcsec/hour
 HALF_ANGLE = 15.0                 # degrees either side of the ecliptic, both directions
-CLIP = 6.0
+CLIP = float(os.environ.get('KSTACK_CLIP', 6.0))   # per-frame clip; 6 hides movers brighter than F106 ~26.5
 _FS = s3fs.S3FileSystem(anon=True)
 
 
