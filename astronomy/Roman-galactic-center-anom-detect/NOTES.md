@@ -231,3 +231,11 @@ Method: forced aperture photometry (r 2 px, sky 6-10 px) on every cal image cove
 - Earlier variability: Gaia DR3 (2014-2017, ESA archive) has cand2 at G 20.03, BP-RP 3.5, 267 G observations; its scatter (sqrt(N)/flux-SNR = 0.095) is at the 54th percentile of 1,831 similar stars within 3'. cand3/cand5 are not in Gaia. VVV VIRAC2 (ESO TAP safcat.VVVX_VIRAC_V2_SOURCES, Ks 2010-2019, 180-220 epochs): cand2 Ks 14.09, MAD 0.018 (15th percentile of 731 similar stars); cand3 Ks 16.56, MAD 0.095 (26th pct); cand5 nearest VIRAC2 source 0.56" away (Ks 16.20, 39th pct; match uncertain). All quiet before 2020. cand2's VVV Ks matches its plan 3 (unbrightened) F213 level, so plan 3 is the baseline.
 - Not in the 2026 OGLE EWS / KMTNet alert lists checked earlier (none within 1"). Peaks fell near the end of the bulge season; KMTNet's post-season EventFinder may still catch them.
 - ESO TAP needs POINT('ICRS', ra, de) and CIRCLE('ICRS', ...); Gaia TAP accepts POINT(ra, dec).
+
+## Candidate 3 on a fourth date from dataset J (2026-12-11, analysis/23_ml_jdates.py)
+
+- Dataset J (program 1054 plans 1-2, IM_66_6_V2, F087/F146/F213) exposure tables queried per detector and saved as obs_1054_plan{1,2}_all.csv on the Nexus. Plan 1 (Sep 15-16) covers none of the candidates or controls; plan 2 (Sep 29-30) covers only candidate 3: 45 exposures over 7.3 h (F146 35, F087 5, F213 5).
+- Same 150-star comparison set as 22_ml_vet. Result vs Oct 7: F213 (same filter) +0.287 (n 5, sd 0.005), F146 +0.271 (color prediction, n 35, sd 0.018), F087 +0.252 (n 5). Steady within 7 h; achromatic within 0.03 from 0.87 to 2.1 um.
+- Candidate 3 relative flux: Sep 30 0.78, Oct 7 1.00, Oct 12 1.36, Oct 20 1.70. The rise speeds up, then slows: the shape of a microlensing peak. Single-lens fit on per-date, per-filter means: chi2 2.5 for 12 points, peak about MJD 61330 (Oct 17), tE 11-286 d (unconstrained), best u0 0.065, blend fraction 0.2. The same method misplaced KMT-2105's peak, so take the date loosely.
+- Caveat: J plan 2 was taken before the first focus adjustment with the 0.1 Hz oscillation. The comparison stars share the PSF, so aperture losses calibrate out unless the target's blend differs.
+- tools/nexus_restart.py does not recreate /home/jovyan/work/roman_gc -> /home/landonmutch/roman_gc; do it by hand after a restart.
