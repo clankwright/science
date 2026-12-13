@@ -122,6 +122,16 @@ def fit_psf(st, P, sig, r=10):
     return dict(chi2_1=2 * s1.cost, chi2_2=2 * best.cost, npix=int(m.sum()), sep_as=sep, comp_ratio=ratio)
 
 
+def centroid(st, P, sig, r=6):
+    """Single-PSF fit for the position (stamp px, relative to the center) with 1-sigma errors."""
+    m = (np.hypot(xx, yy) <= r) & np.isfinite(st)
+    f1 = lambda p: ((psf_model(P, p[0], p[1], p[2]) + p[3] - st)[m]) / sig
+    a0 = max(np.nansum(st[np.hypot(xx, yy) <= R_AP]), 1e-3)
+    s = least_squares(f1, [a0, 0, 0, 0], bounds=([0, -3, -3, -np.inf], [np.inf, 3, 3, np.inf]))
+    J = s.jac; cov = np.linalg.pinv(J.T @ J) * max(1.0, 2 * s.cost / max(m.sum() - 4, 1))
+    return s.x[1], s.x[2], float(np.sqrt(cov[1, 1])), float(np.sqrt(cov[2, 2]))
+
+
 def stack_track(R, sigk, pos, order=1, half=HS):
     acc = np.zeros((2 * half + 1,) * 2); wsum = np.zeros_like(acc)
     for k in range(len(R)):
@@ -232,9 +242,15 @@ def do_det(det, T):
                     Rf[k, iy - HS:iy + HS + 1, ix - HS:ix + HS + 1] += psf_model(P, amp, fx - ix, fy - iy)
             stf, ff, fe, _, _, _ = process(Rf, sigk, lambda dvx, dvy: pos + 25 * nrm + np.c_[dvx * (th - tm), dvy * (th - tm)], P, th)
             sig_st = 1.4826 * np.nanmedian(np.abs(st[np.hypot(xx, yy) > 10] - np.nanmedian(st[np.hypot(xx, yy) > 10])))
+            # astrometry: object position at the mean frame time (pos is linear in time)
+            cx, cy, ex, ey = centroid(st, P, sig_st)
+            pm = pos.mean(0) + [cx, cy] + [Xi - H, Yi - H]
+            ra_m, de_m = (float(v) for v in wref(pm[0], pm[1]))
+            t_mid = float(a.t.mean())
             row = dict(id=oid, det=det, filt=filt, n=len(R), flux_njy=f * cal, err_njy=e * cal, cal_rel_err=cal_err, nstar=nstar,
                        snr=f / e if e > 0 else np.nan, dvx=ref[0], dvy=ref[1], dx0=ref[2], dy0=ref[3],
-                       fake_recovery=ff / f if f > 0 else np.nan)
+                       fake_recovery=ff / f if f > 0 else np.nan,
+                       t_mid_mjd=t_mid, ra_mid=ra_m, dec_mid=de_m, pos_err_as=0.11 * float(np.hypot(ex, ey) / np.sqrt(2)))
             if np.isfinite(f) and f / e > 15:
                 for tag, s_ in (('', st), ('fake_', stf)):
                     for k_, v_ in fit_psf(s_, P, sig_st).items(): row[tag + k_] = v_

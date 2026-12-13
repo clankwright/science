@@ -5,6 +5,8 @@ Files:
   - Program 1054 (Galactic Center, 60 s exposures): 1,736 positions of 738 objects, Oct 7, 12 and 19-20, 2026.
   - Program 1083 plan 1 (dataset K, ecliptic field RA 303 Dec -20, 294 s exposures): 3,698 positions of 50 objects, Sep 30 to Oct 1, 2026 (F146, F106, F158). Built by analysis/25_k_known.py; 52 of 58 predicted objects matched.
 - `roman_known_asteroids.xml`: the same report in ADES XML. It passes the official `submit.xsd` schema (IAU-ADES/ADES-Master, checked 2026-12-12).
+- `roman_1083_unidentified.psv` / `.xml`: 37 positions of 13 unidentified slow movers (Kuiper belt candidates K01-K05, K08, K26, K30-K33, K39, K40 from analysis/24 and 27), tracklet ids RK01 etc. One position per filter block (F146, F106, F158), each a PSF fit on a stack of 24-48 frames along the object's track, at the mean frame time, ADES note K (stacked image). The three positions of each object lie on a straight line within 0.01-0.15". F106 AB 23.4-26.4 (V roughly 24-27). Schema valid 2026-12-12. Submit separately from the known-object report, after the program code question is settled.
+  - MPChecker (2026-12-12, code 500, 10' radius, V < 30) finds no known object matching any of them. The only known distant object nearby is TNO 2020 KO54 (28-day arc in 2020, JPL 3-sigma along-track uncertainty ~21 deg). K08 matches its motion and links to the 2020 data at the noise level (a 39.7, e 0.27), but is 0.6-1.3 mag fainter than predicted, and three fainter candidates link equally well; prior chance it is in the field ~5%. Not claimed; the MPC can test the link once these are submitted.
 - Replaces `roman_1054_known_asteroids.*` (2026-12-10); the 1054 rows are unchanged apart from 0.01 s time and 0.001" rms rounding.
 
 Selection: catalog match within 0.3" of the Roman-centric JPL prediction, catalog flags 0, no static source within 0.5" in a control exposure, signal-to-noise above 5. Offsets from the JPL predictions: median 0.105", 90% under 0.21".
@@ -41,5 +43,8 @@ Subject: Program code request: archival Roman (code 289) astrometry of known ast
 > [CONTACT]
 
 ## Status checks
+
+- 2026-12-12: no reply yet from the MPC on the program code request.
+
 
 - 2026-12-11: MPC get-obs for 25 random objects from this report: none has code 289 observations, and only 1 has any observation since 2026-10-01. The report is still new data.
