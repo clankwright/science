@@ -256,3 +256,15 @@ Method: forced aperture photometry (r 2 px, sky 6-10 px) on every cal image cove
 - Surface density ~220 per deg^2 to F106 ~27.9 (R ~28.4 for typical KBO colors). Published: Bernstein et al. 2004 (astro-ph/0308467) differential 100 x 10^0.6(R-26.5) per mag per deg^2 for R <= 26.5 with a break near R 25-27 (Fuentes et al. 2009, arXiv:0810.2296, ecliptic roll-over near R ~27). Consistent for a field at ecliptic latitude 0.1.
 - Blind spot: the per-frame clip at 6 sigma removes movers whose single-frame peak exceeds 6 sigma (F106 brighter than ~26.5), which is why none brighter than 26.7 were found. Rerunning all detectors with clip 30 (kstack_c30/); cosmic-ray false peaks are rejected by the F158/F146 check.
 - Clip-30 rerun (2026-12-12): 23,697 peaks (cosmic-ray residue; WFI10 alone 11,095), 98 pass the F158/F146 check. All 63 clip-6 objects recovered (stack S/N ratio 1.00). 5 new bright objects, each with F146 S/N 45-82: F106 AB 24.9-25.5, all west at 0.80-0.85"/h (~43-46 AU). The other 30 new passes are faint (AB 26.4-28.1), mostly at 0.27-0.34"/h (bottom of the rate grid), concentrated on WFI01/10/13 (the detectors with the most residue), and only weakly seen in F146 (mostly S/N < 4): treated as artifacts. Final list: 68 candidates (K01-K05 are the bright ones; ids renumbered by F106 magnitude), out/orion/k_kbo_candidates.csv. Magnitudes of the new ones are scaled from the clip-6 calibration via stack S/N.
+
+## Dataset K: rotation of known asteroids (2026-12-12, analysis/26_k_rotation.py)
+
+- Input: the 3,698 MPC-selected positions of 50 known asteroids (out/mpc_obs_selected_K.csv), 294 s cadence over F146 (2 h), F106 (4 h), F158 (4 h). 45 objects with >= 30 points searched: per-filter offsets + 2-harmonic Fourier series, periods 0.3-16 h; significance from 100 within-filter shuffles.
+- Common mode across objects per exposure: rms 0.033 mag (frame zero points are stable). Most objects have reduced chi2 2-4 against constant brightness (errors from catalog S/N underestimate the scatter; the shuffle test absorbs this).
+- Significant variability (dchi2 well above the shuffle 99th percentile):
+  - 689346 (2013 FW33), H 17.3: amplitude 0.6 mag; P 4.94 h, or ~11 h (equal chi2).
+  - 66213 (1999 CQ33), H 15.6: amplitude 0.5 mag; P 3.56 h preferred, 7-10 h not excluded.
+  - 220677 (2004 RY218), H 15.1: amplitude 0.3 mag; P 2.92 h or 5.8 h (single vs double peak).
+  - 58170 (1990 SB5): marginal (2.82 h), not claimed.
+- Periods are ambiguous because the 3 filter blocks have free offsets and gaps; amplitudes are firm. None of the 4 has a period in JPL SBDB (checked 2026-12-12; LCDB not checked). Not enough for a Minor Planet Bulletin period claim; usable as amplitude/period constraints. Plot: out/k_rotation.png.
+- Solar AB colors in Roman filters (CALSPEC sun_reference_stis_002 x SVO Roman/WFI curves): F106 -27.045, F146 -26.936, F158 -26.904; F106-F158 = -0.14, F106-F146 = -0.11.
