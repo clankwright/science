@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galactic center dust terrain</title>
+<meta name="claude:search" content="3D terrain of the dust toward the Milky Way's center, built from Roman Space Telescope infrared star colors. Height is how strongly dust reddens the stars at each point on the sky, so the dust lane around Sgr A* rises as a mountain ridge; 660,000 stars are draped over it in their real colors. Rotate it, change the height scale and switch between star and dust shading.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04050a;--line:#232838;--ink:#eef0f6;--dim:#a4a9ba;--acc:#ffb36b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px max(3vw,16px) 10px}
+h1{font:600 clamp(24px,3vw,36px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:95ch}
+.fig{position:relative;flex:1;min-height:320px;border-top:1px solid var(--line)}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.views{position:absolute;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:calc(100% - 24px)}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:rgba(15,17,26,.85);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:#2a1d14;border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel{position:absolute;left:12px;bottom:12px;display:grid;gap:8px;background:rgba(8,9,15,.84);border:1px solid var(--line);border-radius:10px;padding:10px 14px;width:min(370px,calc(100% - 24px));font-size:14px}
+.panel label{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:2px 10px;align-items:center}
+.panel label span{grid-column:1/-1;color:var(--dim)}
+.panel output{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+input[type=range]{width:100%;height:28px;accent-color:var(--acc)}
+.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,#1b2440,#3d3a52,#7a4a3a,#c0612f,#f0a04a,#ffe2a6)}
+.ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+.note{color:var(--dim);font-size:13px;margin:0}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--dim)}
+.lab{position:absolute;left:0;top:0;font:600 13px Inter,sans-serif;color:#ffe2a6;pointer-events:none;padding:2px 6px;border-radius:4px;background:rgba(4,5,10,.72);white-space:nowrap}
+.lab.a{color:#ff9db0}
+@media(max-width:600px){.panel{bottom:auto;top:64px}.views{top:auto;bottom:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>The dust in front of the galactic center, as terrain</h1>
+<p>Height is how strongly dust reddens the stars at each point of Roman's galactic center field: the clearest window, at latitude −2°, is sea level, and the dust lane along the plane rises to a ridge with about 2.8 magnitudes of extra dimming in F213. The surface is draped with 660,000 stars in their real infrared colors (F184 and F213, Oct 19-20 with detector gaps filled from Oct 7).</p>
+</header>
+<div class="fig" id="fig">
+<canvas id="cv" aria-label="3D terrain of dust toward the galactic center"></canvas>
+<div id="labs"></div>
+<div id="load">Loading stars…</div>
+<div class="views" role="group" aria-label="Views">
+<button data-v="tilt" aria-pressed="true">Tilted</button><button data-v="low" aria-pressed="false">Along the ridge</button><button data-v="top" aria-pressed="false">Overhead</button><button id="spin" aria-pressed="false">Rotate</button>
+</div>
+<div class="panel">
+<div class="row" role="group" aria-label="Surface"><button id="s-stars" aria-pressed="true">Stars</button><button id="s-dust" aria-pressed="false">Dust shading</button></div>
+<label for="ex"><span>Height scale</span><input id="ex" type="range" min="0" max="3" step="0.05" value="1"><output id="oex">1×</output></label>
+<div class="ramp"></div><div class="ticks"><span>Clearest</span><span id="tmax">+2.8 mag dimming</span></div>
+<p class="note">The densest clouds hide every star behind them, so the stars that remain are in front and those peaks read lower than they are.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),fig=$('fig');
+const starStops=[[-.25,[156,202,255]],[-.1,[255,255,255]],[.05,[255,226,166]],[.25,[255,154,92]],[.5,[224,64,58]],[.85,[142,22,48]]];
+const dustStops=[[0,[27,36,64]],[.2,[61,58,82]],[.4,[122,74,58]],[.6,[192,97,47]],[.8,[240,160,74]],[1,[255,226,166]]];
+const ramp=(st,v)=>{if(v<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(v<=st[i][0]){const[a,c0]=st[i-1],[b,c1]=st[i],t=(v-a)/(b-a);return c0.map((x,k)=>x+(c1[k]-x)*t)}return st[st.length-1][1]};
+const get=async url=>{const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader();let got=0,parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent=`Loading stars… ${(got/1e6).toFixed(1)} MB`}const u=new Uint8Array(got);let o=0;for(const p of parts){u.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(u))};
+Promise.all([get('stars.json'),fetch('dust.json').then(r=>r.json())]).then(([S,D])=>{
+$('load').textContent='Drawing…';
+if(!window.THREE){$('load').textContent='The 3D library did not load.';return}
+const{nx,ny,l0,b0,step}=D,E=D.E;let Emax=0;for(const e of E)if(e!=null&&e>Emax)Emax=e;
+$('tmax').textContent=`+${(Emax*D.R).toFixed(1)} mag dimming`;
+// node (i,j) sits at the centre of grid cell i,j
+const nl=i=>l0+(i+.5)*step,nb=j=>b0+(j+.5)*step;
+const lc=nl((nx-1)/2),bc=nb((ny-1)/2),W=(nx-1)*step,Hh=(ny-1)*step;
+// textures: stars (real colours) and dust shading, in the same uv frame as the grid
+const TW=2048,TH=Math.round(TW*Hh/W);
+const mk=()=>{const c=document.createElement('canvas');c.width=TW;c.height=TH;return c};
+const toPx=(l,b)=>[(l-nl(0))/W*TW,(1-(b-nb(0))/Hh)*TH];
+const dustCv=mk(),dg=dustCv.getContext('2d');
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const e=E[j*nx+i];if(e==null)continue;dg.fillStyle=`rgb(${ramp(dustStops,e/Emax).map(Math.round).join(',')})`;const[x,y]=toPx(nl(i)-step/2,nb(j)+step/2);dg.fillRect(x,y,TW/(nx-1)+1,TH/(ny-1)+1)}
+const starCv=mk(),sg=starCv.getContext('2d');
+sg.globalAlpha=.55;sg.drawImage(dustCv,0,0);sg.fillStyle='rgba(0,0,0,.45)';sg.globalAlpha=1;sg.fillRect(0,0,TW,TH);
+sg.globalCompositeOperation='lighter';
+const bin=atob(S.q),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const q=new Int16Array(u8.buffer);
+for(let i=0;i<S.n;i++){const l=q[4*i]/1e4,b=q[4*i+1]/1e4,k=q[4*i+2]/1000,c=q[4*i+3]/1e4;const[x,y]=toPx(l,b);if(x<0||y<0||x>TW||y>TH)continue;
+const f=Math.min(1,.3*10**(-.4*(k-17))),r=k<14?2.2:k<16?1.6:1.1,col=ramp(starStops,c);sg.fillStyle=`rgba(${col.map(Math.round).join(',')},${Math.max(.12,f)})`;sg.fillRect(x-r/2,y-r/2,r,r)}
+// terrain
+const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.01,100);cam.up.set(0,0,1);
+const ctl=new THREE.OrbitControls(cam,$('cv'));ctl.enableDamping=true;ctl.minDistance=.3;ctl.maxDistance=15;ctl.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.AmbientLight(0xffffff,.8));const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-1.5,2,1.2);scene.add(sun);
+const n=nx*ny,pos=new Float32Array(n*3),uv=new Float32Array(n*2),idx=[],H0=new Float32Array(n);
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,e=E[k];pos[3*k]=-(nl(i)-lc);pos[3*k+1]=nb(j)-bc;H0[k]=e==null?0:e;uv[2*k]=i/(nx-1);uv[2*k+1]=j/(ny-1)}
+for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;if(E[a]!=null&&E[b]!=null&&E[c]!=null)idx.push(a,c,b);if(E[b]!=null&&E[d]!=null&&E[c]!=null)idx.push(b,c,d)}
+const geo=new THREE.BufferGeometry();const pa=new THREE.BufferAttribute(pos,3);geo.setAttribute('position',pa);geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);
+const texS=new THREE.CanvasTexture(starCv),texD=new THREE.CanvasTexture(dustCv);[texS,texD].forEach(t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.encoding=THREE.sRGBEncoding});
+renderer.outputEncoding=THREE.sRGBEncoding;
+const mat=new THREE.MeshLambertMaterial({map:texS,side:THREE.DoubleSide});
+scene.add(new THREE.Mesh(geo,mat));
+const base=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(W,Hh)),new THREE.LineBasicMaterial({color:0x3a3f55}));scene.add(base);
+// labels: well-known sources in the field
+const feats=[['Sgr A*',-.056,-.046,'a'],['Sgr B2',.667,-.036],['The Brick',.253,.016],['Sgr C',-.57,-.09]];
+const hAt=(l,b)=>{const i=Math.round((l-l0)/step-.5),j=Math.round((b-b0)/step-.5);const e=E[Math.max(0,Math.min(ny-1,j))*nx+Math.max(0,Math.min(nx-1,i))];return e==null?0:e};
+const labs=feats.map(([t,l,b,c])=>{const d=document.createElement('div');d.className='lab '+(c||'');d.textContent=t;$('labs').appendChild(d);return{el:d,l,b,v:new THREE.Vector3(),dy:0}});labs.forEach((L,i)=>L.dy=[26,52,78,26][i]);
+let ex=1;const ZS=.6;
+const setH=()=>{for(let k=0;k<n;k++)pos[3*k+2]=H0[k]*ZS*ex;pa.needsUpdate=true;geo.computeVertexNormals();for(const L of labs)L.v.set(-(L.l-lc),L.b-bc,hAt(L.l,L.b)*ZS*ex+.02)};
+$('ex').addEventListener('input',e=>{ex=+e.target.value;$('oex').textContent=ex.toFixed(2).replace(/\.?0+$/,'')+'×';setH()});setH();
+const surf=k=>{mat.map=k==='stars'?texS:texD;mat.needsUpdate=true;$('s-stars').setAttribute('aria-pressed',k==='stars');$('s-dust').setAttribute('aria-pressed',k!=='stars')};
+$('s-stars').addEventListener('click',()=>surf('stars'));$('s-dust').addEventListener('click',()=>surf('dust'));
+const views={tilt:[[.9,-4.6,3.1],[0,.2,0]],low:[[3.3,-.7,.6],[0,-.1,.2]],top:[[0,-.001,4.8],[0,0,0]]};
+let anim=null;const go=v=>{const[p,t]=views[v];anim={f:cam.position.clone(),to:new THREE.Vector3(...p),ft:ctl.target.clone(),tt:new THREE.Vector3(...t),k:0};document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+cam.position.set(...views.tilt[0]);ctl.target.set(...views.tilt[1]);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('spin').addEventListener('click',()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=.8;$('spin').setAttribute('aria-pressed',ctl.autoRotate)});
+const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(fig);size();
+$('load').remove();
+const v=new THREE.Vector3();
+const tick=()=>{requestAnimationFrame(tick);
+if(anim){anim.k=reduce?1:Math.min(1,anim.k+.03);const e=1-(1-anim.k)**3;cam.position.lerpVectors(anim.f,anim.to,e);ctl.target.lerpVectors(anim.ft,anim.tt,e);if(anim.k>=1)anim=null}
+ctl.update();renderer.render(scene,cam);const w=fig.clientWidth,h=fig.clientHeight;
+for(const L of labs){v.copy(L.v).project(cam);const on=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;L.el.style.display=on?'block':'none';if(on)L.el.style.transform=`translate(${(v.x+1)/2*w-12}px,${(1-v.y)/2*h-L.dy}px)`}};
+tick();
+}).catch(e=>{$('load').textContent='Could not load the data: '+e.message});
+}
+</script>
+</body>
+</html>

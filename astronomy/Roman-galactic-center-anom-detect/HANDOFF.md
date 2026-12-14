@@ -1,6 +1,6 @@
-# Handoff (written 2026-12-10, about 00:30 local)
+# Handoff (updated 2026-12-13)
 
-Read this first, then `NOTES.md` (full history and findings). The goal: find new moving objects (asteroids) in Roman program 1054, Galactic Center commissioning data, and link them across nights.
+Read this first, then `NOTES.md` (full history and findings) and `mpc/README.md` (MPC submission files and status). The project started as an anomaly search in Roman program 1054 (Galactic Center commissioning data); it now covers moving objects, microlensing and variables in program 1054 and Kuiper belt objects in program 1083 (dataset K).
 
 ## Rules from Rob
 
@@ -8,18 +8,27 @@ Read this first, then `NOTES.md` (full history and findings). The goal: find new
 - Commits: never add AI attribution or session lines. Rob pushes; `gh` cannot push. There are 14+ unpushed commits.
 - Never read real `.env` files.
 
-## State right now
+## Done
 
-- **Plan 3 F062: done.** Results are in `out/nexus_sync/tracklets_plan3_F062_final.csv` and on the Nexus. The candidate list is `plan3_F062_candidates_all.csv`. It was on the Nexus and lost when the server was wiped; regenerate it with the code block in `NOTES.md` ("Plan 3 F062 candidate list") or the logic below.
-  - Tier A: 26 unknown objects seen in three exposures.
-  - Tier B: 94 objects seen in two exposures.
-- **Plan 4 F106: done.**
-  - Raw: 89,944. 1,015 passed vetting (138 known).
-  - Third-exposure confirmed: 230 (84 known).
-  - 224 unknown tracklets survive.
-  - Results: `tracklets_plan4_F106_final.csv` on the Nexus, copied to `out/nexus_sync/` by the copy loop.
-  - Note: `cr_like` in that file comes from `jumps.cr_rule`, the tuned rule.
-- **Plan 4 F129: running** as a detached process on the Nexus (pid in `run_search.pid`). It has 5,795 exposure pairs. Expect about 6 to 7 hours (pairing about 15 min, vetting about 5 h, then the third-exposure and jump checks). It writes `tracklets_plan4_F129_final.csv` plus a `.done` file, then prints `SEARCH DONE` in `run_search.log`.
+Results and methods are in `NOTES.md` under the dated headings.
+
+- **Known asteroids, program 1054:** 777 of 956 predicted known objects recovered (median offset 0.10"). False-match rate measured.
+- **New-mover search, program 1054:** finished for plan 3 F062, plan 4 F106 and plan 4 F129, with the line veto applied. Clean unknown tier A (three exposures) objects: plan 3 F062 25, plan 4 F106 7, plan 4 F129 2. Candidate lists `plan{3,4}_*_candidates_all.csv` and all plan 4 tracklet files were copied to `out/nexus_sync/` on 2026-12-13.
+- **Cross-night linking (plan 3 to plan 4):** validated on known objects. For unknowns, the one link found is very likely false. Most Oct 7 unknowns leave the plan 4 footprint. Not reportable.
+- **Plan 3 F062 streak survey:** 241 isolated streaks. Two fast streaks in exposure 011_0003 are unexplained.
+- **Light curves, program 1054:** 38,990 stars vary significantly between Oct 7 and Oct 19. Two known 2026 KMTNet microlensing events recovered.
+- **Microlensing candidates 2, 3, 5:** vetted at image level. All are achromatic and quiet before 2020 (Gaia, VVV VIRAC2). None is on the OGLE or KMTNet 2026 alert lists. Candidate 3 has four dates (Sep 30 to Oct 20) with a peak-shaped rise. Single-lens fits are good, but the peak dates are loose.
+- **Gaia DR4 lens-resolution test (2026-12-13):** not feasible with L3 coadds (26 events, no excess; 40-60 mas injections detected at 15-25%). Gaia DR4 flags microlensing candidate 2 VARIABLE: fix the "quiet before 2020" claim in rnaas/note.tex once its DR4 epoch photometry can be fetched (DataLink was down).
+- **Dataset K (program 1083 plan 1):** 68 Kuiper belt candidates from shift-and-stack. 13 bright ones have three-filter astrometry on a straight line, and MPChecker finds no match. The 2020 KO54 link is inconclusive. Rotation found in 3 known asteroids (amplitudes firm, periods ambiguous).
+- **MPC files built and schema-valid:** `mpc/roman_known_asteroids.*` (5,434 positions, 788 objects) and `mpc/roman_1083_unidentified.*` (37 positions, 13 objects). Neither is submitted.
+- **Dead ends:** Paschen-alpha excess (systematics dominate); jump-flag brightenings at stage 1 (the public data-quality array has no jump flags; the idea would need L1 ramps); distant slow movers in program 1054 (too shallow); Orion JuMBOs (JWST already does it better).
+
+## MPC submission status (blocks all reporting)
+
+- 2026-12-10: Jira program code request sent (draft in `mpc/README.md`). No reply as of 2026-12-13.
+- 2026-12-13: Email to the SARC Committee (sarc_committee@googlegroups.com) sent by Rob (by 2026-12-14; draft in `mpc/README.md`). Jira ticket MPCHLP-7399. Roman (code 289) is not on the SARC archive list, so the MPC wants both the Jira ticket and this email.
+- Singletons: 410 of 5,434 known-object positions (394 objects, all but one in program 1054) have no other detection within 6 h. They need explicit SARC approval or must be dropped. The email asks.
+- Do not submit anything before SARC verification and a program code. Ask Rob before submitting.
 
 ## Nexus access (no browser needed)
 
@@ -38,25 +47,24 @@ Read this first, then `NOTES.md` (full history and findings). The goal: find new
   - start heavy work in a second kernel while the search runs. The server has 15 GB of memory, and the search uses 5 to 7 GB.
 - **Data source:** `tk.fetch()` reads `s3://stpubdata/roman/public/1054/L2|L3/<file>` first (fast), then MAST. L1 `uncal` files only come from MAST.
 
-## Local background processes (may have died when the session closed)
+## Local background processes
 
-- **Copy loop:** `tools/nexus_pull.py` copies the log and plan 4 results to `out/nexus_sync/` every 15 minutes. Log: `out/pull.log`. Check with `pgrep -af nexus_pull`. Restart command: see the end of `NOTES.md` or the shell history. It needs the `--kernel` from `out/k3.txt`.
-- **Watcher:** a `nexus_run.py` process feeding `out/watcher.log`, running in the watcher kernel. If it died, the server may idle out. Restart it with the loop in `NOTES.md`.
+None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-13): `/tmp/invisible_profile_101554_qum4w4ts` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
 
-## Next steps
+## Next steps (best first)
 
-1. **Check the run.** Look at `out/watcher.log` or the Nexus `run_search.log`. Wait for `plan4_F129: raw ...` and `SEARCH DONE`.
-2. **Build the plan 4 candidate list** the same way as plan 3. The code is in `NOTES.md`; `identify.py` and `jumps.cr_rule` are on the Nexus.
-   1. Keep unknown tracklets with sig3 > 5, or with no third exposure and not CR-like.
-   2. Apply the streak veto.
-   3. Identify against SkyBoT (`idf.identify(S, 4)`).
-   4. Run `idf.group` and `idf.verify` on tier A.
-3. **Link plan 3 to plan 4.** Use `link.py` (`lk.link(T0, T1, pos_tol_as=30)` with the finer ranging grid: rho geomspace(0.3,5,400), rhodot linspace(-0.03,0.03,181)).
-   - Validated: 32 of 46 known asteroids linked correctly, 2 false links.
-   - For each link, run `lk.fit_link` (two-night orbit with a main-belt prior; 7-day prediction error median 53", max 222").
-4. **Recover linked objects in plan 5** (Oct 19 to 20, single exposures about 2 h apart): search within about 4' of each prediction for non-static sources with consistent motion.
-5. **Inspect the best candidates by eye.** Use `cutouts.py` (`grid3`), especially the 4 bright plan 3 tier A objects: #29330, #7783, #20135 and #46353. #43242 and #21251 are known artifacts and are already excluded.
-6. **Then:** check the candidates against the Minor Planet Center's list of known objects. Reporting needs one-time approval from the Minor Planet Center's committee that assigns program codes. Positions go in ADES format with Roman's observatory code 289. Ask Rob before submitting anything.
+Plan (Rob, 2026-12-14): wait for the OGLE reply first, then do the RNAAS note, the Kuiper belt follow-up and the cloud depth model.
+
+1. **MPC:** no program code as of 2026-12-13. SARC email sent; wait for SARC and follow up Jira ticket MPCHLP-7399. When the program code arrives, fill the header placeholders, add the code, answer the format questions (mode CCD vs CMO, ICRF_KM, thinning of program 1083, singletons), regenerate the XML, and submit the known-object report. Submit the unidentified-object report separately. The time risk: the Roman team (program 0) may report the same data first.
+2. **Microlensing candidates 2, 3, 5:** see `ml_followup.md`. As of 2026-12-13: still not in the OGLE or KMTNet lists, no known variable, no later Roman data. Next: OGLE photometry request sent (by 2026-12-13), awaiting reply; decide on a KMTNet co-authorship approach; write a short research note (RNAAS) from the Roman data alone.
+3. **Dataset K Kuiper belt candidates:** look for later Roman or archival images that cover the predicted positions of the 13 bright ones (K05 is the brightest, F106 23.4), so they get a second night. Refine colors once rotation is accounted for. Candidate list: `out/orion/k_kbo_candidates.csv`.
+4. **Variables changing by 1 mag or more:** done 2026-12-13. 8 real, all fading; v6142 and v765 dim below 9 years of steady VVV history, v5324 is a fading outburst (NOTES.md). No Roman data outside Oct 7-19. Next: ask OGLE or KMTNet for follow-up photometry. Old note: image-level vetting, then compare with VVV VIRAC2 history through ESO TAP (works now). Targets: eruptive young stars, novae, failed-supernova candidates. Table: `roman_gc/lc/variables_2filt.parquet` on the Nexus.
+- **Guide-window light curves:** done 2026-12-13, nothing new (one known eclipsing binary recovered). See NOTES.md.
+- **Dust views and cloud depth (2026-12-13):** pages viz/color_depth and viz/dust_terrain (local only; publishing not approved). Cloud depth from star counts: most central-zone clouds on the near side, incl. Sgr B2 (contested in the literature). Possible next: a parsec-scale depth model, or a short research note. See NOTES.md.
+- **3D red clump map (2026-12-13):** abandoned by Rob; render did not work (tile scatter from detector zero points swamps the structure at true scale). Code, page and data deleted (local and Nexus).
+
+5. **Jump-flag brightenings from L1 ramps:** the only top idea from 2026-12-08 that has not been tried. It needs your own jump detection on L1 (5 resultants), bright stars only. Unclaimed in the literature as of 2026-12-08.
+6. **Lower priority:** ramp timing and cross-exposure linking for the 241 plan 3 streaks (fast NEO or debris); tighten `id_sep` in `identify.py` (far "known" matches are streaks); SIMBAD check of the nebulosity at RA 267.606, Dec -28.888.
 7. **Stop the Nexus server when finished;** it is billed at 0.126 credits per hour.
 
 ## Exact commands

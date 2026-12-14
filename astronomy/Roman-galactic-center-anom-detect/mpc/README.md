@@ -45,6 +45,45 @@ Subject: Program code request: archival Roman (code 289) astrometry of known ast
 ## Status checks
 
 - 2026-12-12: no reply yet from the MPC on the program code request.
+- 2026-12-13: still no reply. Code 289 is not on the SARC archive list, so the MPC also wants an email to the SARC Committee (see the draft below; sent by Rob by 2026-12-14). Singletons counted: 410 positions of 394 objects.
 
 
 - 2026-12-11: MPC get-obs for 25 random objects from this report: none has code 289 observations, and only 1 has any observation since 2026-10-01. The report is still new data.
+
+## Draft email to the SARC Committee (2026-12-13)
+
+To: sarc_committee@googlegroups.com
+Code 289 is not on the SARC archive list; for unlisted archives the MPC asks for a Jira ticket AND an email to this address. SARC members are volunteers; replies can be slow.
+
+Subject: SARC verification request: archival Roman (code 289) astrometry from MAST, programs 1054 and 1083
+
+> Hello,
+>
+> I am asking for one-time SARC verification and a program code to submit archival astrometry from the Nancy Grace Roman Space Telescope (observatory code 289). Roman is not on the SARC archive list, so I have also opened MPC Jira ticket MPCHLP-7399.
+>
+> Data: public Roman commissioning images from MAST.
+> - Program 1054 (Galactic Center field, 60 s exposures), October 7, 12 and 19-20, 2026.
+> - Program 1083 plan 1 (ecliptic field near RA 303, Dec -20, 294 s exposures), September 30 to October 1, 2026.
+>
+> Report 1, known objects: 5,434 positions of 788 known minor planets (769 numbered).
+> - Positions come from the romancal 1.2.0 level 2 source catalogs, astrometrically calibrated to Gaia DR3.
+> - Selection: match within 0.3" of the Roman-centric JPL prediction, no static source within 0.5" in a control exposure, signal-to-noise above 5. Offsets from JPL predictions: median 0.105", 90% under 0.21".
+> - Spacecraft position: JPL Horizons (ID -211), geocentric, ICRF, at mid-exposure.
+> - Format: ADES XML, validated against submit.xsd, with sys ICRF_KM and ctr 399.
+> - Spot checks with the MPC observations API show no code 289 observations for these objects. Of 25 random objects, only 1 has any observation since October 1.
+>
+> Report 2, unidentified objects: 37 positions of 13 slow-moving objects in program 1083. They are likely Kuiper belt objects at about 40 to 46 AU, F106 AB 23.4 to 26.4. Each position is a fit on a stack of 24 to 48 frames along the object's track (ADES note K). There are three positions per object, one per filter block, spread over about 11 hours on one night. All three lie on a straight line within 0.01 to 0.15". MPChecker finds no known object matching any of them.
+>
+> Singletons: 410 of the 5,434 known-object positions (394 objects; all but one in program 1054) are single detections, with no other detection within six hours, and the Kuiper belt candidates have one stacked position per filter block. If singletons need separate approval, I am asking for it here. If you prefer, I can drop the singletons from the known-object report.
+>
+> Questions:
+> 1. Code 289 already has program code 0 (T. Barclay), likely the Roman team. If they plan to report these data, I will not duplicate them.
+> 2. Is ADES with spacecraft position (ICRF_KM, ctr 399) the right format for code 289?
+> 3. mode: CCD or CMO? Roman's detectors are HgCdTe with CMOS readout.
+> 4. Program 1083 gives a median of 78 positions per object over 8 hours. Should I thin these, for example to a few per filter block?
+> 5. Do you want photometry in the Roman filters? ADES has no band code for them yet.
+>
+> I can send the files or a sample for review.
+>
+> [NAME]
+> [CONTACT]

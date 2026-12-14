@@ -282,3 +282,101 @@ Method: forced aperture photometry (r 2 px, sky 6-10 px) on every cal image cove
 - MPChecker for all 68 candidates (geocentric, 10' radius, V < 30): 131 known objects nearby, all main-belt except TNO 2020 KO54 (a 39, e 0.30, 15 Subaru obs over 28 days in 2020; V 26.3 predicted; JPL 3-sigma along-track uncertainty ~21 deg). The field is near the stationary point (elongation ~65-70 deg), so known main-belt asteroids move only 2-36"/h here; none moves below 2"/h, and none sits on a candidate. SkyBoT had missed 2020 KO54.
 - Link test (analysis/28_ko54_link.py: barycentric two-body fit of the 2020 data plus each candidate's F106 track ends): K08 fits (chi2 19.7 for 34 values vs 9.3 for the 2020 data alone; a 39.7, e 0.27) but so do K66, K46, K54 (fainter, 27.3-27.8). K08 is F106 26.4 vs expected ~25.1-25.8. Prior probability that 2020 KO54 lies in the field ~5%. Inconclusive.
 - Stack astrometry (27_k_colors.py centroid step) for the 13 brightest: one position per filter; the three lie on a line within 0.01-0.15" for every object (independent confirmation of real linear motion). Report mpc/roman_1083_unidentified.psv/.xml (37 positions; K02 F158 and K08 F146 dropped: masked pixels in the aperture). Not submitted.
+
+## MPC: SARC verification (2026-12-13)
+
+- The SARC page (docs.minorplanetcenter.net, data-and-services/sarc) does not list code 289; Hubble (250) and JWST (274) go to the SARC Chair. For unlisted archives, the October 2025 MPC newsletter asks for a Jira ticket plus an email to sarc_committee@googlegroups.com. A program code does not cover singletons; they must be requested in the SARC application.
+- Singletons in roman_known_asteroids.psv (no other detection of the same object within 6 h): 410 positions of 394 objects, all but one in program 1054.
+- SARC email sent by Rob (by 2026-12-14). Jira ticket MPCHLP-7399, opened 2026-12-10; no reply as of 2026-12-13.
+
+## Microlensing candidates 2, 3, 5: follow-up checks (2026-12-13, analysis/29_ml_followup.py)
+
+- 2026 event lists re-fetched: OGLE EWS ~950 events (unchanged), KMTNet 2,248 (was 1,319). The nearest event is 4-16' from each candidate: still not alerted.
+- SIMBAD (simbad.harvard.edu TAP) and VizieR (vizier.cfa.harvard.edu: VSX, Gaia DR3 varisum, 2MASS): nothing within 2-5". CDS Strasbourg still returns 404; use the mirrors.
+- MAST: no Roman data after Oct 20 at any candidate. The plan 1 (Sep 15-16) L3 sky-cell mosaics listed near candidate 3 (skycell 267m31x37y58, wfi04) have zero weight at its position, as the Dec 11 check found.
+- KMTNet policy: 2026 data are proprietary to 2027-07-01; no data for events KMTNet did not find itself unless agreed; light curves only for co-authorship. OGLE contact: udalski@astrouw.edu.pl (from a 2004 paper, unverified).
+- Follow-up plan and OGLE email draft: ml_followup.md.
+- Local .venv now has astroquery 0.4.12 and roman_datamodels 1.2.0.
+
+## Gaia DR4 lens-resolution test (2026-12-13)
+
+Not feasible with L3 coadds: FWHM about 0.17", 26 events measured, no shape or color-offset excess, injections at 40-60 mas detected at 15-25% (false-positive rate about 10%). Details in ml_followup.md.
+
+## Non-image products and metadata (2026-12-13)
+
+- **Guide windows (`*_gw.asdf`, about 1 MB, MAST only, not on S3):** 16x16 px patch read about every 0.19 s (5 Hz), about 600 frames per 156 s exposure, signal and pedestal resultants with UTC times. Sep 15 (plan 1): pseudo guide star, no star in the window, a few cosmic-ray hits. Oct 7 (plan 3): a real guide star, about 26,000 DN per frame, 3.7% frame-to-frame scatter (includes pointing jitter). Also an `*_face.asdf` (average guide-star image, 7 KB). Uses: 5 Hz light curves of bright stars (flares, eclipses, occultations of guide stars by asteroids), pointing jitter, cosmic-ray hit rate at high time resolution.
+- **Dark and flat calibration exposures are public:** programs 1010, 1011, 1039 (WFI_IM_DARK, WFI_SP_DARK, WFI_FLAT; L1 ramps, from Sep 30). Darks are the clean way to count cosmic rays and new hot pixels over time.
+- **L2 files were reprocessed:** file_date 2026-12-04, S3 last-modified 2026-12-09, romancal 1.2.0. JUMP_DET (dq value 4) is now set, but only in 6-resultant exposures (IM_66_6, plans 1-2), where it covers 95% of pixels (unusable). Oct 7 IM_60_5 exposures: 0%. GW_AFFECTED_DATA (16) marks 0.78% of pixels (the guide window rows). Earlier analysis read the files before Dec 9; photometry may differ slightly from the current files.
+- **Cosmic-ray rate as a space-weather monitor** is already done for JWST (arXiv:2602.02134, see the 2026-12-08 brainstorm). Not pursued.
+- Read only part of a file: `fsspec.open(url, block_size=2**22)` plus `asdf.open(lazy_load=True)` reads the dq array of a 300 MB cal file in 4 s.
+
+## Large variables (>= 1 mag): vetting (2026-12-13, analysis/32_bigvar_vet.py)
+
+- Of 3,028 stars changing >= 1 mag: 2,416 are faint F062 "fades" with inconsistent single-source and total-light changes (cons 2%): a faint-end artifact. 189 change >= 1 mag with the same sign in both F184 and F213 (out/bigvar/bigvar_ir.parquet; most are F213 > 21, untested).
+- Image-level forced photometry (22_ml_vet.py method) on the 32 with F213 < 20: 25 fail (no change in the images; mostly high within-plan-3 scatter zs, crowded center near Sgr A*, or saturated). 7 confirmed, all FADING Oct 7 to Oct 19, F184 and F213 nearly equal changes:
+  - v32259 (266.9611, -27.7855) +1.19/+1.28; v765 (268.2751, -29.8033) +0.98/+0.93, F062 +1.09, Oct 12 +0.5 (steady achromatic decline); v16686 (265.7622, -28.6055) +1.56/+1.57; v6142 (267.3931, -27.6911) +1.27/+1.09; v5324 (265.4054, -28.8297) +1.04/+1.03, Oct 12 +0.3; v27917 (265.8647, -29.6610) +1.22/+1.03; v28647 (266.2827, -30.3007) +1.59/+1.59 (very faint in stamps, weakest).
+  - v38714 rejected (blend dipole in difference image).
+  - Oct 12 (plan 4) values for v16686, v6142, v27917 show a strong F106 < F129 < F158 trend (color-prediction method, likely unreliable for very red stars).
+- None is in the 2026 OGLE or KMTNet lists (nearest event 187" to 3,233"), VSX or Gaia DR3 variability. Each has a VVV counterpart within 2".
+- Stamps: out/bigvar/stamps_faders.png. Per-exposure photometry: out/bigvar/bigvar_vet_phot.csv; summary out/bigvar/summary.csv.
+- Interpretation open: declining tails of unalerted microlensing events (magnified on Oct 7), or slow eclipses or dimming events. Next: check the Sep 15-30 (plans 1-2, F213 in common) exposures and the VVV VIRAC2 light curves (2010-2019).
+
+## Guide-window light curves (2026-12-13, analysis/33_guide_windows.py)
+
+- Downloaded all guide-window files for programs 1054 and 1083 from MAST: one per visit per detector, 7,684 of 7,686 (2 failed), 7.7 GB in out/gw/raw. Each is a 16x16 px patch read every 0.19 s.
+- 6,733 windows track a real star (4,154 distinct guide stars); 950 are pseudo guide stars with no star (mostly Sep 15-16). About 9.9 million frames, about 380 star-hours.
+- Precision: median 1.3% per 0.19 s frame; 0.07-0.4% in 1-minute bins. Pointing jitter about 0.1 px rms.
+- Event search (runs of >= 2 frames beyond 5 sigma after decorrelating against centroid and background): 6 events, all artifacts (cosmic rays next to the star, slow drifts). No dips (occultations) or flares.
+- Cross-date: 191 star-filter pairs on the same detector on two dates agree to 0.001 mag median; largest changes 0.1-0.17 mag, with large within-date scatter (unreliable).
+- Long windows: 51 in program 1083 (2-4 h each; 26 stars, some in three filters over 14 h) and 17 short ones in 1054. One variable: SC53000604 = Gaia DR3 6866467986823512832 (G 12.74), a known eclipsing binary (VSX type E, P = 0.606 d), with a 2.7% smooth change over 4 h. The method recovers it; the other 25 are flat to about 0.1%.
+- Verdict: high-quality data, but nothing new. Parked. Products: out/gw/summary.csv, lc.parquet, events.csv, window_stats.csv, cross_date_samedet.csv, k_guide_lcs.png.
+
+## Seven faders vs VVV VIRAC2 history (2026-12-13)
+
+No Roman data before Oct 7 for any of the 7 (plans 1-2 cover none; nearest detector center 6'-68' away). VIRAC2 (ESO TAP safcat.VVVX_VIRAC_V2_SOURCES and _REJECTED_SOURCES, Ks 2010-2019; Ks Vega + 1.85 = AB, checked on cand2). Roman F213 AB Oct 7 / Oct 19 vs VVV:
+- **v6142** (267.3931, -27.6911): VVV Ks AB 14.94-15.10 (2nd-98th pct), MAD 0.024, 216 epochs, 0.26" match. Oct 7 15.35 (near baseline), Oct 19 16.45: 1.35 mag below anything in 9 years. A steady star in a deep dimming event.
+- **v765** (268.2751, -29.8033): VVV 17.41-17.80, MAD 0.055, 190 epochs, 0.65". Oct 7 17.57 (baseline), Oct 12 +0.5, Oct 19 18.50: steady decline 0.7 mag below the VVV range, achromatic F062 to F213.
+- **v5324** (265.4054, -28.8297): only a rejected VIRAC2 source at 0.33", Ks AB 19.0 (6 detections). Oct 7 16.99 (2 mag brighter than VVV), Oct 19 18.02. An outburst or microlensing event in decline.
+- v16686: VVV source at 0.29" is a large-amplitude variable (MAD 0.22, range 1.4 mag) but 2 mag fainter than Roman; a bright neighbor at 1.1". Blend; unclear.
+- v27917: known strong VVV variable (MAD 0.245, Stetson I 8.6); Oct 7 at its median, Oct 19 0.35 below its range. Ordinary large-amplitude variable.
+- v32259, v28647: only faint rejected sources at 0.3-0.6"; Roman brighter on Oct 7 and fainter on Oct 19 than VVV by similar amounts. Unclear.
+Products: out/bigvar/virac_faders.csv.
+
+## Large variables: the 157 fainter ones (2026-12-13, 32_bigvar_vet.py faint)
+
+Image-level photometry on the 157 with Oct 19 F213 >= 20: 156 show no change in the images (median image change 0.00 mag): catalog artifacts. One real: **v4139** (267.5830, -28.9180), F213 AB 18.99 (Oct 7) to 20.21 (Oct 19), F184 +1.50, F213 +1.22. VVV: rejected source at 0.07", Ks AB 18.45-19.23 (MAD 0.15, 25 detections); Oct 7 at its median, Oct 19 about 1 mag below its range. Not in VSX or Gaia variability. A third dimming star, weaker case (faint, noisy VVV history). Totals for the 3,028 large variables: 8 real, all fading; the best are v6142, v765 (steady for 9 years, then dimming) and v5324 (2 mag above its VVV level, then fading). Table: out/bigvar/summary_all.csv.
+
+## 3D red clump map of the bulge (2026-12-13, 34_bulge3d.py, 35_bulge3d_data.py, viz/bulge3d/): ABANDONED
+
+Rob dropped it: the 3D render did not work. Per-tile scatter (about +/-0.3 kpc, detector zero points) is as large as the field is wide, so no clean 3D shape at true scale. All code, data and the page were deleted 2026-12-13; the numbers below are the only record.
+
+- Input: plan 5 (Oct 19-20) per-anchor tables in roman_gc/lc_out (F184, F213), merged on the Nexus: 18,679,201 stars with both filters (6 and 10 duplicate pairs only: anchors do not overlap). Output in roman_gc/b3d/ and out/b3d/.
+- Red clump: diagonal band in F213 vs F184-F213, from (-0.2, 15.4) to (0.9, about 18.4). Redder clump stars are fainter than F213 18.5 and incomplete, so colors above 0.9 are cut.
+- Extinction ratio A_F213 / E(F184-F213) = 2.75 (minimum clump width 0.252 mag over 2.0-3.4). Dereddened K0 = F213 - 2.75 (F184-F213); whole-field clump peak K0 = 15.717, sigma 0.254, about 2.0 million clump stars; 3.6 million candidates within 0.6 mag.
+- Distances: zero point set so the field mean is R0 = 8.2 kpc (not measured). 2,141 4' tiles, statistical error 0.015 mag (60 pc) each, but tile-to-tile scatter 0.08 mag in stripes that follow the detector layout (likely per-detector zero points).
+- Tilt: dmu/dl = -0.033 +/- 0.009 mag/deg (east side nearer) -> structure at 49 deg to the line of sight (42-58 deg across latitude strips), steeper than the 27 deg main bar; agrees in sense with Nishiyama et al. 2005 (distinct inner structure at |l| < 4 deg). Also +0.025 mag/deg in latitude (farther above the plane), unexplained.
+- Dust: clump color map shows the central molecular zone lane along b = 0 (F184-F213 up to 0.7, vs -0.2 at b = -2).
+- Page: viz/bulge3d/index.html plus stars.json (220k candidates), tiles.json, cmd.json, fit.json. Serve locally: python3 -m http.server in that folder. Publishing as an artifact was blocked by the auto-mode check.
+- Possible next steps: per-detector zero-point correction (would remove the stripes and tighten the tilt); compare plan 3 for a second independent pass.
+
+## Dust-depth 3D starfield (2026-12-13, 36_color_depth.py, viz/color_depth/)
+
+- 450,000 random plan 5 stars with F184 and F213 (e < 0.05; 18.6 million matched). Sky position across, depth from F184-F213 (reddening; blue front, red back), point size from F213. Slider mixes in faintness as depth. A visualization only: depth is dust ordering, not distance.
+- Serve: python3 -m http.server in viz/color_depth. Nexus copy: roman_gc/cdepth/.
+- Detector gaps (about a third of the sky area incl. the ragged edge) filled from plan 3 (Oct 7) by 37_fill_gaps.py: 8" cells with <= 2 plan 5 stars, plan 3 stars de-duplicated at 0.25", same sampling rate. 212k fill stars added (662k total); fill density 14.1 vs 12.4 stars per cell (14% high).
+
+## Dust terrain (2026-12-13, 38_dust_terrain.py, viz/dust_terrain/)
+
+- Height = median F184-F213 of stars with 14.5 < F213 < 18.5 in 1.5' cells (662k-star sample incl. plan 3 gap fill), Gaussian-smoothed 1 cell, minus the clearest cell (-0.204). Range 0 to 1.03 mag reddening = up to 2.8 mag extra F213 dimming (x 2.75). Plan 5 field only; sparse edge cells dropped.
+- Surface draped with the stars in real colors, or dust shading. Labels: Sgr A*, Sgr B2, the Brick, Sgr C. Densest clouds read low (background stars hidden).
+- Serve: python3 -m http.server in viz/dust_terrain.
+
+## Cloud depth from star counts (2026-12-13)
+
+- Method: in a dark cloud, stars in front survive and stars behind vanish. The floor of the bright-star count (F213 < 17.5, plan 5) inside a cloud, relative to nearby clear sky, gives the share of stars in front of it. Dark cells are picked with half the stars and measured with the other half (no noise bias). Detector gaps masked.
+- Code: analysis/39_cloud_depth_extract.py (5.72M F213 stars in |l| < 1.1, 5.17M with F184), 40_cloud_depth.py (first pass, threshold-biased, superseded), 41_cloud_floor.py. Nexus: roman_gc/cmz/.
+- Transmission in the darkest 5% of cells within 3' (F213 < 17.5; survivor median color vs clear sky):
+  - Sgr C 0.25 (redder survivors, 0.83 vs 0.58); 20 km/s 0.20 (redder, 0.86 vs 0.59); 50 km/s 0.42; Brick 0.30 (bluer, 0.32 vs 0.47); dust ridge c/d 0.39-0.47 (bluer); e/f 0.31; Sgr B1 0.29; Sgr B2 0.30 (redder). Three Little Pigs: no dark core (0.79).
+- Reading: a cloud at the center would let about half the stars through, or more. Every bias here pushes the measured value up (partial opacity leaks reddened stars from behind; smoothing dilutes cores; the magnitude cut favors nearer stars). So values well under 0.5 mean the cloud is on the near side.
+- Result: Brick, Sgr B2, Sgr B1, Sgr C, 20 km/s and dust ridge e/f on the near side; 50 km/s and dust ridge c/d nearer the center. Agrees with the literature for the Brick (Nogueras-Lara 2021) and most clouds; Sgr B2 is contested in the literature (far-infrared work puts it behind).
+- Limits: "within 3'" can pick a neighboring dark patch, not the named cloud; the Brick center falls in a detector gap; no conversion to parsecs (needs a stellar density model along the line of sight).

@@ -1,0 +1,58 @@
+% Research Notes of the AAS draft, 2026-12-13. Limit: 1,500 words including title, abstract (150), captions, references.
+% Build: needs aastex631.cls (https://journals.aas.org/aastexguide/). Figure: rnaas/fig1.pdf from analysis/30_ml_note_fig.py.
+\documentclass[RNAAS]{aastex631}
+
+\begin{document}
+
+\title{Three Unreported Microlensing Candidates in Nancy Grace Roman Space Telescope Commissioning Images of the Galactic Center}
+
+\author[0000-0000-0000-0000]{[NAME]}
+\affiliation{Independent researcher, [CITY, COUNTRY]}
+
+\begin{abstract}
+I searched public commissioning images of the Galactic Center from the Nancy Grace Roman Space Telescope Wide Field Instrument, taken on 2026 October 7, 12 and 19--20, for stars that brighten by the same amount in every filter. Three stars brighten by factors of 1.27 to 2.05 between October 7 and October 20, achromatically from 0.6 to 2.1\,$\mu$m within 0.03\,mag, and were quiet in Gaia DR3 and VVV data from 2010 to 2019. Single-lens models fit all three. None appears in the 2026 OGLE or KMTNet alert lists. I report them as microlensing candidates for comparison with ground-based survey data.
+\end{abstract}
+
+\section{Data and search}
+
+Roman commissioning program 1054 \citep{spergel2015} imaged a $4^\circ \times 3.6^\circ$ field centered near $l=0.1^\circ$, $b=-0.5^\circ$ in 60\,s exposures: F062, F184 and F213 on October 7 and again on October 19--20, and F106, F129 and F158 on October 12. One candidate was also observed on September 29--30 (F087, F146, F213). I used the romancal 1.2.0 level 4 PSF catalogs and calibrated (level 2) images from MAST.
+
+For every star matched within 0.1$''$ on both dates in the same filter, I computed the change in total catalog flux within 0.5$''$, which is robust to the pipeline splitting blended light differently between exposures. Each change was corrected by the median of the 80 nearest well-measured stars of similar brightness and divided by the robust scatter at that magnitude. Microlensing-like candidates had to change by at least 5$\sigma$ and 0.2\,mag in all three filters, by the same amount within the errors, stay constant within the October 7 night, and have an October 12 value between the two. Fourteen passed; difference-image cutouts left three clean, isolated brightenings.
+
+I then measured each candidate with forced aperture photometry (radius 2 pixels) on every calibrated image covering it (12 to 18 exposures), relative to 150 nearby comparison stars of similar brightness measured the same way. The October 12 filters differ from the October 7 filters, so October 12 changes use each comparison star's color relation between the two sets of filters.
+
+As a check, the method recovers two known 2026 events in the field. For KMT-2026-BLG-1867 it measures fades of 0.09\,mag (October 12) and 0.22\,mag (October 19--20), against 0.07 and 0.18\,mag predicted by the KMTNet model \citep{kim2016}. KMT-2026-BLG-2105 fades by 0.16 to 0.19\,mag by October 19--20.
+
+\section{Candidates}
+
+\begin{itemize}
+\item Candidate 1: RA $265.60401^\circ$, Dec $-28.25924^\circ$ ($l=0.208^\circ$, $b=+0.954^\circ$); AB F062 20.7, F213 16.0 on October 7. Flux relative to October 7: 1.22 on October 12 and 2.05 on October 19--20, still accelerating. Gaia DR3 \citep{gaia2023} G 20.0 shows normal scatter for its brightness (54th percentile of 1,831 neighbors); VVV VIRAC2 \citep{minniti2010, smith2025} K$_s$ 14.09 shows low scatter over 2010--2019 (15th percentile).
+\item Candidate 2: RA $267.65977^\circ$, Dec $-30.27733^\circ$ ($l=359.415^\circ$, $b=-1.627^\circ$); F062 21.5, F213 18.1. Relative flux 0.78 on September 30, 1.00 on October 7, 1.36 on October 12 and 1.71 on October 20: the rise speeds up, then slows. Not in Gaia; VIRAC2 K$_s$ 16.56, quiet (26th percentile).
+\item Candidate 3: RA $268.68558^\circ$, Dec $-29.54384^\circ$ ($l=0.499^\circ$, $b=-2.020^\circ$); F062 20.0, F213 18.5. Relative flux 1.11 on October 12 and 1.27 on October 20. Not in Gaia; the nearest VIRAC2 source is 0.56$''$ away.
+\end{itemize}
+
+On each date the change is the same in every filter within 0.02--0.03\,mag (Figure~\ref{fig:lc}), from 0.6 to 2.1\,$\mu$m. A pulsating red giant changes much more at short wavelengths, and eruptive young stars and novae change color. The October 19--20 filters were taken about 2.5\,hr apart on different detector positions, which rules out persistence, single-exposure artifacts and moving objects. None of the three has a counterpart within 2--5$''$ in SIMBAD, VSX, Gaia DR3 variability or 2MASS, and none lies within 4$'$ of any of the 2026 OGLE \citep{udalski2003} or KMTNet events listed as of 2026 December 13.
+
+Single-lens models \citep{paczynski1986} with free source fraction and free baseline give $\chi^2 = 5.7$, 6.0 and 5.1 for 9, 12 and 9 points, against 2334, 4504 and 467 for constant brightness. The models put candidate 2's peak near October 17 and those of candidates 1 and 3 after October 17; timescale and impact parameter are unconstrained. These dates are model-dependent: the same fit to Roman data alone puts KMT-2026-BLG-2105's peak about two weeks after the KMTNet value.
+
+\section{Discussion}
+
+The peaks fell near the end of the bulge season, which may explain why no alert was issued. Ground-based survey photometry from late October would fix the peak times and timescales. Roman's Galactic Bulge Time Domain Survey \citep{penny2019} will find thousands of such events; these show that the commissioning data already contain events that ground-based alert systems missed. The Roman photometry is available from the author on request.
+
+\begin{figure}[ht!]
+\plotone{fig1.pdf}
+\caption{Roman flux of the three candidates relative to October 7, by filter. Black: best single-lens model; gray: 40 models within $\Delta\chi^2 < 4$. Error bars are often smaller than the points.\label{fig:lc}}
+\end{figure}
+
+\begin{thebibliography}{}
+\bibitem[Gaia Collaboration et al.(2023)]{gaia2023} Gaia Collaboration, Vallenari, A., Brown, A.~G.~A., et al. 2023, A\&A, 674, A1
+\bibitem[Kim et al.(2016)]{kim2016} Kim, S.-L., Lee, C.-U., Park, B.-G., et al. 2016, JKAS, 49, 37
+\bibitem[Minniti et al.(2010)]{minniti2010} Minniti, D., Lucas, P.~W., Emerson, J.~P., et al. 2010, NewA, 15, 433
+\bibitem[Paczy\'nski(1986)]{paczynski1986} Paczy\'nski, B. 1986, ApJ, 304, 1
+\bibitem[Penny et al.(2019)]{penny2019} Penny, M.~T., Gaudi, B.~S., Kerins, E., et al. 2019, ApJS, 241, 3
+\bibitem[Smith et al.(2025)]{smith2025} Smith, L.~C., Lucas, P.~W., Koposov, S.~E., et al. 2025, MNRAS, 536, 3707
+\bibitem[Spergel et al.(2015)]{spergel2015} Spergel, D., Gehrels, N., Baltay, C., et al. 2015, arXiv:1503.03757
+\bibitem[Udalski(2003)]{udalski2003} Udalski, A. 2003, AcA, 53, 291
+\end{thebibliography}
+
+\end{document}

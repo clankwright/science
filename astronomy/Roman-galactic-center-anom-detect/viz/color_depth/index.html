@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galactic center dust depth</title>
+<meta name="claude:search" content="Interactive 3D starfield of the Milky Way's center from Roman Space Telescope infrared images. 660,000 stars sit at their sky positions with depth taken from how reddened they are by dust, blue stars in front and red stars behind; brightness sets their size. Rotate it, tilt it, and change how much depth comes from color or faintness.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04050a;--line:#232838;--ink:#eef0f6;--dim:#a4a9ba;--acc:#8fd3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px max(3vw,16px) 10px}
+h1{font:600 clamp(24px,3vw,36px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:90ch}
+.fig{position:relative;flex:1;min-height:320px;border-top:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.views{position:absolute;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:rgba(15,17,26,.85);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:#18213d;border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel{position:absolute;left:12px;bottom:12px;display:grid;gap:6px;background:rgba(8,9,15,.82);border:1px solid var(--line);border-radius:10px;padding:10px 14px;width:min(360px,calc(100% - 24px));font-size:14px}
+.panel label{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center}
+.panel span{grid-column:1/-1;color:var(--dim)}
+.panel output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:28px;accent-color:#ff9a5c}
+.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,#9ccaff,#ffffff 22%,#ffe2a6 40%,#ff9a5c 62%,#e0403a 82%,#8e1630)}
+.ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--dim)}
+.lab{position:absolute;left:0;top:0;font:600 13px Inter,sans-serif;color:#ff9db0;pointer-events:none;padding:2px 6px;border-radius:4px;background:rgba(4,5,10,.7)}
+@media(max-width:600px){.panel{bottom:auto;top:64px}.views{top:auto;bottom:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>The galactic center, layered by dust</h1>
+<p>660,000 stars from Roman's infrared images (F184 and F213): Oct 19-20, with the gaps between its detectors filled from Oct 7. Each sits at its place on the sky; depth comes from how much dust has reddened it: blue foreground stars in front, red stars behind the dust lane at the back. Brighter stars are drawn larger. Depth here is a dust ordering, not a distance.</p>
+</header>
+<div class="fig" id="fig">
+<canvas id="cv" aria-label="3D starfield of the galactic center with depth from dust reddening"></canvas>
+<div id="load">Loading stars…</div>
+<div class="lab" id="sgr">Sgr A*</div>
+<div class="views" role="group" aria-label="Views">
+<button data-v="front" aria-pressed="false">Sky view</button><button data-v="tilt" aria-pressed="true">Tilted</button><button data-v="side" aria-pressed="false">From the side</button><button id="spin" aria-pressed="false">Rotate</button>
+</div>
+<div class="panel">
+<label for="depth"><span>Depth amount</span><input id="depth" type="range" min="0" max="4" step="0.1" value="1.6"><output id="od">1.6</output></label>
+<label for="mix"><span>Depth from color (left) or faintness (right)</span><input id="mix" type="range" min="0" max="1" step="0.05" value="0"><output id="om">0%</output></label>
+<label for="bright"><span>Star brightness</span><input id="bright" type="range" min="0.3" max="3" step="0.1" value="1"><output id="ob">1×</output></label>
+<div class="ramp"></div><div class="ticks"><span>Little dust, front</span><span>Most dust, back</span></div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),fig=$('fig');
+const stops=[[-.25,[156,202,255]],[-.1,[255,255,255]],[.05,[255,226,166]],[.25,[255,154,92]],[.5,[224,64,58]],[.85,[142,22,48]]];
+const ramp=v=>{if(v<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){const[a,c0]=stops[i-1],[b,c1]=stops[i],t=(v-a)/(b-a);return c0.map((x,k)=>x+(c1[k]-x)*t)}return stops[stops.length-1][1]};
+const get=async url=>{const r=await fetch(url);if(!r.ok)throw new Error(r.status);const rd=r.body.getReader();let got=0,parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent=`Loading stars… ${(got/1e6).toFixed(1)} MB`}const u=new Uint8Array(got);let o=0;for(const p of parts){u.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(u))};
+get('stars.json').then(S=>{
+$('load').remove();
+if(!window.THREE){fig.insertAdjacentHTML('beforeend','<p id="load">The 3D library did not load.</p>');return}
+const bin=atob(S.q),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const q=new Int16Array(u8.buffer),n=S.n;
+const pos=new Float32Array(n*3),col=new Float32Array(n*3),sz=new Float32Array(n),dc=new Float32Array(n),dk=new Float32Array(n);
+let lc=0,bc=0;for(let i=0;i<n;i++){lc+=q[4*i];bc+=q[4*i+1]}lc/=n*1e4;bc/=n*1e4;
+for(let i=0;i<n;i++){const l=q[4*i]/1e4,b=q[4*i+1]/1e4,k=q[4*i+2]/1000,c=q[4*i+3]/1e4;
+pos[3*i]=-(l-lc);pos[3*i+1]=b-bc;dc[i]=(c+.25)/1.1;dk[i]=Math.min(1.3,Math.max(0,(k-13.5)/6.5));
+col.set(ramp(c).map(v=>v/255),3*i);sz[i]=Math.min(10,Math.max(1,1.7*10**(-.2*(k-18))))}
+const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.01,100);
+const ctl=new THREE.OrbitControls(cam,$('cv'));ctl.enableDamping=true;ctl.minDistance=.3;ctl.maxDistance=20;
+const g=new THREE.BufferGeometry();const pa=new THREE.BufferAttribute(pos,3);g.setAttribute('position',pa);g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('sz',new THREE.BufferAttribute(sz,1));
+const mat=new THREE.ShaderMaterial({uniforms:{gain:{value:1},px:{value:1}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,
+vertexShader:`attribute float sz;uniform float px;varying vec3 vc;void main(){vc=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=sz*px*3.2/-mv.z;gl_Position=projectionMatrix*mv;}`,
+fragmentShader:`uniform float gain;varying vec3 vc;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;if(r>1.)discard;gl_FragColor=vec4(vc*gain*.16*exp(-3.5*r),1.);}`});
+scene.add(new THREE.Points(g,mat));
+const sgr=new THREE.Vector3(-(-.0558-lc),-.0462-bc,0);
+const setZ=()=>{const D=+$('depth').value,w=+$('mix').value;for(let i=0;i<n;i++)pos[3*i+2]=-D*((1-w)*dc[i]+w*dk[i])+D*.35;pa.needsUpdate=true;
+$('od').textContent=D.toFixed(1);$('om').textContent=Math.round(w*100)+'%'};
+$('depth').addEventListener('input',setZ);$('mix').addEventListener('input',setZ);setZ();
+$('bright').addEventListener('input',e=>{mat.uniforms.gain.value=+e.target.value;$('ob').textContent=(+e.target.value).toFixed(1).replace(/\.0$/,'')+'×'});
+const views={front:[0,0,4.6],tilt:[2.6,1.4,3.6],side:[4.6,.25,-.3]};
+let anim=null;const go=v=>{anim={f:cam.position.clone(),to:new THREE.Vector3(...views[v]),k:0};document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+cam.position.set(...views.tilt);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('spin').addEventListener('click',()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=.8;$('spin').setAttribute('aria-pressed',ctl.autoRotate)});
+const size=()=>{const W=fig.clientWidth,H=fig.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();mat.uniforms.px.value=H/600*Math.min(devicePixelRatio,2)};
+const ro=new ResizeObserver(size);ro.observe(fig);size();
+const v=new THREE.Vector3(),lab=$('sgr');
+const tick=()=>{requestAnimationFrame(tick);if(anim){anim.k=reduce?1:Math.min(1,anim.k+.035);cam.position.lerpVectors(anim.f,anim.to,1-(1-anim.k)**3);if(anim.k>=1)anim=null}
+ctl.update();renderer.render(scene,cam);v.copy(sgr);v.z=pos.length?0:0;v.project(cam);lab.style.transform=`translate(${(v.x+1)/2*fig.clientWidth+8}px,${(1-v.y)/2*fig.clientHeight-22}px)`};
+tick();
+}).catch(e=>{$('load').textContent='Could not load the stars: '+e.message});
+}
+</script>
+</body>
+</html>
