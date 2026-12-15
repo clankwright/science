@@ -51,6 +51,14 @@ Results and methods are in `NOTES.md` under the dated headings.
 
 None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-13): `/tmp/invisible_profile_101554_qum4w4ts` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
 
+## Status 2026-12-14: WAITING ON HOLDUPS
+
+All active work is paused until one of these arrives:
+- **OGLE reply** (photometry for microlensing candidates 2, 3, 5; email sent by 2026-12-13). Then fill the `[OGLE: ...]` paragraph in `rnaas/note.tex` (or delete it) and submit the RNAAS note. Submit by about 2026-12-28 even without a reply.
+- **RNAAS, Rob's steps before submitting:** upload `rnaas/roman_photometry.csv` to Zenodo and put the DOI in the note; check whether the AAS AI-disclosure rule is in force (statement already in the note); read the PDF. Build with `~/.local/bin/tectonic note.tex` in `rnaas/` (author location comes from gitignored `rnaas/author_local.tex`).
+- **SARC / MPC:** SARC email sent; Jira ticket MPCHLP-7399. When a program code arrives, finish and submit the MPC reports (ask Rob first).
+- **Kuiper belt candidates:** need a 2027 DECam or HSC night (observable about Apr-Oct 2027); Rob decides whether to propose.
+
 ## Next steps (best first)
 
 Plan (Rob, 2026-12-14): wait for the OGLE reply first, then do the RNAAS note, the Kuiper belt follow-up and the cloud depth model.
