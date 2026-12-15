@@ -1,5 +1,5 @@
 # Inputs for the cloud depth model (43_cloud_depth_model.py). Run on the Nexus after 39_cloud_depth_extract.py.
-# NOT YET RUN (2026-12-14: Nexus login expired). Writes roman_gc/cmz/cloud_depth_data.json.
+# Ran 2026-12-14. Writes roman_gc/cmz/cloud_depth_data.json.
 # Per cloud:
 #  - robustness grid of the transmission floor: radius 2/3/4', cut 16.5/17.5, smoothing 1.0/1.5/2.5 cells,
 #    darkest 5%/10% of cells (same split-half method as 41_cloud_floor.py);
