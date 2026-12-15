@@ -117,7 +117,7 @@ Data facts found:
 Results:
 1. Idea 1 (hidden brightenings): **stage 1 fails.** Public L2 DQ has JUMP_DET (bit 4) set on 0 pixels; no jump step in cal_step (romancal 1.2.0 handles jumps inside ramp fitting). Only 5 resultants (plan assumed >= 6). Any version must start from L1 ramps with own jump detection; weaker than planned.
 2. Idea 2 (asteroids): **go.** Plan 3, 40 brightest SkyBoT objects (V<20.5 of 3,729 known in a 2.8 deg cone), Roman-centric Horizons ephemerides: 17 objects fell in the footprint, 109 predicted detections. All 17 recovered (match < 0.3 arcsec and no source at that position in a later exposure); 12 in >= 2 filters; 65/109 detections recovered. By filter: F062 30/34, F184 17/38, F213 18/37 (crowding in the infrared). Median offset 0.12 arcsec. Median catalog mag minus V: F062 -0.22, F184 -0.24, F213 -0.41. Pipeline keeps moving sources. MPC observatory code for Roman: **289** (MPC obscodes API).
-3. Idea 3 (Pa-alpha): footprint passes (about 4 x 3.6 deg vs HST 0.65 x 0.25 deg). Recovery test on Dong et al. emitters not yet run.
+3. Idea 3 (Pa-alpha): footprint passes (about 3.3 x 3.3 deg, 11 deg2, measured from the plan 3 and 5 catalogs on 2026-12-14; vs HST 0.65 x 0.25 deg). Recovery test on Dong et al. emitters not yet run.
 Working files on the Nexus: /home/jovyan/work/roman_gc/ (observation tables, asteroid predictions and matches, cached catalogs).
 
 ## Asteroids: full known-object run and new-object search (2026-12-09)
