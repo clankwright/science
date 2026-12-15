@@ -24,7 +24,7 @@ I searched public commissioning images of the Galactic Center from the Nancy Gra
 
 \section{Data and search}
 
-Roman commissioning program 1054 \citep{spergel2015} imaged a $3.3^\circ \times 3.3^\circ$ field centered near $l=0.1^\circ$, $b=-0.5^\circ$ in 60\,s exposures: F062, F184 and F213 on October 7 and again on October 19--20, and F106, F129 and F158 on October 12. One candidate was also observed on September 29--30 (F087, F146, F213). I used the romancal 1.2.0 level 4 point-spread-function catalogs and calibrated (level 2) images from the Mikulski Archive for Space Telescopes (MAST) [ROB: MAST DOI for program 1054, if one is issued].
+Roman commissioning program 1054 \citep{spergel2015} imaged a $3.3^\circ \times 3.3^\circ$ field centered near $l=0.1^\circ$, $b=-0.5^\circ$ in 60\,s exposures: F062, F184 and F213 on October 7 and again on October 19--20, and F106, F129 and F158 on October 12. One candidate was also observed on September 29--30 (F087, F146, F213). I used the romancal 1.2.0 level 4 point-spread-function catalogs and calibrated (level 2) images from the Mikulski Archive for Space Telescopes (MAST), program 1054.
 
 For every star matched within 0.1$''$ on both dates in the same filter, I computed the change in total catalog flux within 0.5$''$, which is robust to the pipeline splitting blended light differently between exposures. Each change was corrected by the median of the 80 nearest well-measured stars of similar brightness and divided by the robust scatter at that magnitude. Microlensing-like candidates had to be measured in all three filters, change by at least 5$\sigma$ in at least two and by at least 0.2\,mag, change by the same amount in every filter within the errors, stay constant within the October 7 night, and have an October 12 value between the two. Fourteen passed; difference-image cutouts left three clean, isolated brightenings.
 
@@ -35,7 +35,7 @@ As a check, the method recovers two known 2026 events in the field. For KMT-2026
 \section{Candidates}
 
 \begin{itemize}
-\item Candidate 1: RA $265.60401^\circ$, Dec $-28.25924^\circ$ ($l=0.208^\circ$, $b=+0.954^\circ$); AB F062 20.7, F213 16.0 on October 7. Flux relative to October 7: 1.22 on October 12 and 2.05 on October 19--20, still accelerating. VVV VIRAC2 \citep{minniti2010, smith2025} K$_s$ 14.09 shows low scatter over 2010--2019 (15th percentile of 731 similar stars). Gaia \citep{gaia2016} DR4 [ROB: DR4 reference, not yet on ADS] flags it as variable (G 20.06), as it does 26\% of the 2,864 sources within 3$'$ and 0.5\,mag, and this star's scatter (0.05\,mag) is typical of them (37th to 49th percentile). Its 67 G measurements (28 visits, 2014 October to 2019 October, median gap 41 days) are never more than 0.13\,mag brighter than the median.
+\item Candidate 1: RA $265.60401^\circ$, Dec $-28.25924^\circ$ ($l=0.208^\circ$, $b=+0.954^\circ$); AB F062 20.7, F213 16.0 on October 7. Flux relative to October 7: 1.22 on October 12 and 2.05 on October 19--20, still accelerating. VVV VIRAC2 \citep{minniti2010, smith2025} K$_s$ 14.09 shows low scatter over 2010--2019 (15th percentile of 731 similar stars). Gaia \citep{gaia2016} DR4 \citep{gaia2026} flags it as variable (G 20.06), as it does 26\% of the 2,864 sources within 3$'$ and 0.5\,mag, and this star's scatter (0.05\,mag) is typical of them (37th to 49th percentile). Its 67 G measurements (28 visits, 2014 October to 2019 October, median gap 41 days) are never more than 0.13\,mag brighter than the median.
 \item Candidate 2: RA $267.65977^\circ$, Dec $-30.27733^\circ$ ($l=359.415^\circ$, $b=-1.627^\circ$); F062 21.5, F213 18.1. Relative flux 0.78 on September 30, 1.00 on October 7, 1.36 on October 12 and 1.71 on October 20: the rise speeds up, then slows. Not in Gaia DR3 or DR4; VIRAC2 K$_s$ 16.56, quiet (26th percentile).
 \item Candidate 3: RA $268.68558^\circ$, Dec $-29.54384^\circ$ ($l=0.499^\circ$, $b=-2.020^\circ$); F062 20.0, F213 18.5. Relative flux 1.11 on October 12 and 1.26 on October 20. Gaia DR4 lists a G 20.1 source 0.07$''$ away with two epoch measurements (2017) and no variability information; the nearest VIRAC2 source is 0.56$''$ away.
 \end{itemize}
@@ -48,7 +48,7 @@ Single-lens models \citep{paczynski1986} with free source fraction and free base
 
 \section{Discussion}
 
-The candidates brightened near the end of the bulge season, which may explain why no alert was issued. Dust may also have hidden them: Candidate 1, at $b=+0.95^\circ$, is 4.7\,mag fainter in F062 than in F213, and Candidate 2 is 3.4\,mag fainter, so in the near-visible bands of OGLE and KMTNet they are faint and their light curves noisy. Finding events in heavily extincted fields is what Roman's infrared bands are designed for. Ground-based survey photometry from late October would fix the peak times and timescales. Roman's Galactic Bulge Time Domain Survey \citep{penny2019} will find thousands of microlensing events; these candidates suggest that the commissioning data already contain events missing from the ground-based alert lists. The Roman photometry is available from the author on request [ROB: or deposit the table behind Figure~\ref{fig:lc} on Zenodo and give the DOI].
+The candidates brightened near the end of the bulge season, which may explain why no alert was issued. Dust may also have hidden them: Candidate 1, at $b=+0.95^\circ$, is 4.7\,mag fainter in F062 than in F213, and Candidate 2 is 3.4\,mag fainter, so in the near-visible bands of OGLE and KMTNet they are faint and their light curves noisy. Finding events in heavily extincted fields is what Roman's infrared bands are designed for. Ground-based survey photometry from late October would fix the peak times and timescales. Roman's Galactic Bulge Time Domain Survey \citep{penny2019} will find thousands of microlensing events; these candidates suggest that the commissioning data already contain events missing from the ground-based alert lists. The Roman photometry is available from the author on request.
 
 \begin{figure}[ht!]
 \plotone{fig1.pdf}
@@ -56,13 +56,14 @@ The candidates brightened near the end of the bulge season, which may explain wh
 \end{figure}
 
 \begin{acknowledgments}
-This work uses public Nancy Grace Roman Space Telescope data from MAST at the Space Telescope Science Institute; data from the ESA mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC), funded by national institutions, in particular those in the Gaia Multilateral Agreement; and data products from ESO observations under programme ID 179.B-2002 (VVV). [ROB: personal acknowledgments, if any; OGLE acknowledgment if applicable.]
+This work uses public Nancy Grace Roman Space Telescope data from MAST at the Space Telescope Science Institute; data from the ESA mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC), funded by national institutions, in particular those in the Gaia Multilateral Agreement; and data products from ESO observations under programme ID 179.B-2002 (VVV).
 \end{acknowledgments}
 
-\facilities{Gaia, VISTA, [ROB: Roman facility keyword; check the AAS facility list]}
+\facilities{Roman, Gaia, ESO:VISTA}
 
 \begin{thebibliography}{}
 \bibitem[Gaia Collaboration et al.(2016)]{gaia2016} Gaia Collaboration, Prusti, T., de Bruijne, J.~H.~J., et al. 2016, A\&A, 595, A1
+\bibitem[Gaia Collaboration et al.(2026)]{gaia2026} Gaia Collaboration, Brown, A.~G.~A., Vallenari, A., et al. 2026, arXiv:2612.06191
 \bibitem[Kim et al.(2016)]{kim2016} Kim, S.-L., Lee, C.-U., Park, B.-G., et al. 2016, JKAS, 49, 37
 \bibitem[Minniti et al.(2010)]{minniti2010} Minniti, D., Lucas, P.~W., Emerson, J.~P., et al. 2010, NewA, 15, 433
 \bibitem[Paczy\'nski(1986)]{paczynski1986} Paczy\'nski, B. 1986, ApJ, 304, 1
