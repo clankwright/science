@@ -434,4 +434,4 @@ Goal: find a second night for the dataset K Kuiper belt object (KBO) candidates,
 - The gentler gap mask made floors lower, not higher. Share of stars in front after removing reddened leaks (Tfront): Sgr C 0.08, 20 km/s 0.10, Brick 0.20, Sgr B1 0.23, Sgr B2 0.24, dust ridge e/f 0.27, c/d 0.34, 50 km/s 0.39, Three Little Pigs 0.57 (not dark). Brick coverage within 1' is 0.65 (old mask 0.31): the old mask did cut into the Brick.
 - Near side still holds for every dark cloud (P(far) <= 0.03).
 - Parsec scale fails: the model says even a cloud 150 pc in front should pass 0.23-0.38, yet most clouds pass less. Distances run to hundreds of parsecs, or hit the model edge (-3000 pc) when the foreground share is 0.15. Likely cause: the model's star mix (too many stars far in front) or a clear-sky reference that is itself partly obscured.
-- Decision: no research note on cloud depth. The robust result (all dark central-zone clouds on the near side) agrees with existing work.
+- Decision: idea scrapped by Rob (2026-12-14). No research note on cloud depth. The robust result (all dark central-zone clouds on the near side) agrees with existing work.
