@@ -16,7 +16,7 @@ Results and methods are in `NOTES.md` under the dated headings.
 - **New-mover search, program 1054:** finished for plan 3 F062, plan 4 F106 and plan 4 F129, with the line veto applied. Clean unknown tier A (three exposures) objects: plan 3 F062 25, plan 4 F106 7, plan 4 F129 2. Candidate lists `plan{3,4}_*_candidates_all.csv` and all plan 4 tracklet files were copied to `out/nexus_sync/` on 2026-12-13.
 - **Cross-night linking (plan 3 to plan 4):** validated on known objects. For unknowns, the one link found is very likely false. Most Oct 7 unknowns leave the plan 4 footprint. Not reportable.
 - **Plan 3 F062 streak survey:** 241 isolated streaks. Two fast streaks in exposure 011_0003 are unexplained.
-- **Light curves, program 1054:** 38,990 stars vary significantly between Oct 7 and Oct 19. Two known 2026 KMTNet microlensing events recovered.
+- **Light curves, program 1054:** the first census (38,990 variables, PSF flux within 0.5") was mostly catalog confusion. The aperture-flux rerun (2026-12-15, analysis/54-56) gives 27,819 variables between Oct 7 and Oct 19; focus changes and persistence ruled out as causes. Two known 2026 KMTNet microlensing events measured correctly (cut from the census by flags and coverage).
 - **Microlensing candidates 2, 3, 5:** vetted at image level. All are achromatic and quiet before 2020 (Gaia, VVV VIRAC2). None is on the OGLE or KMTNet 2026 alert lists. Candidate 3 has four dates (Sep 30 to Oct 20) with a peak-shaped rise. Single-lens fits are good, but the peak dates are loose.
 - **Gaia DR4 lens-resolution test (2026-12-13):** not feasible with L3 coadds (26 events, no excess; 40-60 mas injections detected at 15-25%). Gaia DR4 flags microlensing candidate 2 VARIABLE: claim in rnaas/note.tex fixed 2026-12-14 from its DR4 epoch photometry (no brightening; see ml_followup.md).
 - **Dataset K (program 1083 plan 1):** 68 Kuiper belt candidates from shift-and-stack. 13 bright ones have three-filter astrometry on a straight line, and MPChecker finds no match. The 2020 KO54 link is inconclusive. Rotation found in 3 known asteroids (amplitudes firm, periods ambiguous).
@@ -49,7 +49,7 @@ Results and methods are in `NOTES.md` under the dated headings.
 
 ## Local background processes
 
-None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-13): `/tmp/invisible_profile_101554_qum4w4ts` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
+None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-15): `/tmp/invisible_profile_353539_h9cifxa4` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
 
 ## Status 2026-12-14: WAITING ON HOLDUPS
 

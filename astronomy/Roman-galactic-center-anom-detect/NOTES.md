@@ -435,3 +435,52 @@ Goal: find a second night for the dataset K Kuiper belt object (KBO) candidates,
 - Near side still holds for every dark cloud (P(far) <= 0.03).
 - Parsec scale fails: the model says even a cloud 150 pc in front should pass 0.23-0.38, yet most clouds pass less. Distances run to hundreds of parsecs, or hit the model edge (-3000 pc) when the foreground share is 0.15. Likely cause: the model's star mix (too many stars far in front) or a clear-sky reference that is itself partly obscured.
 - Decision: idea scrapped by Rob (2026-12-14). No research note on cloud depth. The robust result (all dark central-zone clouds on the near side) agrees with existing work.
+
+## Focus changes and other commissioning events vs our photometry (2026-12-15)
+
+Source: roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/commissioning-data-considerations (published 2026-12-08). Focus adjusted Oct 3, Oct 8, Oct 12 (no times given; wavefront error 89 nm before the first, 54 nm after). Fine guiding degraded "around Oct 9" (mirror-shift sign error). WFI enclosure warming Oct 9-20. Ice film: throughput drifts a few % per month, 10-15% in F062/F087. Second dryout from Nov 20. Program 1054 is not named.
+
+Our dates: plan 2 (Sep 29-30) before the first adjustment, with the 0.1 Hz oscillation; plan 3 (Oct 7 19:34 to Oct 8 02:58) between Oct 3 and Oct 8, unless the Oct 8 change came before 02:58; plan 4 (Oct 12 00:31-08:18) may straddle the Oct 12 change; plan 5 (Oct 19-20) after final focus. No epoch falls on the Oct 9 guiding problem. Ice changes between plans are gray within a filter and cancel against comparison stars on the same image.
+
+Microlensing candidates (out/lc/ml_vet_phot.csv, local check):
+- The Oct 7 to Oct 19-20 change spans both later focus changes, yet agrees across F062/F184/F213 within 0.025 mag. A focus or PSF change hits F062 much harder than F213, so it cannot give a 0.24-0.78 mag change (up to x2 flux) that is equal in all three. Plan 3 is flat within 0.03 over 5 h. The KMT-1867 control on Oct 19-20 matches its model (+0.21-0.22 vs +0.18). Candidates stand.
+- Plan 4 has a systematic floor near 0.1 mag. Per filter, in time order (F106 ~01 h, F129 ~04 h, F158 ~06-08 h UTC): cand2 -0.27/-0.22/-0.17; KMT-2105 -0.04/-0.02/+0.03 (opposite direction); cand3, cand5 and KMT-1867 are flat within 0.02. Filter order equals time order, so color-fit error and an Oct 12 focus step during plan 4 cannot be told apart. Do not lean on cand2's Oct 12 value.
+- Cand3's Sep 30 point (plan 2, 89 nm wavefront error): F087/F146/F213 = 0.252/0.273/0.290, a 0.04 spread that rises with wavelength (and time). This is the epoch most at risk from PSF systematics.
+
+Tight achromatic list (out/lc/ml_candidates.csv, 421 stars): changes > 0.15 mag are 115 fades vs 21 brightenings (0.15-0.5 mag: 149 vs 20 across bins). Microlensing would give about equal numbers. The fades are fainter (median F213 18.0 vs 17.2) and less achromatic (median filter spread 0.15 vs 0.05 mag; F062 minus F213 +0.13). A larger change in F062 fits a PSF/deblending effect between pre-final-focus Oct 7 and post-focus Oct 19 (neighbor light leaking in on Oct 7), though eclipsing binaries caught in eclipse on Oct 19 would also give fades only. The 38,990-star variable census (Oct 7 vs Oct 19, catalog fluxes) is probably contaminated the same way. Test on the Nexus: fade rate vs neighbor flux within 0.5-1" and vs local PSF width change. Not done (Nexus login expired: /tmp browser profile gone).
+
+### Nexus tests (2026-12-15, analysis/52_focus_crowding.py, 53_psf_vs_date.py)
+
+PSF vs date (53; 2,821 L4 catalogs, every 6th exposure per plan/filter/detector; isolated unflagged stars mag 15.5-18.5, nn_distance > 1"; lc/psf_vs_date.csv). Encircled energy ee = median aper01/aper04 flux:
+- Plan 3 (Oct 7-8) vs plan 5 (Oct 19-20): F062 0.526 vs 0.528, F184 0.338 vs 0.338, F213 0.318 vs 0.318. The Oct 8 and Oct 12 focus changes do not show in the PSF core (< 0.3%).
+- Before the Oct 3 change: plan 2 (Sep 30) F213 0.307 (3% below Oct); plan 1 (Sep 15-16) F213 0.252, F146 0.302 vs 0.385 in plan 2 (about 20% low; unguided or early).
+- Within plan 3 and plan 4, hourly ee varies 0.975-1.005, with the dip in the first hour of each filter sequence in both plans (same pointings): field-dependent, not a step in time. No sign of a focus change during plan 4; cand2's Oct 12 trend is color-fit error, not focus.
+- Catalog fwhm is segment-based and dominated by crowding; not usable for this.
+
+Crowding (52; every 3rd lc_out anchor, 8.8M star measurements; lc/focus_crowding_sample.parquet):
+- Neighbor light 0.5-1.5": significant changes go from 38-44% fades (isolated) to 54-61% (crowded); median shift about 1 mmag; same in all three filters.
+- A plan 5 catalog neighbor within 0.5": 3-10% fades (almost all brightenings); no such neighbor: 73-88% fades. The blend measure comes from the plan 5 catalog only, so catalog confusion (companions found in one epoch's catalog and not the other) produces signed fake changes regardless of focus.
+- Verdict: focus is not the cause. The fade excess and much of the 38,990-star census are catalog-confusion artifacts of total-flux-within-0.5" differencing. Image-level forced photometry (candidates 2, 3, 5) is unaffected. Any future census needs forced photometry at fixed positions on both dates.
+- Server crashed twice on 2026-12-15: keeping the 8.8M-row table in the kernel, then s3fs file handles not closed in a thread pool (memory climbed to 6.6 GB). Run long jobs as a detached process (nohup) from the kernel and close s3fs files.
+
+### Aperture-flux census (2026-12-15, analysis/54_aper_lightcurves.py, 55_aper_compare.py)
+
+Rerun of 19_lightcurves with the catalog aper02 flux (0.2" radius; romancal radii are 0.1/0.2/0.4/0.8/1.6", not pixels) at each matched star's position on both dates, instead of PSF flux summed within 0.5". Same anchors, 0.1" match, local correction, z and cuts. 30 min run plus slimming on the small server (detached process). Outputs: lc_aper_out/, lc/aper_census.parquet (27,819), lc/aper_census_filters.parquet (per-filter dm).
+- Census (|z| >= 5 in >= 2 filters, same sign, unflagged, >= 2 plan 3 exposures, zs < 3): 27,819 stars vs 38,990 before. Overlap 12,905: 46% of the new list, 33% of the old. Two thirds of the old census was catalog confusion.
+- Confusion signature gone: fade fraction of significant rows is 0.47-0.61 at every plan 5 blend level (old: 0.03-0.10 blended vs 0.73-0.88 unblended). Significant fraction is still high for heavily blended stars (36% when a neighbor gives > 50% of the light within 0.5"): aperture flux on a bright neighbor's profile is sensitive to position; the >= 2 filter rule limits this.
+- Candidates 2, 3, 5: recovered in all three filters, dm -0.79, -0.61, -0.26 (forced photometry: -0.78, -0.58, -0.25). 13 of 14 gold and 326 of 421 tight-list stars kept.
+- Known events are measured correctly but cut from the census: KMT-2105 dm +0.19/+0.20/+0.19 (z 10-13), excluded by a plan 3 flag; KMT-1867 F184/F213 +0.21 (prediction +0.18; forced photometry +0.22), excluded because only one plan 3 exposure covers it. The old method's F062 +0.54 for KMT-1867 was a confusion error.
+- Fades are 59% of the new census, in every filter combination (F184+F213 0.59, all three 0.59, F062+F213 0.62), rising with amplitude (0.54 at 0.05-0.1 mag, 0.63 at 0.2-0.5, 0.67 at 0.5-1) and toward faint stars (0.61-0.75 at 18-20+). Changes are chromatic (three-filter stars: F062 change 1.8x F213, same for fades and brightenings), as in pulsating red giants. Long-period variables rise faster than they fall, so a random 12-day snapshot catches more fades; that fits about 60% fades. Not tested: a residual systematic (e.g. persistence in plan 3) could also add fades.
+
+### Persistence test (2026-12-15, analysis/56_persistence.py; lc/persistence_targets.parquet)
+
+For every plan 3 and plan 5 measurement of significant rows (|z| >= 5) and equal-size non-variable controls (|z| < 2), per filter, the brightest source (aper16 mag) within 4 px of the same detector pixel in any exposure on that detector in the preceding 3 h. Persistence would raise plan 3 flux (fake fades) or plan 5 flux (fake brightenings). 19 min run.
+- Fade fraction of significant rows does not depend on prior exposure. Plan 3: F062 0.47-0.50, F184 0.60-0.63, F213 0.58-0.66 across prior brightness < 12, 12-14, 14-16, 16-17, none. Plan 5 (would lower the fade fraction): F062 0.48-0.61, F184 0.58-0.65, F213 0.59-0.60, no drop after bright sources.
+- Fades, brightenings and controls have the same prior-exposure distributions within about 1% in F184/F213.
+- Verdict: persistence is not the cause of the fade excess. Limits: aper16 is inflated by crowding (in F213 almost every position had a source "brighter than 17" on it), so the useful bins are < 12 and 12-14; the < 12 bin is small (158-307 rows per filter).
+- Side result: the fade excess is in F184/F213 (about 0.60) and not in F062 (0.50). F062 sees mostly less-reddened foreground stars, while F184/F213 variables are mostly bulge red giants, so this fits the pulsating-giant explanation.
+
+## Literature since the data release (checked 2026-12-15)
+
+- arXiv:2612.19240 (Terry, Anderson + 29, GBTDS team, submitted 2026-12-11), "The Roman GBTDS Commissioning Catalog": 57.5M sources, all 8 filters, PSF photometry from program 1054 CAR 910.2-910.5 L2 (includes our Dataset B), Gaia DR3 astrometry; luminosity functions, densities, PSF variation. No variability, proper motions, moving objects, microlensing, VVV, Pa-alpha or extinction maps. Hosted on the Nexus, rges-pit.org/gbtds-commissioning-catalog, Zenodo 10.5281/zenodo.24993197. Usable as an independent photometry/astrometry check.
+- No other Roman WFI commissioning science papers, no WFI performance paper, no ATels naming Roman. A promised list of commissioning transients is not linked from the MAST release blog; check candidates 2, 3, 5 against it when it appears.
