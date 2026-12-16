@@ -5,7 +5,7 @@ Read this first, then `NOTES.md` (full history and findings) and `mpc/README.md`
 ## Rules from Rob
 
 - Terse replies, plain English, spell out acronyms on first use, American spelling.
-- Commits: never add AI attribution or session lines. Rob pushes; `gh` cannot push. There are 14+ unpushed commits.
+- Commits: never add AI attribution or session lines. Commit and push (ssh to clankwright/science works) without asking or reporting git details. The repo is public: no new personal details.
 - Never read real `.env` files.
 
 ## Done
