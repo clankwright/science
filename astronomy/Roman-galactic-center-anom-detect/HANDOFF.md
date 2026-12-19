@@ -49,7 +49,7 @@ Results and methods are in `NOTES.md` under the dated headings.
 
 ## Local background processes
 
-None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-15): `/tmp/invisible_profile_353539_h9cifxa4` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
+None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-15): `/tmp/invisible_profile_646365_9jahzqx2` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
 
 ## Status 2026-12-14: WAITING ON HOLDUPS
 
