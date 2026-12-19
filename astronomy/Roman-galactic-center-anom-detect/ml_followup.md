@@ -98,3 +98,11 @@ Verdict: not feasible with the public L3 coadds. Separations of 30-60 mas are de
 **Format (journals.aas.org/research-note-preparation-guidelines, 2026-12-14):** limit is 1,500 words including title, headers, captions, references and acknowledgments; abstract required, at most 150 words; one figure or table; AASTeX v7+ preferred. The note is about 1,260 words with placeholders (abstract about 120). Switched to `\documentclass{aastex701}` (AASTeX 7.0.1 has no RNAAS option and requires `\email` per author), added UAT keywords, acknowledgments (MAST, Gaia DPAC, ESO VVV), facilities, and the Gaia mission reference. Not compiled: no LaTeX install on this machine, and downloading a user-space engine was blocked.
 
 **Placeholders left in note.tex:** `[ROB: ...]` name, ORCID, affiliation, email, MAST DOI, Gaia DR4 reference (no ADS entry yet), Roman facility keyword, data availability (Zenodo or on request), personal/OGLE acknowledgments. `[OGLE: ...]` paragraph after the fits: fill in or delete when OGLE replies.
+
+## Prior public report of Candidate 1 (found 2026-12-19)
+
+- Skydex (github.com/macrogrants/skydex, "the fastest way to report your astronomical findings"), finding `roman-j175114-290014-bulge-brightening-candidates`, discoverers @pmcao, Anna Cao, Alex Cao, discovered_date 2026-12-11; data on Zenodo 10.5281/zenodo.25146629 (published 2026-12-13). Thirteen achromatic bulge brightenings/fades in program 1054, VVV-quiet 2010-2019. Member `Roman J174224.96-281533.3` (B2_11_33_1755) is our cand2 = note's Candidate 1 (0.0" match, their F213 change -0.781, ours -0.78).
+- Our cand3 and cand5 (note's Candidates 2 and 3) are not in their files (nearest positions 244-270", known KMT events).
+- Their separate finding `roman-j174700-285411-microlensing-candidate` (S00200, RA 266.753121, Dec -28.903165, l 0.19 b -0.24): 1.8 mag achromatic rise and fall, peak near Oct 7, five dates. Not in our list.
+- They also post program 1083 Kuiper belt findings, including `roman-1083-tnos-mpc-2026-12-10` (MPC submission). Check overlap with mpc/roman_1083_unidentified before any MPC report.
+- Consequence: the note's title ("Three Unreported...") and Candidate 1 text must cite this prior report before submission.
