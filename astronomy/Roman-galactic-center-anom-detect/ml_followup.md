@@ -106,3 +106,4 @@ Verdict: not feasible with the public L3 coadds. Separations of 30-60 mas are de
 - Their separate finding `roman-j174700-285411-microlensing-candidate` (S00200, RA 266.753121, Dec -28.903165, l 0.19 b -0.24): 1.8 mag achromatic rise and fall, peak near Oct 7, five dates. Not in our list.
 - They also post program 1083 Kuiper belt findings, including `roman-1083-tnos-mpc-2026-12-10` (MPC submission). Check overlap with mpc/roman_1083_unidentified before any MPC report.
 - Consequence: the note's title ("Three Unreported...") and Candidate 1 text must cite this prior report before submission.
+- **Zenodo published, 2026-12-20:** record 25219101 public; same-day checks clean (Skydex repo and Zenodo, arXiv via web search, ATel to 18215).
