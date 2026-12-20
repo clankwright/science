@@ -17,7 +17,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'rnaas'
 os.makedirs(OUT, exist_ok=True)
 MJD_OCT1 = 61314.0
 
-NEW = {5867: 't5867', 3825: 't3825', 6173: 't6173'}   # note's Candidates 4, 5, 6
+NEW = {5867: 't5867', 3825: 't3825'}   # note's Candidates 4, 5 (tid 6173 dropped 2026-12-20: fades below its VVV level)
 R = pd.read_parquet('out/relaxed/vet62_exposures.parquet')
 R = R[R.tid.isin(NEW)].assign(target=lambda x: x.tid.map(NEW))[['target', 'plan', 'filt', 't', 'dm', 'err']]
 d = pd.concat([pd.read_csv('out/lc/ml_vet_phot.csv'), pd.read_csv('out/lc/ml_vet_phot_J_cand3.csv'), R])
@@ -57,18 +57,18 @@ def fit(S):
 
 
 res = {}
-for tg in ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173', 'KMT-1867', 'KMT-2105']:
+for tg in ['cand2', 'cand3', 'cand5', 't5867', 't3825', 'KMT-1867', 'KMT-2105']:
     res[tg] = fit(P[P.target == tg])
     b, c2, c0, r, n = res[tg]
     print(f"{tg}: n={n} chi2={c2:.1f} const={c0:.0f} best t0={b['t0']:.1f} tE={b['tE']:.0f} u0={b['u0']:.3f} fs={b['fs']:.2f} | "
           f"dchi2<4: t0 {r['t0'][0]:.1f}-{r['t0'][1]:.1f}, tE {r['tE'][0]:.0f}-{r['tE'][1]:.0f}, u0 {r['u0'][0]:.3f}-{r['u0'][1]:.2f}")
 
-# figure: 6 candidates, flux relative to Oct 7 vs days since Oct 1, best single-lens model
+# figure: 5 candidates (sixth panel holds the legend), flux relative to Oct 7 vs days since Oct 1, best single-lens model
 col = {'F062': '#3b5bdb', 'F087': '#1c7ed6', 'F106': '#0ca678', 'F129': '#66a80f', 'F146': '#f59f00',
        'F158': '#f76707', 'F184': '#e03131', 'F213': '#862e9c'}
-YL = {'cand2': (0.6, 3.0), 'cand3': (0.6, 2.4), 'cand5': (0.6, 1.6), 't5867': (0.6, 5.5), 't3825': (0.3, 12), 't6173': (0.3, 1.2)}
+YL = {'cand2': (0.6, 3.0), 'cand3': (0.6, 2.4), 'cand5': (0.6, 1.6), 't5867': (0.6, 5.5), 't3825': (0, 12)}
 fig, ax = plt.subplots(2, 3, figsize=(10, 6.0), sharey=False); ax = ax.ravel()
-for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173'], [f'Candidate {i}' for i in range(1, 7)]):
+for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5', 't5867', 't3825'], [f'Candidate {i}' for i in range(1, 6)]):
     S = P[P.target == tg]; b = res[tg][0]
     tt = np.linspace(61310, 61340, 400)
     t, y, w = b['w']; rs = np.random.default_rng(1)
@@ -80,14 +80,14 @@ for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173']
         fl = 10 ** (-0.4 * g.dm); fe = fl * 0.4 * np.log(10) * g.e
         a.errorbar(g.t - MJD_OCT1, fl, fe, fmt='o', ms=4, color=col[f], label=f)
     a.set_title(lab, fontsize=10)
-    if a in ax[3:]: a.set_xlabel('Days since 2026 Oct 1 (UT)')
+    if a in ax[2:]: a.set_xlabel('Days since 2026 Oct 1 (UT)')
     a.set_xlim(-3, 25); a.set_ylim(*YL[tg])
 for a in (ax[0], ax[3]): a.set_ylabel('Flux relative to Oct 7')
 hl = {}
-for a in ax:
+for a in ax[:5]:
     for hh, ll in zip(*a.get_legend_handles_labels()): hl.setdefault(ll, hh)
 l = sorted(hl, key=lambda f: int(f[1:])); h = [hl[f] for f in l]
-fig.legend(h, l, loc='upper center', ncol=8, fontsize=8, frameon=False, bbox_to_anchor=(0.5, 1.0))
-fig.tight_layout(rect=(0, 0, 1, 0.96))
+ax[5].axis('off'); ax[5].legend(h, l, loc='center', ncol=2, fontsize=10, frameon=False, title='Filter')
+fig.tight_layout()
 fig.savefig(f'{OUT}/fig1.pdf'); fig.savefig(f'{OUT}/fig1.png', dpi=200)
 print('wrote', OUT)

@@ -51,7 +51,7 @@ Results and methods are in `NOTES.md` under the dated headings.
 
 None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-15): `/tmp/invisible_profile_646365_9jahzqx2` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
 
-## Note revision 2026-12-20: add Candidates 4-6 (branch claude/note-three-new-candidates)
+## Note revision 2026-12-20: add Candidates 4-5 (6 dropped) (branch claude/note-three-new-candidates)
 
 Rob chose (2026-12-20) to add the three strongest new relaxed-pool stars to the first note before the arXiv upload; the arXiv submission waits for the final files (endorsement from Sean Terry pending). `rnaas/note.tex` on this branch: title "Six Microlensing Candidates...", abstract and a second-search paragraph, Candidates 4-6 (4 = tid 5867, 5 = tid 3825, 6 = tid 6173), trims elsewhere. Written in the cloud without the local `out/relaxed/` tables, so every value only those tables give is marked `[DESKTOP: ...]`. To finish on the desktop:
 1. Fill five-decimal RA/Dec, l, b, Oct 12 changes, F062 change for tid 3825, filter order for tid 6173, and VVV Ks/scatter (or "below VVV limit") from `out/relaxed/vet_shortlist_pool.csv` and the batch photometry.
@@ -62,6 +62,7 @@ Rob chose (2026-12-20) to add the three strongest new relaxed-pool stars to the 
 
 Done 2026-12-20 (desktop): steps 1, 2, 3 and 5 except merge. All [DESKTOP] markers filled; fits in `analysis/30_ml_note_fig.py` (Candidates 4-6: chi2 3.2, 17.6, 2.2 for 9, 7, 9 points vs constant 24774, 19936, 9555; peaks MJD 61331.5-61333.5, 61332.5-61333.5, 61320.5-61321.0); six-panel fig1. Prior-report rerun (67, Skydex repo at ee373e0): clean; Candidate 5's nearest alert is 3034" (cloud draft said 62-147" for all three; fixed). Word count 1,483 (same counter gives 1,448 for the cloud draft), abstract 146. Zenodo v3 package in `out/zenodo_v3/` (CSV, PDF, title/description); not created: the browser is not logged in to the Zenodo account. One marker left: `[ZENODO: new version DOI]`.
 Open issue for Rob: Candidate 6 (tid 6173) VIRAC2 Ks 15.20 Vega = 17.05 AB over 200 epochs 2010-2019 (2-98th pct 15.07-15.45) matches its Oct 7 F213 16.97 AB, so by Oct 20 (17.97) it sits 0.7 mag below anything VVV saw. A single lens cannot fade below baseline; this looks like a dimming event (like v6142), not microlensing. The fit hides it with fs 0.15. Dropping it saves about 60 words and changes the title to "Five".
+Rob 2026-12-20: Candidate 6 dropped. Title "Five Microlensing Candidates..."; abstract, text, fig1 (five panels, legend in the sixth slot), roman_photometry.csv and out/zenodo_v3/ (CSV, PDF, description) updated. Word count 1,413, abstract 135. Still waiting: Rob reserves the Zenodo v3 DOI, then replace `[ZENODO: new version DOI]` and the v1 DOI in the \dataset link, rebuild the PDF into out/zenodo_v3/, rerun 67 on upload day, merge.
 
 ## Status 2026-12-14: WAITING ON HOLDUPS
 
