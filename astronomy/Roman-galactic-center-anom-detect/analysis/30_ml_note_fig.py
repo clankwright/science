@@ -1,6 +1,7 @@
 """Single-lens fits and the figure for the microlensing research note (2026-12-13).
 
-Input: out/lc/ml_vet_phot.csv (22_ml_vet.py) and out/lc/ml_vet_phot_J_cand3.csv (23_ml_jdates.py).
+Input: out/lc/ml_vet_phot.csv (22_ml_vet.py) and out/lc/ml_vet_phot_J_cand3.csv (23_ml_jdates.py);
+Candidates 4-6 (relaxed pool, 2026-12-20) from out/relaxed/vet62_exposures.parquet (61_batch_forced.py).
 Points: mean change per (date, filter); error = max(median per-exposure error / sqrt(n), 0.01 mag floor).
 Model: dm = c - 2.5 log10(fs A(u) + 1 - fs), u^2 = u0^2 + ((t - t0)/tE)^2, c free (plan 3 need not be baseline).
 Grid over t0, tE, u0, fs; c solved per grid point. Reports best chi2 and ranges with dchi2 < 4.
@@ -16,7 +17,10 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'rnaas'
 os.makedirs(OUT, exist_ok=True)
 MJD_OCT1 = 61314.0
 
-d = pd.concat([pd.read_csv('out/lc/ml_vet_phot.csv'), pd.read_csv('out/lc/ml_vet_phot_J_cand3.csv')])
+NEW = {5867: 't5867', 3825: 't3825'}   # note's Candidates 4, 5 (tid 6173 dropped 2026-12-20: fades below its VVV level)
+R = pd.read_parquet('out/relaxed/vet62_exposures.parquet')
+R = R[R.tid.isin(NEW)].assign(target=lambda x: x.tid.map(NEW))[['target', 'plan', 'filt', 't', 'dm', 'err']]
+d = pd.concat([pd.read_csv('out/lc/ml_vet_phot.csv'), pd.read_csv('out/lc/ml_vet_phot_J_cand3.csv'), R])
 P = (d.groupby(['target', 'plan', 'filt'])
        .agg(t=('t', 'mean'), dm=('dm', 'mean'), n=('dm', 'size'), err=('err', 'median')).reset_index())
 P['e'] = np.maximum(P.err / np.sqrt(P.n), 0.01)
@@ -53,17 +57,18 @@ def fit(S):
 
 
 res = {}
-for tg in ['cand2', 'cand3', 'cand5', 'KMT-1867', 'KMT-2105']:
+for tg in ['cand2', 'cand3', 'cand5', 't5867', 't3825', 'KMT-1867', 'KMT-2105']:
     res[tg] = fit(P[P.target == tg])
     b, c2, c0, r, n = res[tg]
     print(f"{tg}: n={n} chi2={c2:.1f} const={c0:.0f} best t0={b['t0']:.1f} tE={b['tE']:.0f} u0={b['u0']:.3f} fs={b['fs']:.2f} | "
           f"dchi2<4: t0 {r['t0'][0]:.1f}-{r['t0'][1]:.1f}, tE {r['tE'][0]:.0f}-{r['tE'][1]:.0f}, u0 {r['u0'][0]:.3f}-{r['u0'][1]:.2f}")
 
-# figure: 3 candidates, flux relative to Oct 7 vs days since Oct 1, best single-lens model
+# figure: 5 candidates (sixth panel holds the legend), flux relative to Oct 7 vs days since Oct 1, best single-lens model
 col = {'F062': '#3b5bdb', 'F087': '#1c7ed6', 'F106': '#0ca678', 'F129': '#66a80f', 'F146': '#f59f00',
        'F158': '#f76707', 'F184': '#e03131', 'F213': '#862e9c'}
-fig, ax = plt.subplots(1, 3, figsize=(10, 3.2), sharey=False)
-for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5'], ['Candidate 1', 'Candidate 2', 'Candidate 3']):
+YL = {'cand2': (0.6, 3.0), 'cand3': (0.6, 2.4), 'cand5': (0.6, 1.6), 't5867': (0.6, 5.5), 't3825': (0, 12)}
+fig, ax = plt.subplots(2, 3, figsize=(10, 6.0), sharey=False); ax = ax.ravel()
+for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5', 't5867', 't3825'], [f'Candidate {i}' for i in range(1, 6)]):
     S = P[P.target == tg]; b = res[tg][0]
     tt = np.linspace(61310, 61340, 400)
     t, y, w = b['w']; rs = np.random.default_rng(1)
@@ -74,14 +79,15 @@ for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5'], ['Candidate 1', 'Candidat
     for f, g in S.groupby('filt'):
         fl = 10 ** (-0.4 * g.dm); fe = fl * 0.4 * np.log(10) * g.e
         a.errorbar(g.t - MJD_OCT1, fl, fe, fmt='o', ms=4, color=col[f], label=f)
-    a.set_title(lab, fontsize=10); a.set_xlabel('Days since 2026 Oct 1 (UT)')
-    a.set_xlim(-3, 25); a.set_ylim(0.6, {'cand2': 3.0, 'cand3': 2.4, 'cand5': 1.6}[tg])
-ax[0].set_ylabel('Flux relative to Oct 7')
+    a.set_title(lab, fontsize=10)
+    if a in ax[2:]: a.set_xlabel('Days since 2026 Oct 1 (UT)')
+    a.set_xlim(-3, 25); a.set_ylim(*YL[tg])
+for a in (ax[0], ax[3]): a.set_ylabel('Flux relative to Oct 7')
 hl = {}
-for a in ax:
+for a in ax[:5]:
     for hh, ll in zip(*a.get_legend_handles_labels()): hl.setdefault(ll, hh)
 l = sorted(hl, key=lambda f: int(f[1:])); h = [hl[f] for f in l]
-fig.legend(h, l, loc='upper center', ncol=8, fontsize=8, frameon=False, bbox_to_anchor=(0.5, 1.03))
-fig.tight_layout(rect=(0, 0, 1, 0.93))
+ax[5].axis('off'); ax[5].legend(h, l, loc='center', ncol=2, fontsize=10, frameon=False, title='Filter')
+fig.tight_layout()
 fig.savefig(f'{OUT}/fig1.pdf'); fig.savefig(f'{OUT}/fig1.png', dpi=200)
 print('wrote', OUT)
