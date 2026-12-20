@@ -1,84 +1,82 @@
-# Evaluate the batch forced photometry (analysis/61_batch_forced.py) per target, on the Nexus.
-# Per target and exposure: magnitude change relative to the plan 3 median in the same filter, zero point
-# from the target's comparison stars (median), error from their scatter (MAD). Plan 4 (F106/F129/F158):
-# change from a color prediction (m_p4 = a + b m_F184 + c m_F213, fit to the comparisons' plan 3 medians).
-# Plans 1-2: F213 same filter vs plan 3. Centering: change in flux at the 4 offset apertures; asymmetry
-# (E-W, N-S) / center. Output: lc/vet62_exposures.parquet (per exposure), lc/vet62_summary.csv (per target).
+# Evaluate the batch forced photometry (analysis/61_batch_forced.py) per target, on the Nexus. Vectorized.
+# Same filter (plans 3/5 F062/F184/F213; plans 1/2 F213): dm = target change vs its plan 3 median, zero point
+# = median change of its comparison stars on that exposure, error = their MAD. Plan 4 (F106/F129/F158): change
+# vs a color prediction m = a + b m184 + c m213 fit (3 sigma-clip passes) to the comparisons on that exposure.
+# Centering: flux change at E/W/N/S offset apertures (2 px); ax = (dE-dW)/d0, ay = (dN-dS)/d0.
+# Output: lc/vet62_exposures.parquet, lc/vet62_summary.csv.
 import os, glob, numpy as np, pandas as pd
 W = '/home/jovyan/work/roman_gc'; V = f'{W}/vet61'
-E = pd.read_csv(f'{V}/exposures.csv'); P = pd.read_parquet(f'{V}/positions.parquet')
-TC = pd.read_parquet(f'{V}/target_comps.parquet'); T = pd.read_csv(f'{W}/lc/vet_targets.csv')
-cpid = dict(zip(P[P.kind == 'c'].id, P[P.kind == 'c'].pid))
-tpid = {k: dict(zip(P[P.kind == k].id, P[P.kind == k].pid)) for k in ['t0', 'tE', 'tW', 'tN', 'tS']}
-comps = TC.groupby('tid').cid.apply(lambda s: np.array([cpid[c] for c in s]))
-
+E = pd.read_csv(f'{V}/exposures.csv')[['fs', 'plan', 'filt', 't']]
+P = pd.read_parquet(f'{V}/positions.parquet'); TC = pd.read_parquet(f'{V}/target_comps.parquet')
+T = pd.read_csv(f'{W}/lc/vet_targets.csv')
 rows = []
-for e in E.itertuples():
-    f = f'{V}/{e.fs}.parquet'
-    if not os.path.exists(f): continue
-    X = pd.read_parquet(f)
-    if len(X): rows.append(X.assign(fs=e.fs, plan=e.plan, filt=e.filt, t=e.t))
-F = pd.concat(rows, ignore_index=True)
-F = F[np.isfinite(F.flux) & (F.flux > 0)]
-print('measurements', len(F), 'exposures', F.fs.nunique(), flush=True)
-F['m'] = -2.5 * np.log10(F.flux)
-# plan 3 median magnitude per position and filter
-B3 = F[F.plan == 3].groupby(['pid', 'filt']).m.median()
-FL3 = F[F.plan == 3].groupby(['pid', 'filt']).flux.median()
-G = {fs: g.set_index('pid') for fs, g in F.groupby('fs')}
-ef = E.set_index('fs')
-T0 = set(tpid['t0'].values()); TFS = F[F.pid.isin(T0)].groupby('pid').fs.unique()
-
-out = []; summ = []
-for ti in T.tid:
-    if ti not in comps.index: continue
-    cp = comps[ti]; p0 = tpid['t0'][ti]
-    res = []
-    if p0 not in TFS.index: continue
-    for fs in TFS[p0]:
-        g = G[fs]
-        pl, fi, t = ef.plan[fs], ef.filt[fs], ef.t[fs]
-        c = g.index.intersection(cp)
-        if len(c) < 10: continue
-        if fi in ('F062', 'F184', 'F213') and pl in (3, 5) or (pl in (1, 2) and fi == 'F213'):
-            if (p0, fi) not in B3.index: continue
-            b = B3.reindex([(q, fi) for q in c]).values
-            d = g.m.reindex(c).values - b; ok = np.isfinite(d)
-            if ok.sum() < 10: continue
-            zp = np.median(d[ok]); err = 1.4826 * np.median(np.abs(d[ok] - zp))
-            dm = g.m[p0] - B3[(p0, fi)] - zp
-            # centering: flux change at offsets, relative to centre change (flux units, zero point applied)
-            s = 10 ** (0.4 * zp)
-            dF = {}
-            for k in ['t0', 'tE', 'tW', 'tN', 'tS']:
-                q = tpid[k][ti]
-                dF[k] = g.flux[q] * s - FL3[(q, fi)] if (q in g.index and (q, fi) in FL3.index) else np.nan
-            ax = (dF['tE'] - dF['tW']) / dF['t0'] if dF['t0'] else np.nan
-            ay = (dF['tN'] - dF['tS']) / dF['t0'] if dF['t0'] else np.nan
-            res.append(dict(tid=ti, fs=fs, plan=pl, filt=fi, t=t, method='same', dm=dm, err=err, ax=ax, ay=ay, ncomp=ok.sum()))
-        elif pl == 4:
-            need = [(q, 'F184') in B3.index and (q, 'F213') in B3.index for q in c]
-            c = c[np.array(need)]
-            if len(c) < 15 or (p0, 'F184') not in B3.index or (p0, 'F213') not in B3.index: continue
-            X = np.c_[np.ones(len(c)), B3.reindex([(q, 'F184') for q in c]).values, B3.reindex([(q, 'F213') for q in c]).values]
-            y = g.m.reindex(c).values; ok = np.isfinite(y) & np.isfinite(X).all(1)
-            if ok.sum() < 15: continue
-            w = ok.copy()
-            for _ in range(3):
-                co, *_ = np.linalg.lstsq(X[w], y[w], rcond=None); r = y - X @ co
-                sg = 1.4826 * np.median(np.abs(r[ok] - np.median(r[ok]))); w = ok & (np.abs(r) < 4 * sg)
-            dm = g.m[p0] - np.r_[1, B3[(p0, 'F184')], B3[(p0, 'F213')]] @ co
-            res.append(dict(tid=ti, fs=fs, plan=4, filt=fi, t=t, method='color', dm=dm, err=sg, ax=np.nan, ay=np.nan, ncomp=ok.sum()))
-    if not res: continue
-    R = pd.DataFrame(res); out.append(R)
-    s = dict(tid=ti)
-    for pl in (1, 2, 3, 4, 5):
-        for fi in R[R.plan == pl].filt.unique():
-            k = (R.plan == pl) & (R.filt == fi)
-            s[f'p{pl}_{fi}'] = R.dm[k].median(); s[f'p{pl}_{fi}_e'] = np.sqrt(np.median(R.err[k] ** 2) / k.sum()); s[f'p{pl}_{fi}_n'] = int(k.sum())
-            if pl == 3: s[f'p3_{fi}_sd'] = R.dm[k].std() if k.sum() > 1 else np.nan
-            if pl == 5: s[f'ax_{fi}'] = R.ax[k].median(); s[f'ay_{fi}'] = R.ay[k].median()
-    summ.append(s)
-pd.concat(out, ignore_index=True).to_parquet(f'{W}/lc/vet62_exposures.parquet')
-S = T.merge(pd.DataFrame(summ), on='tid', how='left'); S.to_csv(f'{W}/lc/vet62_summary.csv', index=False)
-print('targets evaluated', len(summ), flush=True)
+for fs in E.fs:
+    f = f'{V}/{fs}.parquet'
+    if os.path.exists(f):
+        X = pd.read_parquet(f, columns=['pid', 'flux'])
+        if len(X): rows.append(X.assign(fs=fs))
+F = pd.concat(rows, ignore_index=True).merge(E, on='fs')
+F = F[np.isfinite(F.flux) & (F.flux > 0)].copy(); F['m'] = -2.5 * np.log10(F.flux)
+print('measurements', len(F), flush=True)
+B3 = F[F.plan == 3].groupby(['pid', 'filt']).agg(b=('m', 'median'), fb=('flux', 'median')).reset_index()
+F = F.merge(B3, on=['pid', 'filt'], how='left'); F['d'] = F.m - F.b
+# comparison map tid -> comp pid
+cp = P[P.kind == 'c'][['id', 'pid']].rename(columns={'id': 'cid', 'pid': 'cpid'})
+TCP = TC[['tid', 'cid']].merge(cp, on='cid')[['tid', 'cpid']]
+same = ((F.filt.isin(['F062', 'F184', 'F213']) & F.plan.isin([3, 5])) | (F.plan.isin([1, 2]) & (F.filt == 'F213')))
+C = F[same & F.d.notna()][['pid', 'fs', 'd']].merge(TCP, left_on='pid', right_on='cpid')
+g = C.groupby(['fs', 'tid']).d
+Z = pd.DataFrame({'zp': g.median(), 'nc': g.size()}).reset_index()
+C = C.merge(Z[['fs', 'tid', 'zp']], on=['fs', 'tid']); C['ad'] = (C.d - C.zp).abs()
+Z = Z.merge(C.groupby(['fs', 'tid']).ad.median().rename('mad').reset_index(), on=['fs', 'tid'])
+Z = Z[Z.nc >= 10]; Z['err'] = 1.4826 * Z.mad
+del C
+# target and offset apertures
+tp = P[P.kind.isin(['t0', 'tE', 'tW', 'tN', 'tS'])][['id', 'pid', 'kind']].rename(columns={'id': 'tid'})
+Ft = F[same].merge(tp, on='pid')[['tid', 'kind', 'fs', 'plan', 'filt', 't', 'm', 'b', 'flux', 'fb']].merge(Z, on=['fs', 'tid'])
+Ft['dF'] = Ft.flux * 10 ** (0.4 * Ft.zp) - Ft.fb
+c0 = Ft[Ft.kind == 't0'].copy(); c0['dm'] = c0.m - c0.b - c0.zp
+off = Ft.pivot_table(index=['tid', 'fs'], columns='kind', values='dF')
+off['ax'] = (off.get('tE') - off.get('tW')) / off.t0; off['ay'] = (off.get('tN') - off.get('tS')) / off.t0
+R1 = c0.merge(off[['ax', 'ay']].reset_index(), on=['tid', 'fs'], how='left')[['tid', 'fs', 'plan', 'filt', 't', 'dm', 'err', 'ax', 'ay', 'nc']]
+R1['method'] = 'same'; print('same-filter rows', len(R1), flush=True)
+# plan 4 colour prediction
+b3w = B3.pivot(index='pid', columns='filt', values='b')[['F184', 'F213']].dropna()
+F4 = F[F.plan == 4][['pid', 'fs', 'filt', 't', 'm']]
+C4 = F4.merge(TCP, left_on='pid', right_on='cpid').merge(b3w, left_on='pid', right_index=True)
+C4['w'] = True
+for it in range(4):
+    q = C4[C4.w].assign(x1=lambda d: d.F184, x2=lambda d: d.F213)
+    q = q.assign(x11=q.x1 * q.x1, x22=q.x2 * q.x2, x12=q.x1 * q.x2, y1=q.m * q.x1, y2=q.m * q.x2)
+    S = q.groupby(['fs', 'tid']).agg(n=('m', 'size'), sx1=('x1', 'sum'), sx2=('x2', 'sum'), sx11=('x11', 'sum'), sx22=('x22', 'sum'),
+                                        sx12=('x12', 'sum'), sy=('m', 'sum'), sy1=('y1', 'sum'), sy2=('y2', 'sum'))
+    S = S[S.n >= 15]
+    A = np.stack([np.stack([S.n, S.sx1, S.sx2], -1), np.stack([S.sx1, S.sx11, S.sx12], -1), np.stack([S.sx2, S.sx12, S.sx22], -1)], 1).astype(float)
+    y = np.stack([S.sy, S.sy1, S.sy2], -1).astype(float)
+    ok = np.abs(np.linalg.det(A)) > 1e-9
+    co = np.full((len(S), 3), np.nan); co[ok] = np.linalg.solve(A[ok], y[ok][..., None])[..., 0]
+    K = pd.DataFrame(co, index=S.index, columns=['a', 'bb', 'cc']).reset_index()
+    C4 = C4.drop(columns=[c for c in ['a', 'bb', 'cc'] if c in C4]).merge(K, on=['fs', 'tid'])
+    C4['r'] = C4.m - (C4.a + C4.bb * C4.F184 + C4.cc * C4.F213)
+    sg = C4.groupby(['fs', 'tid']).r.transform(lambda r: 1.4826 * np.median(np.abs(r - np.median(r))))
+    C4['sg'] = sg
+    if it < 3: C4['w'] = np.abs(C4.r) < 4 * C4.sg
+K = C4.groupby(['fs', 'tid']).agg(a=('a', 'first'), bb=('bb', 'first'), cc=('cc', 'first'), err=('sg', 'first'), nc=('w', 'sum')).reset_index()
+del C4
+t0w = tp[tp.kind == 't0'][['tid', 'pid']].merge(b3w, left_on='pid', right_index=True)
+T4 = F4.merge(t0w, on='pid').merge(K, on=['fs', 'tid'])
+T4['dm'] = T4.m - (T4.a + T4.bb * T4.F184 + T4.cc * T4.F213)
+R2 = T4.assign(plan=4, method='color', ax=np.nan, ay=np.nan)[['tid', 'fs', 'plan', 'filt', 't', 'dm', 'err', 'ax', 'ay', 'nc', 'method']]
+print('plan 4 rows', len(R2), flush=True)
+R = pd.concat([R1, R2], ignore_index=True); R.to_parquet(f'{W}/lc/vet62_exposures.parquet')
+# summary
+g = R.groupby(['tid', 'plan', 'filt'])
+S = pd.DataFrame({'dm': g.dm.median(), 'n': g.size(), 'e2': g.err.apply(lambda e: np.median(e ** 2)), 'sd': g.dm.std(),
+                  'ax': g.ax.median(), 'ay': g.ay.median()}).reset_index()
+S['e'] = np.sqrt(S.e2 / S.n); S['key'] = 'p' + S.plan.astype(str) + '_' + S.filt
+W1 = S.pivot(index='tid', columns='key', values=['dm', 'e', 'n'])
+W1.columns = [k if v == 'dm' else f'{k}_{v}' for v, k in W1.columns]
+s3 = S[S.plan == 3].pivot(index='tid', columns='filt', values='sd').add_prefix('p3_').add_suffix('_sd')
+s5 = S[S.plan == 5].pivot(index='tid', columns='filt', values=['ax', 'ay']); s5.columns = [f'{v}_{k}' for v, k in s5.columns]
+OUT = T.merge(W1.join(s3).join(s5).reset_index(), on='tid', how='left'); OUT.to_csv(f'{W}/lc/vet62_summary.csv', index=False)
+print('targets evaluated', W1.shape[0], flush=True)

@@ -95,20 +95,25 @@ def positions(E):
 # ---- vectorized aperture photometry ----
 yy, xx = np.mgrid[-H:H + 1, -H:H + 1]
 SUB = (np.arange(5) - 2) / 5.0
+ONLY_PLAN = int(os.environ.get('ONLY_PLAN', '0'))
+MASK_AP = os.environ.get('MASK_AP', '1') == '1'   # MASK_AP=0: flagged pixels kept in the aperture (plan 5 rerun)
+
 def phot(d, dq, x, y):
-    out = np.full(len(x), np.nan)
+    out = np.full(len(x), np.nan); nfl = np.full(len(x), -1)
     ok = np.isfinite(x) & np.isfinite(y)
     ix = np.where(ok, np.round(x), -999).astype(int); iy = np.where(ok, np.round(y), -999).astype(int)
     ok &= (ix - H >= 0) & (iy - H >= 0) & (ix + H < d.shape[1]) & (iy + H < d.shape[0])
     for s in np.array_split(np.where(ok)[0], max(1, ok.sum() // 4000)):
         if not len(s): continue
         R = iy[s, None, None] + yy; C = ix[s, None, None] + xx
-        c = d[R, C].astype(float); c[(dq[R, C] & 1) > 0] = np.nan
+        c = d[R, C].astype(float); fl = (dq[R, C] & 1) > 0
+        cs = c.copy(); cs[fl] = np.nan
+        if MASK_AP: c = cs
         dx = xx + (ix[s] - x[s])[:, None, None]; dy = yy + (iy[s] - y[s])[:, None, None]
         r = np.hypot(dx, dy)
         ann = (r >= R_IN) & (r <= R_OUT)
-        sky = np.nanmedian(np.where(ann, c, np.nan), axis=(1, 2))
-        nsky = (ann & np.isfinite(c)).sum((1, 2))
+        sky = np.nanmedian(np.where(ann, cs, np.nan), axis=(1, 2))
+        nsky = (ann & np.isfinite(cs)).sum((1, 2))
         w = np.zeros_like(c)
         for a in SUB:
             for b in SUB:
@@ -117,8 +122,8 @@ def phot(d, dq, x, y):
         inap = w > 0
         bad = (inap & ~np.isfinite(c)).any((1, 2)) | (nsky < 20)
         f = np.nansum(np.where(inap, (c - sky[:, None, None]) * w, 0), axis=(1, 2))
-        f[bad] = np.nan; out[s] = f
-    return out
+        f[bad] = np.nan; out[s] = f; nfl[s] = (inap & fl).sum((1, 2))
+    return out, nfl
 
 def measure(args):
     fs, pid, ra, dec, kind = args
@@ -131,8 +136,8 @@ def measure(args):
                 x = np.atleast_1d(np.asarray(x, float)); y = np.atleast_1d(np.asarray(y, float))
                 x = x + np.where(kind == 'tE', OFF, 0) - np.where(kind == 'tW', OFF, 0)
                 y = y + np.where(kind == 'tN', OFF, 0) - np.where(kind == 'tS', OFF, 0)
-                f = phot(np.asarray(dm.data), np.asarray(dm.dq), x, y)
-            pd.DataFrame(dict(pid=pid.astype('i4'), flux=f.astype('f4'), x=x.astype('f4'), y=y.astype('f4'))).to_parquet(o + '.tmp'); os.replace(o + '.tmp', o)
+                f, nfl = phot(np.asarray(dm.data), np.asarray(dm.dq), x, y)
+            pd.DataFrame(dict(pid=pid.astype('i4'), flux=f.astype('f4'), x=x.astype('f4'), y=y.astype('f4'), nfl=nfl.astype('i2'))).to_parquet(o + '.tmp'); os.replace(o + '.tmp', o)
             return 1
         except FileNotFoundError:
             pd.DataFrame(dict(pid=[], flux=[])).to_parquet(o); return 0
@@ -146,6 +151,7 @@ if __name__ == '__main__':
     jobs = []
     for e in E.itertuples():
         if e.plan in (1, 2) and e.filt != 'F213': continue   # only F213 is compared with plan 3
+        if ONLY_PLAN and e.plan != ONLY_PLAN: continue
         q = np.array(e.poly.split(), float).reshape(-1, 2); pa = _P(q)
         bb = np.where((P.ra.values > q[:, 0].min()) & (P.ra.values < q[:, 0].max()) & (P.dec.values > q[:, 1].min()) & (P.dec.values < q[:, 1].max()))[0]
         k = np.zeros(len(P), bool)
