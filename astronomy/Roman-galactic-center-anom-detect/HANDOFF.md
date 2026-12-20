@@ -51,6 +51,15 @@ Results and methods are in `NOTES.md` under the dated headings.
 
 None running as of 2026-12-13. The copy loop and watcher stopped after the plan 4 F129 run. Restart commands are under "Exact commands" below; restart only for long Nexus runs. Last working login profile (2026-12-15): `/tmp/invisible_profile_646365_9jahzqx2` (the visible browser's; gone after the browser closes or a reboot). Command kernel id is in `out/k3.txt`. The server was stopped on 2026-12-13. If so, Rob must log in to the Nexus again in a browser.
 
+## Note revision 2026-12-20: add Candidates 4-6 (branch claude/note-three-new-candidates)
+
+Rob chose (2026-12-20) to add the three strongest new relaxed-pool stars to the first note before the arXiv upload; the arXiv submission waits for the final files (endorsement from Sean Terry pending). `rnaas/note.tex` on this branch: title "Six Microlensing Candidates...", abstract and a second-search paragraph, Candidates 4-6 (4 = tid 5867, 5 = tid 3825, 6 = tid 6173), trims elsewhere. Written in the cloud without the local `out/relaxed/` tables, so every value only those tables give is marked `[DESKTOP: ...]`. To finish on the desktop:
+1. Fill five-decimal RA/Dec, l, b, Oct 12 changes, F062 change for tid 3825, filter order for tid 6173, and VVV Ks/scatter (or "below VVV limit") from `out/relaxed/vet_shortlist_pool.csv` and the batch photometry.
+2. Single-lens fits for 4-6 (extend `analysis/30_ml_note_fig.py`), chi2 vs constant and peak ranges; regenerate `fig1.pdf/png` with six panels.
+3. Rerun the OGLE/KMTNet/SIMBAD/VSX/Gaia/Skydex checks for 4-6 (`analysis/67_shortlist_followup.py`) on the upload day.
+4. Add 4-6 to `roman_photometry.csv`, publish a new Zenodo version, update the DOI in the note.
+5. Compile, check the word count (limit 1,500 incl. references; the branch draft is the same length as main's note before the placeholders are filled, which add about 60 words), delete the markers, merge, then give the PDF to the arXiv upload. RNAAS gets the same text in January.
+
 ## Status 2026-12-14: WAITING ON HOLDUPS
 
 All active work is paused until one of these arrives:
