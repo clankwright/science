@@ -60,6 +60,9 @@ Rob chose (2026-12-20) to add the three strongest new relaxed-pool stars to the 
 4. Add 4-6 to `roman_photometry.csv`, publish a new Zenodo version, update the DOI in the note.
 5. Compile, check the word count (limit 1,500 incl. references; the branch draft is the same length as main's note before the placeholders are filled, which add about 60 words), delete the markers, merge, then give the PDF to the arXiv upload. RNAAS gets the same text in January.
 
+Done 2026-12-20 (desktop): steps 1, 2, 3 and 5 except merge. All [DESKTOP] markers filled; fits in `analysis/30_ml_note_fig.py` (Candidates 4-6: chi2 3.2, 17.6, 2.2 for 9, 7, 9 points vs constant 24774, 19936, 9555; peaks MJD 61331.5-61333.5, 61332.5-61333.5, 61320.5-61321.0); six-panel fig1. Prior-report rerun (67, Skydex repo at ee373e0): clean; Candidate 5's nearest alert is 3034" (cloud draft said 62-147" for all three; fixed). Word count 1,483 (same counter gives 1,448 for the cloud draft), abstract 146. Zenodo v3 package in `out/zenodo_v3/` (CSV, PDF, title/description); not created: the browser is not logged in to the Zenodo account. One marker left: `[ZENODO: new version DOI]`.
+Open issue for Rob: Candidate 6 (tid 6173) VIRAC2 Ks 15.20 Vega = 17.05 AB over 200 epochs 2010-2019 (2-98th pct 15.07-15.45) matches its Oct 7 F213 16.97 AB, so by Oct 20 (17.97) it sits 0.7 mag below anything VVV saw. A single lens cannot fade below baseline; this looks like a dimming event (like v6142), not microlensing. The fit hides it with fs 0.15. Dropping it saves about 60 words and changes the title to "Five".
+
 ## Status 2026-12-14: WAITING ON HOLDUPS
 
 All active work is paused until one of these arrives:
