@@ -17,14 +17,14 @@ os.makedirs(OUT, exist_ok=True)
 MJD_OCT1 = 61314.0
 
 KEY = {'Candidate 1': 'cand2', 'Candidate 2': 'cand3', 'Candidate 3': 'cand5', 'Candidate 4': 't5867', 'Candidate 5': 't3825', 'Candidate 6': 't6173',
-       'Candidate 7': 't3006', 'Candidate 8': 't5498', 'Candidate 9': 't628', 'KMT-2026-BLG-1867': 'KMT-1867', 'KMT-2026-BLG-2105': 'KMT-2105'}
+       'Candidate 7': 't3006', 'Candidate 8': 't5498', 'Candidate 9': 't628', 'Candidate 10': 'd2', 'Candidate 11': 'd0', 'Candidate 12': 'd1', 'KMT-2026-BLG-1867': 'KMT-1867', 'KMT-2026-BLG-2105': 'KMT-2105'}
 d = pd.read_csv('rnaas/roman_photometry.csv').rename(columns={'mjd': 't', 'filter': 'filt', 'dmag': 'dm', 'dmag_err': 'err'})
 d['target'] = d.object.map(KEY); d['plan'] = d.exposure.str[7].astype(int)      # r01054<plan>...
 P = (d.groupby(['target', 'plan', 'filt'])
        .agg(t=('t', 'mean'), dm=('dm', 'mean'), n=('dm', 'size'), err=('err', 'median')).reset_index())
 P['e'] = np.maximum(P.err / np.sqrt(P.n), 0.01)
-# Candidates 7-9: Oct 12 = F158 corrected for the color term of 73_new11_fit.py (dm158 - 0.355 (dm129 - dm158)); F106/F129 dropped
-for tg in ['t3006', 't5498', 't628']:
+# Candidates 7-12: Oct 12 = F158 corrected for the color term of 73_new11_fit.py (dm158 - 0.355 (dm129 - dm158)); F106/F129 dropped
+for tg in ['t3006', 't5498', 't628', 'd2', 'd0', 'd1']:
     k = P.target == tg; a, b = (P[k & (P.plan == 4) & (P.filt == f)].iloc[0] for f in ('F158', 'F129')); c = 0.355 * (b.dm - a.dm)
     P.loc[a.name, ['dm', 'e']] = a.dm - c, np.sqrt(0.04 ** 2 + (0.3 * c) ** 2 + (1.355 * a.err / np.sqrt(a.n)) ** 2 + (0.355 * b.err / np.sqrt(b.n)) ** 2)
     P = P[~(k & P.filt.isin(['F062', 'F106', 'F129']))]
@@ -61,18 +61,18 @@ def fit(S):
 
 
 res = {}
-for tg in ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173', 't3006', 't5498', 't628', 'KMT-1867', 'KMT-2105']:
+for tg in ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173', 't3006', 't5498', 't628', 'd2', 'd0', 'd1', 'KMT-1867', 'KMT-2105']:
     res[tg] = fit(P[P.target == tg])
     b, c2, c0, r, n = res[tg]
     print(f"{tg}: n={n} chi2={c2:.1f} const={c0:.0f} best t0={b['t0']:.1f} tE={b['tE']:.0f} u0={b['u0']:.3f} fs={b['fs']:.2f} | "
           f"dchi2<4: t0 {r['t0'][0]:.1f}-{r['t0'][1]:.1f}, tE {r['tE'][0]:.0f}-{r['tE'][1]:.0f}, u0 {r['u0'][0]:.3f}-{r['u0'][1]:.2f}")
 
-# figure: 9 candidates, flux relative to Oct 7 vs days since Oct 1, best single-lens model
+# figure: 12 candidates, flux relative to Oct 7 vs days since Oct 1, best single-lens model
 col = {'F062': '#3b5bdb', 'F087': '#1c7ed6', 'F106': '#0ca678', 'F129': '#66a80f', 'F146': '#f59f00',
        'F158': '#f76707', 'F184': '#e03131', 'F213': '#862e9c'}
-YL = {'cand2': (0.6, 3.0), 'cand3': (0.6, 2.4), 'cand5': (0.6, 1.6), 't5867': (0.6, 5.5), 't3825': (0, 12), 't6173': (0.3, 1.2), 't3006': (0, 2), 't5498': (0, 1.5), 't628': (0, 1.5)}
-fig, ax = plt.subplots(3, 3, figsize=(10, 8.4), sharey=False); ax = ax.ravel()
-for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173', 't3006', 't5498', 't628'], [f'Candidate {i}' for i in range(1, 10)]):
+YL = {'cand2': (0.6, 3.0), 'cand3': (0.6, 2.4), 'cand5': (0.6, 1.6), 't5867': (0.6, 5.5), 't3825': (0, 12), 't6173': (0.3, 1.2), 't3006': (0, 2), 't5498': (0, 1.5), 't628': (0, 1.5), 'd2': (0.6, 3), 'd0': (0.6, 3), 'd1': (0.6, 3)}
+fig, ax = plt.subplots(3, 4, figsize=(12.5, 8.4), sharey=False); ax = ax.ravel()
+for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173', 't3006', 't5498', 't628', 'd2', 'd0', 'd1'], [f'Candidate {i}' for i in range(1, 13)]):
     S = P[P.target == tg]; b = res[tg][0]
     tt = np.linspace(61310, 61340, 400)
     t, y, w = b['w']; rs = np.random.default_rng(1)
@@ -84,9 +84,9 @@ for a, tg, lab in zip(ax, ['cand2', 'cand3', 'cand5', 't5867', 't3825', 't6173',
         fl = 10 ** (-0.4 * g.dm); fe = fl * 0.4 * np.log(10) * g.e
         a.errorbar(g.t - MJD_OCT1, fl, fe, fmt='o', ms=4, color=col[f], label=f)
     a.set_title(lab, fontsize=10)
-    if a in ax[6:]: a.set_xlabel('Days since 2026 Oct 1 (UT)')
+    if a in ax[8:]: a.set_xlabel('Days since 2026 Oct 1 (UT)')
     a.set_xlim(-3, 25); a.set_ylim(*YL[tg])
-for a in (ax[0], ax[3], ax[6]): a.set_ylabel('Flux relative to Oct 7')
+for a in (ax[0], ax[4], ax[8]): a.set_ylabel('Flux relative to Oct 7')
 hl = {}
 for a in ax:
     for hh, ll in zip(*a.get_legend_handles_labels()): hl.setdefault(ll, hh)

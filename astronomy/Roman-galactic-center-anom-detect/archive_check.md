@@ -86,4 +86,4 @@ Tested on 2026-12-22 with the image photometry, fits and report checks used for 
 - Difference images show one clean, centered source for each of the three.
 - No OGLE or KMTNet 2026 event within 29', nothing in VSX, Gaia DR3 variability or the Skydex repository. SIMBAD did not answer (gateway errors): **not checked**. ATel not checked.
 - All three were at their 2010-2019 level on October 7 and then rose in both filters equally. Peak date and timescale are open (tE 3 to 160 days), and F062 is too faint to exclude outbursts.
-- They are at least as well supported as Candidates 7 to 9, which have no measured quiet level. The note mentions them but does not list them.
+- They are at least as well supported as Candidates 7 to 9, which have no measured quiet level. They are Candidates 10 (266.81142), 11 (265.38028) and 12 (265.67063) of the note. They pass every numerical cut of `65_vet_select.py`.

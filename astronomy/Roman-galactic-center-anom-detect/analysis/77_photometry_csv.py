@@ -14,6 +14,10 @@ for k, (ra, de) in POS.items():
     d = ((T.ra - ra) * .87) ** 2 + (T.dec - de) ** 2; assert d.min() ** .5 * 3600 < 0.3, k; X = R[R.tid == T.tid[d.idxmin()]]
     if k[-1] in '789': X = X[X.filt != 'F062']      # too faint in F062 to use; not in the published table
     o.append(X.assign(object=k, method=X.method.map({'same': 'same_filter', 'color': 'color_pred'})))
+# Candidates 10-12: stars dropped by the VVV cut, measured separately (80_dropped_four.py)
+X = pd.read_csv('data/dropped_stars_photometry.csv'); X = X[X.filt != 'F062']; X['object'] = X.ra.map({266.81142: 'Candidate 10', 265.38028: 'Candidate 11', 265.67063: 'Candidate 12'})
+X['method'] = X.method.map({'same': 'same_filter', 'color': 'color_pred'}).where(X.err > 0, 'reference')      # a single Oct 7 exposure is its own reference
+o.append(X)
 D = pd.concat(o).rename(columns={'t': 'mjd', 'filt': 'filter', 'fs': 'exposure', 'dm': 'dmag', 'err': 'dmag_err'})
-D = D.sort_values(['object', 'mjd'])[['object', 'mjd', 'filter', 'exposure', 'dmag', 'dmag_err', 'method']]; D['mjd'] = D.mjd.round(6); D[['dmag', 'dmag_err']] = D[['dmag', 'dmag_err']].round(4)
+D['k'] = D.object.map(lambda x: (not x.startswith('Cand'), int(x.split()[1]) if x.startswith('Cand') else 0)); D = D.sort_values(['k', 'object', 'mjd'])[['object', 'mjd', 'filter', 'exposure', 'dmag', 'dmag_err', 'method']]; D['mjd'] = D.mjd.round(6); D[['dmag', 'dmag_err']] = D[['dmag', 'dmag_err']].round(4)
 D.to_csv(sys.argv[1] if len(sys.argv) > 1 else 'rnaas/roman_photometry.csv', index=False); print(len(D), 'rows')

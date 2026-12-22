@@ -59,7 +59,7 @@ export ROMAN_GC_WORK=/path/with/space  # large intermediate files; default ./wor
 | VSX, Gaia DR3 variability, SIMBAD | VizieR (CfA) and SIMBAD (Harvard) mirrors | Prior reports |
 | Cao et al. 2026 | Zenodo 10.5281/zenodo.25146629 and the Skydex repository | Control stars, prior reports |
 
-Photometry of the candidates: Zenodo [10.5281/zenodo.25466757](https://doi.org/10.5281/zenodo.25466757) (version 3, Candidates 1 to 5). The table for all nine
+Photometry of the candidates: Zenodo [10.5281/zenodo.25466757](https://doi.org/10.5281/zenodo.25466757) (version 3, Candidates 1 to 5). The table for all twelve
 is `rnaas/roman_photometry.csv`, which will be the next version. 10.5281/zenodo.25219100 always points to the latest version.
 
 ### Level 1: fits, Figure 1 and the PDF (1 minute, no downloads)
@@ -91,7 +91,7 @@ python analysis/19_lightcurves.py                       # Oct 7 to Oct 19-20 cha
 python analysis/20_microlensing.py                      # 421 tight, 14 final (ml_gold.csv)
 python analysis/22_ml_vet.py                            # image photometry
 python analysis/23_ml_jdates.py                         # Candidate 2 on Sep 30
-# second search (Candidates 4 to 9)
+# second search (Candidates 4 to 12)
 python analysis/54_aper_lightcurves.py                  # same, 0.2" apertures
 python analysis/58_relaxed_select.py                    # F184 + F213 only
 python analysis/76_pool_tables.py pool
