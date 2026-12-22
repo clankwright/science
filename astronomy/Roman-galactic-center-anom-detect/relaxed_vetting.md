@@ -7,7 +7,7 @@ Stars with |dm| >= 0.5 from `out/relaxed/vet_shortlist_pool.csv`, minus tids 586
 - `m213` in the relaxed-pool tables is the **Oct 19** magnitude (`m5` in 54, copied by 58). It was read as Oct 7 on 2026-12-20.
 - Catalog F213 for tid 6173: 15.99 on Oct 7, 16.97 on Oct 20. VIRAC2: Ks 15.20 = 17.19 AB with the local offset (1.99), 2nd to 98th percentile 17.06 to 17.44. So Oct 20 is at the old level, 0.2 mag above its mean, and Oct 7 was 1.2 mag brighter.
 - A lens tied to the VVV baseline fits: chi2 1.5 for 7 Roman points plus the VVV level. The reason given for dropping Candidate 6 is wrong.
-- The note quotes F213 17.2 and 16.5 for Candidates 4 and 5 with no date. These are Oct 19 values. Oct 7 is 18.75 and 19.00.
+- The Zenodo v3 note quotes F213 17.2 and 16.5 for Candidates 4 and 5 with no date (fixed in the 2026-12-22 draft). These are Oct 19 values. Oct 7 is 18.75 and 19.00.
 
 ## Result
 
