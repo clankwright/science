@@ -21,6 +21,7 @@ for f in ['F184', 'F213', 'F062']:
 A, B = T['F213'], T['F184']
 d, j = cKDTree(xy(B.ra, B.dec)).query(xy(A.ra, A.dec), distance_upper_bound=0.1)
 ok = np.isfinite(d); A = A[ok].reset_index(drop=True); B = B.iloc[j[ok]].reset_index(drop=True)
+# m213 is the plan 5 (Oct 19) magnitude, NOT Oct 7: Oct 7 = m213 - dm213
 M = pd.DataFrame(dict(ra=A.ra, dec=A.dec, m213=A.m5, dm213=A.dm, dm184=B.dm, z213=A.z, z184=B.z,
                       n3=np.minimum(A.n3, B.n3), fl=A.fl | B.fl, e=np.hypot(A.e5, B.e5)))
 M = M[np.sign(M.dm213) == np.sign(M.dm184)]

@@ -65,6 +65,8 @@ Open issue for Rob: Candidate 6 (tid 6173) VIRAC2 Ks 15.20 Vega = 17.05 AB over 
 Rob 2026-12-20: Candidate 6 dropped. Title "Five Microlensing Candidates..."; abstract, text, fig1 (five panels, legend in the sixth slot), roman_photometry.csv and out/zenodo_v3/ (CSV, PDF, description) updated. Word count 1,413, abstract 135. Still waiting: Rob reserves the Zenodo v3 DOI, then replace `[ZENODO: new version DOI]` and the v1 DOI in the \dataset link, rebuild the PDF into out/zenodo_v3/, rerun 67 on upload day, merge.
 2026-12-20 later: Zenodo v3 PUBLISHED 2026-12-20 (Rob approved): https://zenodo.org/records/25466757, DOI 10.5281/zenodo.25466757 reserved (account rob@clankwright.com). Title "...five microlensing candidates...", version v3, files roman_photometry.csv (md5 3fd683f9...) and rnaas_note_preprint.pdf rebuilt with the DOI (md5 61cc0516...). DOI in note.tex \dataset link; marker removed. Checks rerun (67; Skydex repo 5d7b5ff, 23,988 files): clean. Merged to main 2026-12-20. Remaining: rerun checks on arXiv upload day; give rnaas/note.pdf to the arXiv upload; RNAAS in January (rebuild out/rnaas_submission.zip from this note).
 
+**Open issue for Rob (2026-12-22):** the reason for dropping Candidate 6 (tid 6173) was wrong: the 16.97 used as its Oct 7 magnitude is the Oct 20 one. It returned to its VVV level, and a lens with the VVV baseline fits. The published note also gives Oct 19 F213 magnitudes for Candidates 4 and 5 without a date (Oct 7: 18.75, 19.00). Decide before the arXiv upload. Details and 11 more vetted stars: `relaxed_vetting.md`.
+
 ## Status 2026-12-14: WAITING ON HOLDUPS
 
 All active work is paused until one of these arrives:

@@ -505,3 +505,11 @@ Scripts 61-66. Targets: 6,222 relaxed-pool stars (|dm213| >= 0.3, F184/F213 agre
 - **Limits:** raw stamp differences (no PSF matching) are dipole-dominated at 0.3 mag, so by-eye vetting is decisive only above about 0.5 mag (14 new stars). Many short-list stars are fainter than VVV's limit (no history). Not yet checked against OGLE/KMTNet alerts or Skydex's full finding list.
 - **Prior-report check, 14 strongest new (|dm| >= 0.5), 2026-12-20 (67):** no OGLE or KMTNet 2026 alert within 60" (nearest: tid 5867 at 62" from KMT-2026-BLG-1205, tid 6173 at 147" from KMT-2026-BLG-0219); no SIMBAD object within 5.4"; no VSX or Gaia DR3 variable within 2"; no match within 3" in the Skydex repo (24,327 files, pulled 2026-12-20). Skydex Zenodo data files not rescanned for these. Table: out/relaxed/shortlist_followup.csv.
 - **PSF-matched difference cutouts (68), 2026-12-20:** Oct 19 F213 resampled onto the Oct 7 grid through both WCSs, then a 7x7 kernel plus constant fitted over an 81x81 px stamp with the target masked. Raw-subtraction dipoles disappear. Nearly all 92 short-list stars, down to 0.3 mag, now show a single one-signed residual on the target; leftover structure sits on saturated neighbors, cosmic rays or diffuse background (tid 5649: banding across the stamp, doubtful). Pages: out/relaxed/diffpages/diff_00..11.png (sorted brightest change first).
+
+## Vetting the 11 strongest new relaxed-pool stars (2026-12-22, analysis/69-73)
+
+Full table and reasons: `relaxed_vetting.md`.
+- **Correction:** `m213` in the relaxed-pool tables is the Oct 19 magnitude. tid 6173 was 15.99 on Oct 7 and 16.97 on Oct 20, against 17.19 in VVV: it returned to its VVV level and did not fade below it. The "0.7 mag below VVV" reason for dropping Candidate 6 is wrong. F213 magnitudes quoted above for tids 3825, 5867 and 6173 are also Oct 19 values.
+- **Good candidates:** 3006 (rise and fall), 5498 and 628 (decline only). **Possible:** 5065, 2354, 2075, 4579, 2965. **Doubtful:** 5504, 2799. **Not microlensing:** 2022 (0.6 mag below VVV on Oct 7, back to normal by Oct 12).
+- F213 (AB) minus VVV Ks (Vega) measured per field: 1.95 to 2.02, not 1.85.
+- ESO SODA gives VVV pawprint cutouts (about 1 min each). VSA GetImage stalls under parallel requests. ATel blocks fast scans.
