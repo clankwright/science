@@ -3,8 +3,8 @@
 # Reports the candidate pool and recovery of the Skydex stars (Zenodo 10.5281/zenodo.25146629) and our 3.
 import glob, numpy as np, pandas as pd
 from scipy.spatial import cKDTree
-W = '/home/jovyan/work/roman_gc'
-S = pd.read_csv(f'{W}/lc/skydex.csv')
+from rpaths import W
+S = pd.read_csv('data/skydex_stars.csv')
 ours = pd.DataFrame(dict(internal_id=['cand2', 'cand3', 'cand5'], set='ours',
                          ra_deg=[265.60401, 267.65977, 268.68558], dec_deg=[-28.25924, -30.27733, -29.54384]))
 S = pd.concat([S, ours], ignore_index=True)

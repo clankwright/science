@@ -1,8 +1,8 @@
 # Locate Skydex stars (Zenodo 10.5281/zenodo.25146629) in our per-star light curve tables
 # (lc_out = catalog flux within 0.5", lc_aper_out = 0.2" aperture) and report the census cuts each fails.
 import glob, numpy as np, pandas as pd
-W = '/home/jovyan/work/roman_gc'
-S = pd.read_csv(f'{W}/lc/skydex.csv')
+from rpaths import W
+S = pd.read_csv('data/skydex_stars.csv')
 out = []
 for d in ['lc_out', 'lc_aper_out']:
     for p in sorted(glob.glob(f'{W}/{d}/*.parquet')):

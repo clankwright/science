@@ -2,7 +2,7 @@
 # blend dependence, recovery of candidates 2/3/5, known events, and the 421-star tight list.
 import numpy as np, pandas as pd, glob
 from scipy.spatial import cKDTree
-B = '/home/jovyan/work/roman_gc'
+from rpaths import W as B
 xy = lambda ra, dec: np.c_[np.asarray(ra) * np.cos(np.radians(-29)) * 3600, np.asarray(dec) * 3600]
 A = pd.read_parquet(f'{B}/lc/aper_census.parquet'); O = pd.read_parquet(f'{B}/lc/variables_2filt.parquet')
 O['dm'] = O[['dm_F062', 'dm_F184', 'dm_F213']].median(axis=1)

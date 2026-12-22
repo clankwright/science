@@ -29,7 +29,7 @@ from astroquery.jplhorizons import Horizons
 from astroquery.mast import MastMissions, conf
 
 conf.timeout = 600
-WORK = '/home/jovyan/work/roman_gc'
+WORK = os.environ.get('ROMAN_GC_WORK', 'work')
 SLIM = os.path.join(WORK, 'cats_slim')
 os.makedirs(SLIM, exist_ok=True)
 V_MAX = 22.0

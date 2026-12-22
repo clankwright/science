@@ -1,0 +1,16 @@
+# Direct dependencies of the microlensing scripts, pinned to the versions used for the note (Python 3.14).
+# requirements-lock.txt lists every installed package.
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+scipy==1.18.1
+matplotlib==3.11.2
+astropy==8.0.3
+astroquery==0.4.12
+pyvo==1.10.0
+photutils==3.1.1
+requests==2.34.2
+roman_datamodels==1.2.0
+asdf==6.0.0
+gwcs==1.0.4
+s3fs==2026.9.0

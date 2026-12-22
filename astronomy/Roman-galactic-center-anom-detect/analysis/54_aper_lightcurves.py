@@ -4,8 +4,8 @@
 # between the dates within 0.2% (53_psf_vs_date.py). Same anchors, matching (0.1"), local
 # correction and z as 19_lightcurves.py. Output: lc_aper_out/, lc/aper_census.parquet.
 import os, sys, time, glob
-exec(open('/home/jovyan/work/roman_gc/lc19.py').read())
-SL = '/tmp/lc_cats_aper'; TO = f'{W}/lc_aper_out'
+import rpaths; exec(open(rpaths.src('19_lightcurves.py')).read().split("\nif __name__ ==")[0])
+SL = f'{SCRATCH}/lc_cats_aper'; TO = f'{W}/lc_aper_out'
 for d in (SL, TO): os.makedirs(d, exist_ok=True)
 CA = ['ra', 'dec', 'psf_flux', 'psf_flux_err', 'psf_flags', 'aper02_flux', 'aper02_flux_err']
 

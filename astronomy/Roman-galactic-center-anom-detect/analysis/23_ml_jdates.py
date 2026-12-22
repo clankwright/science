@@ -1,8 +1,13 @@
 """Add dataset J (program 1054 plan 2, Sep 29-30) photometry for microlensing candidate 3, on the same
-comparison set as analysis/22_ml_vet.py (run on the Nexus after exec of _21.py and _22.py).
+comparison set as analysis/22_ml_vet.py (run 22 first).
+Run: python analysis/23_ml_jdates.py   Output: $ROMAN_GC_WORK/lc/ml_vet_phot_J_cand3.csv
 F213 is measured against plan 3 F213 directly; F087/F146 against a color prediction from plan 3."""
+import numpy as np, pandas as pd
+from concurrent.futures import ThreadPoolExecutor
 from matplotlib.path import Path as _P
 from astropy.time import Time
+from rpaths import W, load
+V22 = load('22_ml_vet.py'); L, TARGETS, exposures, comps, measure_one = V22.L, V22.TARGETS, V22.exposures, V22.comps, V22.measure_one
 
 
 def jexposures(ra, dec, plan=2):
@@ -46,3 +51,6 @@ def vet_j(name):
         out.append(dict(target=name, plan=2, filt=g.filt, t=g.t, fs=g.fs, method='color_pred', dm=r[0], err=s))
     print(f'{name}: {len(J)} J exposures measured', flush=True)
     return pd.DataFrame(out)
+
+
+if __name__ == '__main__': vet_j('cand3').to_csv(f'{W}/lc/ml_vet_phot_J_cand3.csv', index=False)

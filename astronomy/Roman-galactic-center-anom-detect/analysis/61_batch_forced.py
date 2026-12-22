@@ -8,7 +8,7 @@ import os, io, sys, time, glob
 import numpy as np, pandas as pd
 from scipy.spatial import cKDTree
 from concurrent.futures import ThreadPoolExecutor
-exec(open('/home/jovyan/work/roman_gc/lc19.py').read())
+import rpaths; exec(open(rpaths.src('19_lightcurves.py')).read().split("\nif __name__ ==")[0])
 from matplotlib.path import Path as _P
 from astropy.time import Time
 import roman_datamodels as rdm
@@ -56,7 +56,7 @@ def positions(E):
         k = (ref < 0) & full_inside(pa, T.ra.values, T.dec.values, 3.0)
         ref[k] = j
     log('targets with a plan 3 F213 reference:', (ref >= 0).sum(), 'of', len(T))
-    with ThreadPoolExecutor(16) as ex: list(ex.map(slim, E3.fileSetName if 'fileSetName' in E3 else E3.fs))
+    with ThreadPoolExecutor(16) as ex: list(ex.map(slim, E3.fs[np.unique(ref[ref >= 0])]))      # only catalogs used as a reference
     rows = []; cid = {}
     for j in np.unique(ref[ref >= 0]):
         B = load(E3.fs[j])

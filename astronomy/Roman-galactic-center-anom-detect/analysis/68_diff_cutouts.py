@@ -6,7 +6,7 @@
 import io, sys, numpy as np, pandas as pd, roman_datamodels as rdm, s3fs, matplotlib
 from scipy.ndimage import map_coordinates
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
-W = '/home/jovyan/work/roman_gc'; V = f'{W}/vet61'; H = 40; S = 20; K = 3
+from rpaths import W; V = f'{W}/vet61'; H = 40; S = 20; K = 3
 tids = [int(x) for x in sys.argv[1].split(',')]; labels = sys.argv[3].split('|') if len(sys.argv) > 3 else [''] * len(tids)
 R = pd.read_parquet(f'{W}/lc/vet62_exposures.parquet'); P = pd.read_parquet(f'{V}/positions.parquet')
 pos = P[P.kind == 't0'].set_index('id')[['ra', 'dec']]

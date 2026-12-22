@@ -1,5 +1,5 @@
-"""Image-level vetting of microlensing candidates (runs on the Nexus after exec of _21.py, which loads
-the light-curve helpers as module L).
+"""Image-level vetting of microlensing candidates (helpers of 19_lightcurves.py as module L).
+Run: python analysis/22_ml_vet.py   Output: $ROMAN_GC_WORK/lc/ml_vet_phot.csv
 
 For each target, every exposure of plans 3-5 that fully covers it: forced aperture photometry
 (r = 2 px, sky annulus 6-10 px) on the cal image at the fixed sky position, calibrated per exposure
@@ -8,12 +8,16 @@ exposure: change in magnitude relative to the median of plan 3 in the same filte
 the comparison stars (empirical error), and the comparisons' own changes. Two known 2026 KMTNet
 events serve as controls.
 """
-import io, time
+import io, os, time
+import numpy as np, pandas as pd
+from scipy.spatial import cKDTree
+from rpaths import W, load
 from concurrent.futures import ThreadPoolExecutor
 import roman_datamodels as rdm
+L = load('19_lightcurves.py')
 
 TARGETS = {
-    'cand2': (265.6040, -28.2590), 'cand3': (267.6600, -30.2770), 'cand5': (268.6860, -29.5440),
+    'cand2': (265.60401, -28.25924), 'cand3': (267.65977, -30.27733), 'cand5': (268.68558, -29.54384),
     'KMT-1867': (267.530375, -30.806139), 'KMT-2105': (268.163667, -30.248661),
 }
 R_AP, R_IN, R_OUT = 2.0, 6.0, 10.0
@@ -21,6 +25,7 @@ NCOMP, COMP_R, COMP_DM = 150, 60.0, 1.5
 
 
 def _gold():
+    if not os.path.exists(f'{W}/lc/ml_gold.csv'): return      # the rounded positions above are recentered in comps()
     g = pd.read_csv(f'{W}/lc/ml_gold.csv')
     for k, (ra, dec) in list(TARGETS.items()):
         if k.startswith('cand'):
@@ -137,3 +142,6 @@ def run():
     R = pd.concat([vet(k, *v) for k, v in TARGETS.items()], ignore_index=True)
     R.to_csv(f'{W}/lc/ml_vet_phot.csv', index=False)
     return R
+
+
+if __name__ == '__main__': run()

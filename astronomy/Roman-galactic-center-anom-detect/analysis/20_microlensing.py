@@ -7,7 +7,7 @@
 import numpy as np, pandas as pd
 from scipy.spatial import cKDTree
 
-W = '/home/jovyan/work/roman_gc'
+from rpaths import W
 FILTS = ('F062', 'F184', 'F213')
 DEC0 = np.radians(-29.0)
 
@@ -119,3 +119,27 @@ def plan4_check(S, L, rad=40.0):
         rows.append(out)
     R = pd.DataFrame(rows, index=S.index)
     return pd.concat([S, R], axis=1)
+
+
+# ---- final cuts of the first search (F062 required) -------------------------------------------
+def tight(S):
+    """All three filters, equal change (chi2 < 6, 3% allowance), steady on Oct 7 (zs < 2), |change| >= 0.1 mag."""
+    D = S[[f'dm_{f}' for f in FILTS]].values.astype(float); E = S[[f'sig_{f}' for f in FILTS]].values.astype(float); w = 1 / E ** 2
+    mu = (D * w).sum(1) / w.sum(1); chi2 = ((D - mu[:, None]) ** 2 / (E ** 2 + (0.03 * mu[:, None]) ** 2)).sum(1)
+    S = S.assign(mu=mu, chi2=chi2)
+    zs = S[[f'zs_{f}' for f in FILTS]].max(axis=1, skipna=False)
+    return S[np.isfinite(D).all(1) & (chi2 < 6) & (zs < 2) & (abs(mu) >= 0.1)].sort_values('mu')
+
+
+def gold(S):
+    """|change| >= 0.2 mag and an Oct 12 F158 change above 2 sigma lying between 0 and the Oct 19 change (25% allowance)."""
+    f = S.d4_F158 / S.mu
+    return S[(abs(S.mu) >= 0.2) & (abs(S.d4_F158) > 2 * S.s4_F158) & (f > 0) & (f < 1.25)]
+
+
+if __name__ == '__main__':
+    from rpaths import load
+    L = load('19_lightcurves.py'); C = pd.read_parquet(f'{W}/lc/lc_flagged.parquet')
+    S = select(C); T = plan4_check(tight(S).reset_index(drop=True), L); G = gold(T)
+    T.to_csv(f'{W}/lc/ml_candidates.csv', index=False); G.to_csv(f'{W}/lc/ml_gold.csv', index=False)
+    print(f'microlensing-like {len(S)}, tight {len(T)}, gold {len(G)}')

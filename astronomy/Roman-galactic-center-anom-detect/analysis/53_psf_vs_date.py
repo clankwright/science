@@ -3,7 +3,7 @@
 # falls inside plan 3 or plan 4. Every 6th exposure per (plan, filter, detector).
 import os, numpy as np, pandas as pd, s3fs, pyarrow.parquet as pq
 from concurrent.futures import ThreadPoolExecutor
-B = '/home/jovyan/work/roman_gc'; ZP = 31.4
+from rpaths import W as B; ZP = 31.4
 fs = s3fs.S3FileSystem(anon=True, default_cache_type='none')
 O = pd.concat([pd.read_csv(f'{B}/obs_1054_plan{p}_all.csv') for p in range(1, 6)])
 O = O[O.ma_table_name.str.startswith('IM')].sort_values('exposure_start_time')

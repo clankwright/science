@@ -5,7 +5,7 @@
    CDS Strasbourg returned 404 for SIMBAD TAP and VizieR on 2026-12-11 and 2026-12-13.
 3. Later Roman coverage: MAST Roman mission search within 1".
 
-Usage: .venv/bin/python analysis/29_ml_followup.py OUTDIR
+Usage: python analysis/29_ml_followup.py OUTDIR
 """
 import html, math, os, re, sys
 import requests

@@ -2,7 +2,7 @@
 1. Nearest 2026 OGLE EWS / KMTNet alerts (analysis/29_ml_followup.events).
 2. SIMBAD within 5.4" and VSX / Gaia DR3 variability within 2" (CfA / Harvard mirrors).
 3. Skydex repo (local clone, path argv[1]): every text file scanned for decimal RA/Dec pairs and J-names within 3".
-Usage: .venv/bin/python analysis/67_shortlist_followup.py SKYDEX_REPO
+Usage: python analysis/67_shortlist_followup.py SKYDEX_REPO
 """
 import os, re, sys, math, importlib.util, requests, pandas as pd
 spec = importlib.util.spec_from_file_location('f29', 'analysis/29_ml_followup.py'); f29 = importlib.util.module_from_spec(spec); spec.loader.exec_module(f29)

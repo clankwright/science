@@ -1,11 +1,10 @@
 """Single-lens fits and the figure for the microlensing research note (2026-12-13).
 
-Input: out/lc/ml_vet_phot.csv (22_ml_vet.py) and out/lc/ml_vet_phot_J_cand3.csv (23_ml_jdates.py);
-Candidates 4-9 (relaxed pool) from out/relaxed/vet62_exposures.parquet (61_batch_forced.py).
+Input: rnaas/roman_photometry.csv, the published per-exposure photometry (built by 77_photometry_csv.py).
 Points: mean change per (date, filter); error = max(median per-exposure error / sqrt(n), 0.01 mag floor).
 Model: dm = c - 2.5 log10(fs A(u) + 1 - fs), u^2 = u0^2 + ((t - t0)/tE)^2, c free (plan 3 need not be baseline).
 Grid over t0, tE, u0, fs; c solved per grid point. Reports best chi2 and ranges with dchi2 < 4.
-Usage: .venv/bin/python analysis/30_ml_note_fig.py [outdir]
+Usage: python analysis/30_ml_note_fig.py [outdir]
 """
 import sys, os
 import numpy as np, pandas as pd
@@ -17,10 +16,10 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'rnaas'
 os.makedirs(OUT, exist_ok=True)
 MJD_OCT1 = 61314.0
 
-NEW = {5867: 't5867', 3825: 't3825', 6173: 't6173', 3006: 't3006', 5498: 't5498', 628: 't628'}   # note's Candidates 4-9
-R = pd.read_parquet('out/relaxed/vet62_exposures.parquet')
-R = R[R.tid.isin(NEW)].assign(target=lambda x: x.tid.map(NEW))[['target', 'plan', 'filt', 't', 'dm', 'err']]
-d = pd.concat([pd.read_csv('out/lc/ml_vet_phot.csv'), pd.read_csv('out/lc/ml_vet_phot_J_cand3.csv'), R])
+KEY = {'Candidate 1': 'cand2', 'Candidate 2': 'cand3', 'Candidate 3': 'cand5', 'Candidate 4': 't5867', 'Candidate 5': 't3825', 'Candidate 6': 't6173',
+       'Candidate 7': 't3006', 'Candidate 8': 't5498', 'Candidate 9': 't628', 'KMT-2026-BLG-1867': 'KMT-1867', 'KMT-2026-BLG-2105': 'KMT-2105'}
+d = pd.read_csv('rnaas/roman_photometry.csv').rename(columns={'mjd': 't', 'filter': 'filt', 'dmag': 'dm', 'dmag_err': 'err'})
+d['target'] = d.object.map(KEY); d['plan'] = d.exposure.str[7].astype(int)      # r01054<plan>...
 P = (d.groupby(['target', 'plan', 'filt'])
        .agg(t=('t', 'mean'), dm=('dm', 'mean'), n=('dm', 'size'), err=('err', 'median')).reset_index())
 P['e'] = np.maximum(P.err / np.sqrt(P.n), 0.01)

@@ -5,7 +5,7 @@
 # Centering: flux change at E/W/N/S offset apertures (2 px); ax = (dE-dW)/d0, ay = (dN-dS)/d0.
 # Output: lc/vet62_exposures.parquet, lc/vet62_summary.csv.
 import os, glob, numpy as np, pandas as pd
-W = '/home/jovyan/work/roman_gc'; V = f'{W}/vet61'
+from rpaths import W; V = f'{W}/vet61'
 E = pd.read_csv(f'{V}/exposures.csv')[['fs', 'plan', 'filt', 't']]
 P = pd.read_parquet(f'{V}/positions.parquet'); TC = pd.read_parquet(f'{V}/target_comps.parquet')
 T = pd.read_csv(f'{W}/lc/vet_targets.csv')

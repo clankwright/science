@@ -2,7 +2,7 @@
 Why: `m213` in relaxed_pool_02.csv / vet_targets.csv / vet_shortlist*.csv is the PLAN 5 (Oct 19) magnitude (m5 of
 54_aper_lightcurves.py), not Oct 7. Comparing it with VVV as if it were Oct 7 reverses the answer for any large change.
 Needs MAST's public S3 bucket and ESO TAP. Outputs: out/relaxed/new_absphot.csv (per exposure), new_ks_offset.csv.
-Usage: .venv/bin/python analysis/69_new11_absphot.py
+Usage: python analysis/69_new11_absphot.py
 """
 import numpy as np, pandas as pd, pyarrow.parquet as pq, pyarrow.fs as pf, pyvo
 from concurrent.futures import ThreadPoolExecutor

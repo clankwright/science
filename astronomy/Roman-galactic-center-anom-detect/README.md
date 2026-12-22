@@ -33,14 +33,99 @@ Same shape as [Gaia-light-curve-anom-detect](../Gaia-light-curve-anom-detect/):
 - Crowding drives false matches. Vetting is most of the work.
 - TESS is useless here (21 arcsec pixels); Gaia coverage is sparse behind the dust.
 
-## Setup
+## Reproducing the microlensing note
+
+The note is `rnaas/note.tex`. All data are public and need no login. Run everything from this folder.
+
+### Setup
 
 ```
-pip install -r pipeline/requirements.txt
-cd pipeline && python 01_query_mast.py
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt        # pinned; requirements-lock.txt lists every package (Python 3.14)
+export ROMAN_GC_WORK=/path/with/space  # large intermediate files; default ./work. ROMAN_GC_SCRATCH: catalog cache
 ```
 
-Needs astroquery >= 0.4.12.
+`pipeline/requirements.txt` is the older unpinned list for the asteroid work.
+
+### Data sources
+
+| Data | Where | Used for |
+|---|---|---|
+| Roman program 1054, L4 catalogs and L2 images | MAST; read from `s3://stpubdata/roman/public/1054/` (anonymous) | Everything |
+| Roman exposure lists | MAST Roman search (`astroquery`) | Footprints, dates |
+| VVV VIRAC2 sources and light curves, VVV images | ESO TAP (`safcat.VVVX_VIRAC_V2_*`) and SODA | 2010-2019 brightness |
+| Euclid Q2 Galactic Bulge Survey | IRSA, `s3://nasa-irsa-euclid-q2/` | March 2025 brightness of Candidates 2 and 3 |
+| OGLE EWS, KMTNet 2026 event lists | Survey web pages | Prior reports |
+| VSX, Gaia DR3 variability, SIMBAD | VizieR (CfA) and SIMBAD (Harvard) mirrors | Prior reports |
+| Cao et al. 2026 | Zenodo 10.5281/zenodo.25146629 and the Skydex repository | Control stars, prior reports |
+
+Photometry of the candidates: Zenodo [10.5281/zenodo.25466757](https://doi.org/10.5281/zenodo.25466757) (version 3, Candidates 1 to 5). The table for all nine
+is `rnaas/roman_photometry.csv`, which will be the next version. 10.5281/zenodo.25219100 always points to the latest version.
+
+### Level 1: fits, Figure 1 and the PDF (1 minute, no downloads)
+
+```
+python analysis/30_ml_note_fig.py                       # rnaas/roman_photometry.csv -> fits (printed), rnaas/fig1.pdf and .png
+cd rnaas && tectonic note.tex                           # or pdflatex, twice; aastex701.cls is included
+```
+
+### Level 2: candidate list from stored measurements (1 minute, no downloads)
+
+```
+python analysis/76_pool_tables.py restore               # data/selection_inputs/ -> out/relaxed/
+python analysis/76_pool_tables.py targets               # 11,930 stars -> 6,222 targets + 26 controls
+python analysis/76_pool_tables.py vlc
+python analysis/65_vet_select.py                        # cuts, with the count after each -> 111 stars
+python analysis/76_pool_tables.py short                 # 92 stars, 86 of them new
+python analysis/73_new11_fit.py                         # lens fits of the 14 strongest, with the VVV level
+```
+
+`targets` contains a known flaw that is kept because the published list comes from it: see `archive_check.md`.
+
+### Level 3: from the raw catalogs and images (hundreds of GB read, a day or more; use a machine in AWS us-east-1)
+
+```
+python analysis/75_observation_lists.py                 # exposure lists (MAST is slow)
+# first search (Candidates 1 to 3)
+python analysis/19_lightcurves.py                       # Oct 7 to Oct 19-20 change of every star
+python analysis/20_microlensing.py                      # 421 tight, 14 final (ml_gold.csv)
+python analysis/22_ml_vet.py                            # image photometry
+python analysis/23_ml_jdates.py                         # Candidate 2 on Sep 30
+# second search (Candidates 4 to 9)
+python analysis/54_aper_lightcurves.py                  # same, 0.2" apertures
+python analysis/58_relaxed_select.py                    # F184 + F213 only
+python analysis/76_pool_tables.py pool
+python analysis/59_virac_pool.py                        # VVV matches
+python analysis/60_virac_filter.py
+python analysis/76_pool_tables.py targets
+# image photometry, 11,099 images, about 3 h. Oct 19-20 (plan 5) keeps flagged pixels in the aperture and counts them
+for p in 1 2 3 4; do ONLY_PLAN=$p python analysis/61_batch_forced.py 4; done
+ONLY_PLAN=5 MASK_AP=0 python analysis/61_batch_forced.py 4
+python analysis/62_batch_eval.py
+python analysis/63_virac_lc.py; python analysis/64_virac_controls.py
+python analysis/76_pool_tables.py vlc
+python analysis/76_pool_tables.py nfl
+python analysis/65_vet_select.py; python analysis/76_pool_tables.py short
+# photometry table of the note
+python analysis/77_photometry_csv.py
+```
+
+`python analysis/79_check_subset.py census` and `... photometry` rerun these steps for the field of one star and compare with the stored results.
+
+### Checks on the candidates
+
+```
+python analysis/69_new11_absphot.py                     # Oct 7 and Oct 19-20 magnitudes, F213 - Ks offset
+python analysis/70_vvv_cutouts.py; python analysis/71_vvv_forced.py     # VVV images (about 1 min each), PSF photometry
+python analysis/29_ml_followup.py                       # OGLE, KMTNet, SIMBAD, VSX, Gaia, later Roman data
+python analysis/72_new11_reports.py SKYDEX_REPO         # the same for the second search, plus a clone of the Skydex repository
+python analysis/74_euclid_baseline.py; python analysis/78_euclid_fit.py # March 2025 brightness of Candidates 2 and 3
+```
+
+Results: `relaxed_vetting.md` (second search), `ml_followup.md` (first search), `archive_check.md` (other archives, Euclid). What a rerun reproduced: `reproduction.md`. Failed downloads are skipped with only a `retry` line: rerun 19, 54 and 61 until none is missing.
+
+Scripts not listed here (asteroids, Kuiper belt, dust maps, blink viewer) belong to other parts of the project. They still use paths of the
+Roman Research Nexus account they ran on.
 
 ## References
 

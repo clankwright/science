@@ -12,17 +12,16 @@
 # crowded field the catalog splits blended light differently in each exposure. dmi is the
 # single-source change, for reference.
 #
-# Run on the Nexus: exec(open('19_lightcurves.py').read()); slim_all(); run_all(); combine()
+# Run: python analysis/19_lightcurves.py   (slim_all, run_all, combine)
 import sys, os, time, glob, json
-sys.path.insert(0, '/home/jovyan/work/roman_gc')
 import numpy as np, pandas as pd
 from scipy.spatial import cKDTree
 from matplotlib.path import Path
-import known_asteroids as ka
+from rpaths import W, SCRATCH, load as load_script
+ka = load_script('02_known_asteroids.py', 'known_asteroids')
 
-W = '/home/jovyan/work/roman_gc'
-SL = '/tmp/lc_cats'          # slim per-exposure catalogs (server scratch disk)
-TO = '/home/jovyan/work/roman_gc/lc_out'   # per-anchor star tables (persistent: survives a server crash)
+SL = f'{SCRATCH}/lc_cats'   # slim per-exposure catalogs
+TO = f'{W}/lc_out'          # per-anchor star tables
 OUT = f'{W}/lc'              # persistent results
 for d in (SL, TO, OUT): os.makedirs(d, exist_ok=True)
 ZP = 31.4                    # psf_flux is in nJy
@@ -305,3 +304,7 @@ def ev_sel(S, i):
     out = np.zeros(len(i), bool); ok = i < len(S)
     out[ok] = isev[i[ok]]
     return out
+
+
+if __name__ == '__main__':
+    slim_all(); run_all(); combine()

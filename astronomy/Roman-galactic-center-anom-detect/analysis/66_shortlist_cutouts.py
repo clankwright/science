@@ -3,7 +3,7 @@
 # most comparison stars, scaled to a common zero point, and their difference. Output lc/cutouts_NN.png.
 import io, os, numpy as np, pandas as pd, roman_datamodels as rdm, s3fs, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
-W = '/home/jovyan/work/roman_gc'; V = f'{W}/vet61'; H = 20
+from rpaths import W; V = f'{W}/vet61'; H = 20
 L = pd.read_csv(f'{W}/lc/vet_shortlist.csv'); R = pd.read_parquet(f'{W}/lc/vet62_exposures.parquet')
 P = pd.read_parquet(f'{V}/positions.parquet'); t0 = P[P.kind == 't0'].set_index('id').pid
 fsys = s3fs.S3FileSystem(anon=True)

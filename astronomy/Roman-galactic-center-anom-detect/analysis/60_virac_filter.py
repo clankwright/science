@@ -2,7 +2,7 @@
 import pandas as pd, numpy as np, pyvo, os
 from scipy.spatial import cKDTree
 M = pd.read_csv('out/relaxed/relaxed_pool_02.csv'); V = pd.read_csv('out/relaxed/virac_pool.csv')
-S = pd.read_csv('/tmp/claude-1000/s/706798056510/scratchpad/skydex/sky.csv')
+S = pd.read_csv('data/skydex_stars.csv')
 S = pd.concat([S, pd.DataFrame(dict(internal_id=['cand2', 'cand3', 'cand5'], set='ours', ra_deg=[265.60401, 267.65977, 268.68558], dec_deg=[-28.25924, -30.27733, -29.54384]))], ignore_index=True)
 xy = lambda r, d: np.c_[r * np.cos(np.radians(-29)) * 3600, d * 3600]
 d, j = cKDTree(xy(V.ra, V.de)).query(xy(M.ra, M.dec))

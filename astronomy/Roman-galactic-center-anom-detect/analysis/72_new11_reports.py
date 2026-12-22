@@ -3,7 +3,7 @@ OGLE EWS / KMTNet 2026 alerts; SIMBAD (5.4"); VSX and Gaia DR3 variability (2", 
 scanned for positions within 60" and for "Roman"; arXiv listings since 2026-10-07; Skydex repo (local
 clone, argv[1]) scanned for decimal, sexagesimal and J-name positions within 3", incl. gzip and parquet files.
 A failed request is reported as "error", never as "none". Output: out/relaxed/new11_reports.csv
-Usage: .venv/bin/python analysis/72_new11_reports.py SKYDEX_REPO [N_ATELS=0]
+Usage: python analysis/72_new11_reports.py SKYDEX_REPO [N_ATELS=0]
 """
 import gzip, os, re, sys, time, importlib.util, requests, numpy as np, pandas as pd
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor

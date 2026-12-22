@@ -513,3 +513,12 @@ Full table and reasons: `relaxed_vetting.md`.
 - **Good candidates:** 3006 (rise and fall), 5498 and 628 (decline only). **Possible:** 5065, 2354, 2075, 4579, 2965. **Doubtful:** 5504, 2799. **Not microlensing:** 2022 (0.6 mag below VVV on Oct 7, back to normal by Oct 12).
 - F213 (AB) minus VVV Ks (Vega) measured per field: 1.95 to 2.02, not 1.85.
 - ESO SODA gives VVV pawprint cutouts (about 1 min each). VSA GetImage stalls under parallel requests. ATel blocks fast scans.
+
+## Archive check of the nine candidates and rerunnable pipeline (2026-12-22, analysis/74-79, rpaths.py)
+
+Details: `archive_check.md`, `reproduction.md`, README "Reproducing the microlensing note".
+- **Public photometry after Oct 20 or between the Roman dates:** none for any candidate (Roman, OGLE, KMTNet, ZTF, Rubin). MOA not reachable, ATel skipped.
+- **Euclid Q2 (March 2025) covers Candidates 2 and 3 of the note (cand3, cand5):** 0.39 and 0.27 mag fainter than on Oct 7; none of 660 and 324 comparison stars deviates that much. With this baseline, Candidate 2 has tE 12-17 d (was 12-195). Candidates 7-9 gain nothing.
+- **Undocumented cut found:** the 6,222 vetting targets were those with no VIRAC2 match, or quiet and within 0.5 mag of Ks + 1.85 on **Oct 19** (`m213` again). Stars at their VVV level on Oct 7 that brightened by over 0.5 mag were dropped; four such brightenings were never tested (list in `archive_check.md`).
+- The figure script now reads `rnaas/roman_photometry.csv`. Its chi2 for Candidates 1 and 3 round to 5.8 and 5.2; the note says 5.7 and 5.1.
+- The microlensing scripts take their folders from ROMAN_GC_WORK and ROMAN_GC_SCRATCH. On the Nexus: clone the repository, set ROMAN_GC_WORK to the roman_gc folder, run from the project root (the copies `_19.py`, `lc19.py`, `_22.py` there are no longer used, except by 21, 32 and 37).

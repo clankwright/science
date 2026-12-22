@@ -7,8 +7,8 @@
 import os, glob, time, numpy as np, pandas as pd, s3fs, pyarrow.parquet as pq
 from scipy.spatial import cKDTree
 from concurrent.futures import ThreadPoolExecutor
-B = '/home/jovyan/work/roman_gc'; ZP = 31.4; R = 4.0; DT = 3.0
-SL = '/tmp/lc_cats_xy'; os.makedirs(SL, exist_ok=True)
+from rpaths import W as B, SCRATCH; ZP = 31.4; R = 4.0; DT = 3.0
+SL = f'{SCRATCH}/lc_cats_xy'; os.makedirs(SL, exist_ok=True)
 fs = s3fs.S3FileSystem(anon=True, default_cache_type='none')
 FILTS = ('F062', 'F184', 'F213')
 O = pd.concat([pd.read_csv(f'{B}/obs_1054_plan{p}_all.csv') for p in (3, 5)])

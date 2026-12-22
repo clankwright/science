@@ -3,7 +3,7 @@
 # bias crowded stars, more in F062 than F213. Uses every 3rd anchor.
 import glob, numpy as np, pandas as pd
 from scipy.spatial import cKDTree
-B = '/home/jovyan/work/roman_gc'
+from rpaths import W as B
 rows = []
 for f in sorted(glob.glob(B + '/lc_out/*.parquet'))[::3]:
     filt = f.split('/')[-1][:4]
