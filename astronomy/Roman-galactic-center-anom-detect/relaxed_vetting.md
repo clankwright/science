@@ -11,6 +11,8 @@ Stars with |dm| >= 0.5 from `out/relaxed/vet_shortlist_pool.csv`, minus tids 586
 
 ## Result
 
+Tids 3006, 5498 and 628 are Candidates 7, 8 and 9 in the 2026-12-22 note draft.
+
 Flux is relative to Oct 7. VVV is the 2010-2019 level on the same scale, 1 sigma. chi2: free baseline / baseline tied to VVV (5 Roman points; one more with VVV). Constant-flux chi2 is 400 to 7,700 for all.
 
 | tid | RA, Dec | F213 Oct 7 | Oct 12 | Oct 19-20 | VVV | chi2 | Verdict |
