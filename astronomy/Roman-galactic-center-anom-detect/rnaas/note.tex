@@ -1,4 +1,4 @@
-% Research Notes of the AAS draft, revised 2026-12-14; Candidates 4-5 added 2026-12-20, Candidate 6 restored and 7-9 added 2026-12-22.
+% Research Notes of the AAS draft, revised 2026-12-14; Candidates 4-5 added 2026-12-20, Candidate 6 restored and 7-9 added 2026-12-22; Euclid baselines, the VIRAC2 cut and chi2 rounding added 2026-12-22.
 % Limits (journals.aas.org/research-note-preparation-guidelines, checked 2026-12-14): 1,500 words including
 % title, headers, captions, references and acknowledgments; abstract required, at most 150 words; one figure
 % or one table, not both; no line numbers; first person singular for a single author; AASTeX v7+ preferred.
@@ -29,20 +29,20 @@ I searched public commissioning images of the Galactic Center from the Nancy Gra
 
 Roman \citep{spergel2015} commissioning program 1054 imaged a $3.3^\circ \times 3.3^\circ$ field centered near $l=0.1^\circ$, $b=-0.5^\circ$ in 60\,s exposures: F062, F184 and F213 on October 7 and again on October 19--20, and F106, F129 and F158 on October 12. I used the romancal 1.2.0 level 4 point-spread-function catalogs and calibrated (level 2) images from the Mikulski Archive for Space Telescopes (MAST).
 
-For stars matched within 0.1$''$ on both dates, I computed the change in catalog flux within 0.5$''$, corrected by the median of the 80 nearest similar stars and scaled by the robust scatter. Candidates had to be measured in all three filters, change by at least 5$\sigma$ in two and by at least 0.2\,mag, change by the same amount in every filter, stay constant on October 7, and have an October 12 value between the two. Fourteen passed; difference images left three clean, isolated brightenings, also recovered with fixed 0.2$''$ apertures.
+For stars matched within 0.1$''$ on both dates, I computed the change in catalog flux within 0.5$''$, corrected by the median of the 80 nearest similar stars and scaled by the robust scatter. Candidates had to be measured in all three filters, change by at least 5$\sigma$ in two and by at least 0.2\,mag, change by the same amount in every filter, stay constant on October 7, and have an October 12 value between the two. Fourteen passed; difference images left three clean, isolated brightenings.
 
 I then measured each with forced 2-pixel aperture photometry on every covering image (12 to 18 in October), relative to 150 nearby comparison stars; October 12 changes, in other filters, use each comparison star's color relation.
 
 As a check, the known event KMT-2026-BLG-1867 fades by 0.09 and 0.22\,mag on October 12 and 19--20 (0.07 and 0.18\,mag in the KMTNet model; \citealt{kim2016}), and KMT-2026-BLG-2105 by 0.16 to 0.19\,mag.
 
-A second search followed the independent report of 13 such stars by \citet{cao2026}, most of which my first search missed because they are too red for F062. It requires the same change in fixed-aperture F184 and F213 fluxes only and recovers 23 of their 24 stars. Of 11,930 stars changing by at least 0.3\,mag, mostly pulsating giants, forced photometry on 11,099 images, cuts on centering, flagged pixels, October 12, September and VVV scatter, and point-spread-function-matched difference images leave 86 new stars; 19 of 26 known events pass the same cuts. Of the 14 that change by at least 0.5\,mag, I report six; the other eight are too faint to test against VVV or fit a lens poorly.
+A second search followed the independent report of 13 such stars by \citet{cao2026}, most of which my first search missed because they are too red for F062. It requires the same change in fixed-aperture F184 and F213 fluxes only and recovers 23 of their 24 stars. Of 11,930 stars changing by at least 0.3\,mag, mostly pulsating giants, I kept 6,222: those with no VIRAC2 \citep{smith2025} match, or quiet in VIRAC2 and within 0.5\,mag of its level on October 19--20. This cut also dropped at least three clean brightenings, not listed here. Forced photometry on 11,099 images, cuts on centering, flagged pixels, October 12, September and VVV scatter, and point-spread-function-matched difference images leave 86 new stars; 19 of 26 known events pass the same cuts. Of the 14 that change by at least 0.5\,mag, I report six; the other eight are too faint to test against VVV or fit a lens poorly.
 
 \section{Candidates}
 
 \begin{itemize}
-\item Candidate 1: RA $265.60401^\circ$, Dec $-28.25924^\circ$; AB F062 20.7, F213 16.0 on October 7. Flux relative to October 7: 1.22 on October 12 and 2.05 on October 19--20, still accelerating. VVV VIRAC2 \citep{minniti2010, smith2025} K$_s$ 14.09 shows low scatter over 2010--2019 (15th percentile). Gaia \citep{gaia2016} DR4 \citep{gaia2026} flags it variable (G 20.06), like 26\% of similar nearby sources, but none of its 67 G measurements (2014--2019) is over 0.13\,mag above the median. \citet{cao2026} reported it independently as Roman J174224.96-281533.3, with the same F213 change.
-\item Candidate 2: RA $267.65977^\circ$, Dec $-30.27733^\circ$; F062 21.5, F213 18.1. Relative flux 0.78 on September 30, 1.00 on October 7, 1.36 on October 12 and 1.71 on October 20: the rise speeds up, then slows. Not in Gaia DR3 or DR4; VIRAC2 K$_s$ 16.56, quiet (26th percentile).
-\item Candidate 3: RA $268.68558^\circ$, Dec $-29.54384^\circ$; F062 20.0, F213 18.5. Relative flux 1.11 on October 12 and 1.26 on October 20. Gaia DR4 lists a G 20.1 source 0.07$''$ away with two epoch measurements (2017) and no variability information; the nearest VIRAC2 source is 0.56$''$ away.
+\item Candidate 1: RA $265.60401^\circ$, Dec $-28.25924^\circ$; AB F062 20.7, F213 16.0 on October 7. Flux relative to October 7: 1.22 on October 12 and 2.05 on October 19--20, still accelerating. VVV \citep{minniti2010} VIRAC2 K$_s$ 14.09 shows low scatter over 2010--2019 (15th percentile). Gaia \citep{gaia2016} DR4 \citep{gaia2026} flags it variable (G 20.06), like 26\% of similar nearby sources, but none of its 67 G measurements (2014--2019) is over 0.13\,mag above the median. \citet{cao2026} reported it independently as Roman J174224.96-281533.3, with the same F213 change.
+\item Candidate 2: RA $267.65977^\circ$, Dec $-30.27733^\circ$; F062 21.5, F213 18.1. Relative flux 0.78 on September 30, 1.00 on October 7, 1.36 on October 12 and 1.71 on October 20: the rise speeds up, then slows. Euclid images \citep{euclid2026} give 0.70 in 2025 March. Not in Gaia DR3 or DR4; VIRAC2 K$_s$ 16.56, quiet (26th percentile).
+\item Candidate 3: RA $268.68558^\circ$, Dec $-29.54384^\circ$; F062 20.0, F213 18.5. Relative flux 1.11 on October 12 and 1.26 on October 20; Euclid gives 0.78 in 2025 March. Gaia DR4 lists a G 20.1 source 0.07$''$ away with two epoch measurements (2017) and no variability information; the nearest VIRAC2 source is 0.56$''$ away.
 \end{itemize}
 
 For Candidates 4--9 I list F213 on October 7 and 19--20, then the change in magnitude from October 7 to October 12 (F158) and to October 19--20 (F213/F184, and F062 where measured).
@@ -51,20 +51,20 @@ For Candidates 4--9 I list F213 on October 7 and 19--20, then the change in magn
 \item Candidate 4: RA $268.63926^\circ$, Dec $-28.25534^\circ$; 18.8, 17.2; $-0.31$; $-1.62/{-}1.60/{-}1.56$. VIRAC2: only a rejected source (K$_s$ 17.2, two detections).
 \item Candidate 5: RA $266.17380^\circ$, Dec $-29.21464^\circ$; 19.0, 16.5; $-0.36$; $-2.49/{-}2.47$. No VIRAC2 source within 0.7$''$.
 \item Candidate 6: RA $264.99535^\circ$, Dec $-28.76947^\circ$; 16.0, 17.0; $+0.66$; $+1.00/{+}1.01/{+}1.00$. VIRAC2 K$_s$ 15.20, quiet (35th percentile), corresponds to F213 17.2, within 0.2\,mag of October 19--20.
-\item Candidate 7: RA $266.27648^\circ$, Dec $-29.82689^\circ$; 17.7, 18.5; $-0.39$; $+0.86/{+}0.83$. Seen on both sides of a peak.
+\item Candidate 7: RA $266.27648^\circ$, Dec $-29.82689^\circ$; 17.7, 18.5; $-0.39$; $+0.86/{+}0.83$.
 \item Candidate 8: RA $266.81044^\circ$, Dec $-27.59163^\circ$; 17.3, 18.2; $+0.41$; $+0.87/{+}0.89$.
 \item Candidate 9: RA $265.40538^\circ$, Dec $-28.82965^\circ$; 16.9, 18.0; $+0.44$; $+1.04/{+}1.04$.
 \end{itemize}
 
 Candidates 7--9 have no good VIRAC2 source. Point-spread-function fits to VVV images at the Roman positions limit their 2010--2019 flux to below 0.4 of October 7 (2$\sigma$), so none has faded below its old level. Their October 12 values are corrected for a color term measured on 1,984 stars. Without a shorter-wavelength color, outbursts are not excluded for Candidates 5 and 7--9.
 
-For Candidates 1--3, the change on October 7 and October 19--20 is the same in F062, F184 and F213 within 0.025\,mag (Figure~\ref{fig:lc}). The October 12 values, which depend on the color relation, agree within 0.02\,mag for Candidates 2 and 3 and spread by 0.10\,mag for Candidate 1. A pulsating red giant changes much more at short wavelengths, and eruptive young stars and novae change color. The October 19--20 filters were taken about 2.5\,hr apart on different detector positions, which rules out persistence, single-exposure artifacts and moving objects. Calibration errors are shared by the comparison stars on the same image, and a nonlinearity would not give the same change in F062 and F213. The encircled energy of isolated stars is unchanged within 0.2\% across the focus adjustment between the dates. None of the nine has a counterpart within 2--5$''$ in SIMBAD, VSX or Gaia DR3 variability. The nearest 2026 OGLE \citep{udalski2003} or KMTNet event listed as of December 20 is 62$''$ from Candidate 4, 147$''$ from Candidate 6 and at least 4$'$\ from the others.
+For Candidates 1--3, the change on October 7 and October 19--20 is the same in F062, F184 and F213 within 0.025\,mag (Figure~\ref{fig:lc}). The October 12 values, which depend on the color relation, agree within 0.02\,mag for Candidates 2 and 3 and spread by 0.10\,mag for Candidate 1. A pulsating red giant changes much more at short wavelengths, and eruptive young stars and novae change color. The October 19--20 filters were taken about 2.5\,hr apart on different detector positions, which rules out persistence, single-exposure artifacts and moving objects. Calibration errors are shared by the comparison stars on the same image. None of the nine has a counterpart within 2--5$''$ in SIMBAD, VSX or Gaia DR3 variability. The nearest 2026 OGLE \citep{udalski2003} or KMTNet event listed as of December 20 is 62$''$ from Candidate 4, 147$''$ from Candidate 6 and at least 4$'$\ from the others.
 
-Single-lens models \citep{paczynski1986} with free source fraction and baseline give $\chi^2 = 5.7$, 6.0, 5.1, 3.2, 17.6 and 2.2 for Candidates 1--6 (9, 12, 9, 9, 7 and 9 points), against 467 or more for constant brightness. Candidates 7--9 have five points for five parameters, so their fits ($\chi^2 < 3$) show only that a lens can match them. Best-fit peaks fall near October 17 (2), on or after it (1, 3), near October 19 (4, 5), near October 11 (7) and by October 8 (6, 8, 9); timescales and impact parameters are poorly constrained. These dates are model-dependent: the same fit puts KMT-2026-BLG-2105's peak about two weeks after the KMTNet value.
+Single-lens models \citep{paczynski1986} with free source fraction and baseline give $\chi^2 = 5.8$, 6.0, 5.2, 3.2, 17.6 and 2.2 for Candidates 1--6 (9, 12, 9, 9, 7 and 9 points), against 467 or more for constant brightness. Candidates 7--9 have five points for five parameters, so their fits ($\chi^2 < 3$) show only that a lens can match them. Best-fit peaks fall near October 17 (2), on or after it (1, 3), near October 19 (4, 5), near October 11 (7) and by October 8 (6, 8, 9); timescales and impact parameters are poorly constrained, but adding the Euclid points gives 12--17 days for Candidate 2 and 12--104 for 3. These dates are model-dependent: the same fit puts KMT-2026-BLG-2105's peak about two weeks after the KMTNet value.
 
 \section{Discussion}
 
-The events fell near the end of the bulge season, which may explain the lack of alerts. Dust may also have hidden them: Candidates 1 and 2 are 4.7 and 3.4\,mag fainter in F062 than in F213, so faint and noisy for OGLE and KMTNet. Ground-based survey photometry from late October would fix the peak times and timescales. Per-exposure Roman photometry for the nine candidates and two control events is at Zenodo: \dataset[doi:10.5281/zenodo.25466757]{https://doi.org/10.5281/zenodo.25466757} [ZENODO: new version DOI]
+The events fell near the end of the bulge season, which may explain the lack of alerts. Dust may also have hidden them: Candidates 1 and 2 are 4.7 and 3.4\,mag fainter in F062 than in F213. Per-exposure Roman photometry for the nine candidates and two control events is at Zenodo: \dataset[doi:10.5281/zenodo.25466757]{https://doi.org/10.5281/zenodo.25466757} [ZENODO: new version DOI]
 
 \begin{figure}[ht!]
 \plotone{fig1.pdf}
@@ -72,15 +72,16 @@ The events fell near the end of the bulge season, which may explain the lack of 
 \end{figure}
 
 \begin{acknowledgments}
-This work uses public Nancy Grace Roman Space Telescope data from MAST at the Space Telescope Science Institute; data from the ESA mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC), funded by national institutions, in particular those in the Gaia Multilateral Agreement; and data products from ESO observations under programme ID 179.B-2002 (VVV).
+This work uses public Nancy Grace Roman Space Telescope data from MAST at the Space Telescope Science Institute; data from the ESA mission Gaia, processed by the Gaia Data Processing and Analysis Consortium (DPAC), funded by national institutions, in particular those in the Gaia Multilateral Agreement; Euclid Q2 data from ESA; and data products from ESO programme 179.B-2002 (VVV).
 \end{acknowledgments}
 
 \noindent\textbf{AI disclosure.} Claude (Anthropic) was used under the author's supervision to write and run analysis code, make Figure~\ref{fig:lc} and draft the text. The author checked the results, figure and references and takes full responsibility for the content.
 
-\facilities{Roman, Gaia, ESO:VISTA}
+\facilities{Roman, Gaia, Euclid, ESO:VISTA}
 
 \begin{thebibliography}{}
 \bibitem[Cao et al.(2026)]{cao2026} Cao, A., Cao, A., \& Cao, P. 2026, Galactic bulge microlensing and eruptive variable candidates: supporting data, Zenodo, doi:10.5281/zenodo.25146629
+\bibitem[ESA(2026)]{euclid2026} ESA 2026, Euclid Q2 data, doi:10.57780/esa-ab289b7
 \bibitem[Gaia Collaboration et al.(2016)]{gaia2016} Gaia Collaboration, Prusti, T., de Bruijne, J.~H.~J., et al. 2016, A\&A, 595, A1
 \bibitem[Gaia Collaboration et al.(2026)]{gaia2026} Gaia Collaboration, Brown, A.~G.~A., Vallenari, A., et al. 2026, arXiv:2612.06191
 \bibitem[Kim et al.(2016)]{kim2016} Kim, S.-L., Lee, C.-U., Park, B.-G., et al. 2016, JKAS, 49, 37

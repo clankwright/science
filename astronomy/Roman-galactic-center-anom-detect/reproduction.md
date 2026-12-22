@@ -11,7 +11,7 @@ Levels are those of README, "Reproducing the microlensing note". Levels 1 and 2 
 | Figure 1 | same content; 0.6% of pixels differ, probably the randomly drawn gray curves |
 | `rnaas/note.tex` | compiles with tectonic |
 
-The script gives chi2 5.7505 and 5.1523 for Candidates 1 and 3, which round to 5.8 and 5.2. The note says 5.7 and 5.1.
+The script gives chi2 5.7505 and 5.1523 for Candidates 1 and 3, which round to 5.8 and 5.2. The note said 5.7 and 5.1 and was corrected.
 
 ## Level 2: candidate list from the stored selection tables
 
@@ -22,7 +22,7 @@ The script gives chi2 5.7505 and 5.1523 for Candidates 1 and 3, which round to 5
 | Short-list fits | 73 match `relaxed_vetting.md` |
 | First search | 421 and 14 stars, the same stars |
 
-Undocumented cut found: 11,930 stars became 6,222 by keeping those without a VIRAC2 match, or with (variability percentile < 70 or fewer than 50 detections) and |m213 - (Ks + 1.85)| < 0.5. `m213` is the Oct 19 magnitude. Accepting a match on either Oct 7 or Oct 19 keeps 6,868. Of the 646 extra stars, 4 were never tested (catalog magnitude changes only):
+Undocumented cut found: 11,930 stars became 6,222 by keeping those without a VIRAC2 match, or with (variability percentile < 70 or fewer than 50 detections) and |m213 - (Ks + 1.85)| < 0.5. `m213` is the Oct 19 magnitude. Accepting a match on either Oct 7 or Oct 19 keeps 6,868. Of the 646 extra stars, 4 brightening ones had not been tested (catalog values; three later passed, see `archive_check.md`):
 
 | RA | Dec | dm | Remark |
 |---|---|---|---|

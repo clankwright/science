@@ -55,7 +55,7 @@ Limits: VIS is not a Roman filter; two dates 19 months apart cannot exclude slow
 
 Only survey teams have more on 7 to 9: KMTNet (proprietary), OGLE and PRIME (near-infrared, South Africa, better suited to these red stars).
 
-## A selection cut the note does not mention
+## The VVV cut of the second search, and the stars it dropped
 
 The 11,930 stars of the second search were cut to 6,222 before the image photometry. The rule was never written down; it was recovered
 from the stored tables and reproduces all 6,222 (`analysis/76_pool_tables.py targets`). A star with a VVV match was kept only if
@@ -63,7 +63,7 @@ Ks + 1.85 was within 0.5 mag of its **October 19** F213. That is the October 7 /
 then brightened by more than 0.5 mag was dropped.
 
 - The rule with either date gives 6,868 stars: 646 more, nearly all fades that end below the VVV level (not lens-like).
-- 11 of the added stars brighten. Seven are Candidates 1 and 2 or stars of Cao et al. Four were never tested:
+- 11 of the added stars brighten. Seven are Candidates 1 and 2 or stars of Cao et al. Four had never been tested (catalog values):
 
 | RA, Dec | F213 Oct 7, Oct 19 | Change F213 / F184 | Remark |
 |---|---|---|---|
@@ -72,5 +72,18 @@ then brightened by more than 0.5 mag was dropped.
 | 266.81142, -29.04987 | 16.93, 16.21 | -0.72 / -0.72 | Flagged, one Oct 7 exposure |
 | 267.94378, -28.76132 | 13.90, 12.86 | -1.03 / -1.03 | Flagged, probably saturated |
 
-These are catalog values only: no image photometry, no October 12 check, no prior-report check. The nine candidates are unaffected. The note's
-second-search paragraph should state the cut.
+Tested on 2026-12-22 with the image photometry, fits and report checks used for the others (`analysis/80_dropped_four.py`, photometry in
+`data/dropped_stars_photometry.csv`). Three pass; one cannot be measured.
+
+| RA, Dec | Change Oct 12 (F158) | Change Oct 19-20, F213 / F184 | VVV 2010-2019 | Lens fit with VVV level | Result |
+|---|---|---|---|---|---|
+| 265.38028, -29.40392 | -0.18 | -0.79 / -0.81 | Ks 16.81 = F213 18.79, 0.05 mag from Oct 7; 23rd percentile, 30-day scatter 0.08 | chi2 1.0, 6 points | Passes |
+| 265.67063, -29.48275 | -0.13 | -0.61 / -0.61 | Ks 15.72 = F213 17.69, 0.18 mag fainter than Oct 7; 52nd percentile, scatter 0.06 | chi2 0.2, 6 points | Passes |
+| 266.81142, -29.04987 | -0.12 | -0.71 / -0.70 | Ks 15.00 = F213 16.97, 0.04 mag from Oct 7; 19th percentile, scatter 0.03 | chi2 0.2, 6 points | Passes, the strongest |
+| 267.94378, -28.76132 | - | - | Ks 11.93, scatter 0.20 | - | Saturated on every date checked; not usable |
+
+- Third star: five F213 exposures on Sep 29-30 are 0.72 to 0.74 mag fainter than Oct 19, so it was flat until Oct 7. Its Oct 7 exposure has 5 flagged pixels in the aperture; the September images, free of that problem, give the same change.
+- Difference images show one clean, centered source for each of the three.
+- No OGLE or KMTNet 2026 event within 29', nothing in VSX, Gaia DR3 variability or the Skydex repository. SIMBAD did not answer (gateway errors): **not checked**. ATel not checked.
+- All three were at their 2010-2019 level on October 7 and then rose in both filters equally. Peak date and timescale are open (tE 3 to 160 days), and F062 is too faint to exclude outbursts.
+- They are at least as well supported as Candidates 7 to 9, which have no measured quiet level. The note mentions them but does not list them.

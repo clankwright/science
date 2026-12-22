@@ -119,6 +119,7 @@ python analysis/69_new11_absphot.py                     # Oct 7 and Oct 19-20 ma
 python analysis/70_vvv_cutouts.py; python analysis/71_vvv_forced.py     # VVV images (about 1 min each), PSF photometry
 python analysis/29_ml_followup.py                       # OGLE, KMTNet, SIMBAD, VSX, Gaia, later Roman data
 python analysis/72_new11_reports.py SKYDEX_REPO         # the same for the second search, plus a clone of the Skydex repository
+python analysis/80_dropped_four.py targets           # then 61, 62 in a separate ROMAN_GC_WORK, then stages vvv, reports, fit
 python analysis/74_euclid_baseline.py; python analysis/78_euclid_fit.py # March 2025 brightness of Candidates 2 and 3
 ```
 
