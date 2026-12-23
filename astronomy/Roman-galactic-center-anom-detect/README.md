@@ -128,6 +128,22 @@ Results: `relaxed_vetting.md` (second search), `ml_followup.md` (first search), 
 Scripts not listed here (asteroids, Kuiper belt, dust maps, blink viewer) belong to other parts of the project. They still use paths of the
 Roman Research Nexus account they ran on.
 
+### Checks on the twelve candidates (`candidate_checks.md`)
+
+Needs the exposure lists of 75 in `$ROMAN_GC_WORK`. Scripts 83, 84 and 87 read the image footprints from `out/vet4/vet61/exposures.csv` (written by 61). About 20 GB of downloads go to `out/checks/`.
+
+```
+python analysis/81_get_images.py                          # images listed in out/checks/jobs.csv (copy it from data/checks/)
+for n in $(seq 12); do python analysis/83_centroids.py $n; done; python analysis/88_centroid_table.py
+python analysis/84_c10_neighbor.py
+python analysis/82_null_catalogs.py 11                    # catalogs; the published run used fields 0-8, 26 and 27 of the random order
+python analysis/85_null_lists.py tables 0 11; for s in select virac targets; do python analysis/85_null_lists.py $s; done
+python analysis/86_null_stored.py
+python analysis/87_null_images.py jobs 12; python analysis/87_null_images.py more 9 7      # the list used: data/checks/null_jobs.csv
+python analysis/81_get_images.py out/checks/null_jobs.csv out/checks/nullimg
+for s in measure count vlc count; do python analysis/87_null_images.py $s; done
+```
+
 ## References
 
 - [Roman Commissioning Datasets](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets)

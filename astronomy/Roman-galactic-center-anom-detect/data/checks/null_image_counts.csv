@@ -1,0 +1,7 @@
+how,kind,detectors,start,measured,forced,catalog,center,steady,noflag,vvv,ge05
+inv,inv,5,24,17,1,1,1,1,1,1,0
+random,inv,4,5,4,1,1,1,1,1,0,0
+random,real,8,62,49,15,15,2,2,1,1,0
+random,scr,6,28,7,1,1,0,0,0,0,0
+random,split,6,29,21,1,0,0,0,0,0,0
+split,split,6,83,58,13,10,1,1,0,0,0

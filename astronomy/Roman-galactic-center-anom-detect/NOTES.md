@@ -523,3 +523,11 @@ Details: `archive_check.md`, `reproduction.md`, README "Reproducing the microlen
 - **The four dropped stars, tested 2026-12-22 (80_dropped_four.py):** three pass (265.38028 -29.40392; 265.67063 -29.48275; 266.81142 -29.04987): 0.79, 0.61 and 0.71 mag brighter in F213 by Oct 19, same in F184, from their quiet VVV level. The fourth is saturated.
 - The figure script now reads `rnaas/roman_photometry.csv`. Its chi2 for Candidates 1 and 3 round to 5.8 and 5.2; the note said 5.7 and 5.1 (corrected).
 - The microlensing scripts take their folders from ROMAN_GC_WORK and ROMAN_GC_SCRATCH. On the Nexus: clone the repository, set ROMAN_GC_WORK to the roman_gc folder, run from the project root (the copies `_19.py`, `lc19.py`, `_22.py` there are no longer used, except by 21, 32 and 37).
+
+## Checks on the twelve candidates (2026-12-22, analysis/81-88)
+
+Details: `candidate_checks.md`.
+- **Skydex eclipsing-binary template star 1.82" from Candidate 10:** steady to 0.02 mag between Oct 7 and Oct 19, at most 0.6% of its light in the aperture. Not the cause.
+- **Control lists:** the catalog stages alone give as many split-night targets (2,477) as real ones (2,449) in the same fields; the image cuts remove them. Expected single-night fakes: about 6 or 7 of the 92 short-list stars, 0.7 of the 16 at 0.5 mag or more.
+- **Centroids:** changed light within 27 mas of the star's own centroid for all twelve, F213 and F184.
+- Large downloads now sit in `out/.cache/` (the home backup skips folders named `.cache`), linked from their old places.
