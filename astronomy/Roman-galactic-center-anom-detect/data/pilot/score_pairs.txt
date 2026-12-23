@@ -1,0 +1,46 @@
+real: peaks 29312/26063, after cuts 8003/7150, frame offset [-0.003 -0.005]; both filters same sign 74, opposite sign 4, chance same-sign (shifted) 3
+   both S/N > 8: same 29, opposite 0
+   both S/N > 10: same 9, opposite 0
+   both S/N > 15: same 3, opposite 0
+null: peaks 14687/13156, after cuts 5555/4632, frame offset [-0.005  0.003]; both filters same sign 92, opposite sign 2, chance same-sign (shifted) 2
+   both S/N > 8: same 25, opposite 0
+   both S/N > 10: same 8, opposite 0
+   both S/N > 15: same 1, opposite 0
+fake: peaks 30046/27212, after cuts 9410/8566, frame offset [ 0.003 -0.002]; both filters same sign 1485, opposite sign 2, chance same-sign (shifted) 4
+   both S/N > 8: same 1312, opposite 0
+   both S/N > 10: same 1162, opposite 0
+   both S/N > 15: same 900, opposite 0
+
+fakes on stars, recovered in both filters (rows F213 mag, columns change in mag):
+      mean                         size                
+adm    0.2   0.3   0.5   1.0   2.0  0.2 0.3 0.5 1.0 2.0
+mag                                                    
+15.0  0.50  0.76  0.78  0.65  0.70   30  21  32  23  27
+16.0  0.69  0.93  0.89  0.92  0.95   45  57  54  51  59
+17.0  0.42  0.83  0.95  0.93  0.85   48  58  61  45  54
+18.0  0.45  0.56  0.83  0.87  0.91   55  43  59  55  54
+19.0  0.13  0.32  0.66  0.88  0.91   55  59  53  56  43
+20.0  0.00  0.08  0.45  0.88  0.90   66  50  55  43  52
+STOP TEST, 0.3 mag at F213 17.5-18.5: [35, 48] F213 alone 44
+new light at random places:
+mag    17.0   17.5  18.0   18.5   19.0   19.5   20.0   20.5   21.0   21.5
+mean   0.86   0.82   0.8   0.87   0.89   0.81   0.82   0.75   0.77   0.65
+size  56.00  51.00  51.0  47.00  54.00  68.00  38.00  59.00  53.00  55.00
+
+final cuts:
+  S/N > 6: real 33, null 21; fakes at F213 17.5-18.5: 0.2 mag 0.40, 0.3 mag 0.71, 0.5 mag 0.85, 1 mag 0.93
+  S/N > 7: real 18, null 6; fakes at F213 17.5-18.5: 0.2 mag 0.27, 0.3 mag 0.50, 0.5 mag 0.85, 1 mag 0.93
+  S/N > 8: real 9, null 0; fakes at F213 17.5-18.5: 0.2 mag 0.17, 0.3 mag 0.44, 0.5 mag 0.85, 1 mag 0.93
+  S/N > 10: real 6, null 0; fakes at F213 17.5-18.5: 0.2 mag 0.00, 0.3 mag 0.42, 0.5 mag 0.70, 1 mag 0.93
+known 5497 16.68 catalog dm -0.32 -0.39 | F213 0.027" S/N 19.4 chi2 0.3 dm -0.41 F184 0.026" S/N 18.6 chi2 0.5 dm -0.49
+known 5498 18.17 catalog dm 0.87 0.89 | F213 0.021" S/N -31.7 chi2 0.4 dm 0.91 F184 0.021" S/N -22.0 chi2 1.0 dm 1.09
+           ra       dec        sn      sn_2  nref    dm213     chi2   chi2_2      sep
+7   266.81043 -27.59163 -31.73728 -22.01292     2  0.91342  0.44064  0.97747  0.00650
+18  266.83622 -27.61812  10.55820  11.45228     2 -0.38676  0.20891  0.57001  0.00715
+26  266.87233 -27.64520  -8.73235 -10.82284     3  0.24193  0.13526  0.29290  0.00662
+34  266.86461 -27.67132   9.77168  11.68957     2 -0.29174  0.34143  0.89282  0.01126
+36  266.75559 -27.62142 -20.17632 -10.45120     1  1.29682  0.13217  0.23749  0.00430
+39  266.85484 -27.67945  19.39187  18.63350     2 -0.41341  0.30624  0.48005  0.00912
+40  266.79370 -27.64937  19.64328  18.76620     2 -0.32098  1.09431  0.32627  0.01422
+42  266.76780 -27.64846 -17.21733 -14.05843     3  0.32291  0.18382  0.57905  0.02048
+64  266.77722 -27.69569   8.10035   8.89647     2 -0.38545  0.38102  0.31864  0.00801

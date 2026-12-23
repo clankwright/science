@@ -45,9 +45,11 @@ def refresh_user_cookie(profile):
     """After the user server restarts, its per-server OAuth cookie is new. Run the hub OAuth flow
     with the profile's hub cookies and save the resulting cookies to OVERRIDE (mode 600)."""
     import requests
-    s = requests.Session(); s.cookies.update(cookies(profile))
+    s = requests.Session()                 # hub cookies only: an old per-server cookie sends the login into a redirect loop
+    for k, v in cookies(profile).items():
+        if not k.startswith('jupyterhub-user') and k != '_xsrf': s.cookies.set(k, v, domain=HOST, path='/')
     r = s.get(f'{BASE}/lab', timeout=60, allow_redirects=True)
-    new = {c.name: c.value for c in s.cookies if c.name.startswith('jupyterhub-user') or c.name == '_xsrf'}
+    new = {c.name: c.value for c in s.cookies if c.name.startswith('jupyterhub-user') or (c.name == '_xsrf' and '/user/' in c.path)}
     os.makedirs(os.path.dirname(OVERRIDE), exist_ok=True)
     old = json.load(open(OVERRIDE)) if os.path.exists(OVERRIDE) else {}
     old.update(new)

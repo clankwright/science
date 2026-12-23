@@ -1,6 +1,8 @@
 # Plan: three Roman searches on the Roman Research Nexus (2026-12-22)
 
-No search has been started. The time estimates below replace the first draft's guess of 2 CPU-minutes per image pair.
+**Pilot done 2026-12-23: see `remote_pilot.md`.** Its measured times replace the table below: 5 credits for one pass of search 2 (F213, F184), 4.5 for search 1, 2.5 for F062; about 12 in all, or 18 with fakes and reruns.
+
+No full search has been started. The time estimates below replace the first draft's guess of 2 CPU-minutes per image pair.
 
 ## Time and credits per job (updated 2026-12-22 after a timing test)
 
@@ -86,7 +88,7 @@ Controls from the start: sign-flipped detections, same-night pairs and time-shuf
 | Step | Where | Credits (est.) | Stop if |
 |---|---|---|---|
 | 0. Sign in, check disk, leftover files, speed | Nexus Medium | under 0.1 | done 2026-12-22 |
-| 1. Pilot of the shared engine: one F146 detector with all its frames, one Oct 7/Oct 19 field position in F213 and F184, with fakes | Nexus Small, then Medium | 1 to 2 | fakes at 0.3 mag, F213 = 18 are not recovered, or cost is over twice the estimate |
+| 1. (done 2026-12-23, 0.3 credits) Pilot of the shared engine: one F146 detector with all its frames, one Oct 7/Oct 19 field position in F213 and F184, with fakes | Nexus Small, then Medium | 1 to 2 | fakes at 0.3 mag, F213 = 18 are not recovered, or cost is over twice the estimate |
 | 2. Search 2, F213 and F184 | Nexus Medium | 7 to 10 | |
 | 3. Search 1 | Nexus Medium | 9 to 13 | |
 | 4. Search 2, F062 | Nexus Medium | 3.5 to 5 | |
