@@ -1,0 +1,13 @@
+"""Search 2 result list: cross-match with the relaxed pool, the short list and the twelve candidates, color test, strongest new stars.
+Usage: python 97_full_list.py CHANGES.csv"""
+import sys, numpy as np, pandas as pd
+from scipy.spatial import cKDTree
+U = pd.read_csv(sys.argv[1]); C = np.cos(np.radians(28.9)); xy = lambda d: np.c_[d.ra * C, d.dec] * 3600; near = lambda d: cKDTree(xy(d)).query(xy(U))
+R = pd.read_csv('out/relaxed/relaxed_pool_02.csv'); S = pd.read_csv('data/shortlist.csv'); X = pd.DataFrame([(265.60401, -28.25924), (267.65977, -30.27733), (268.68558, -29.54384), (268.63926, -28.25534), (266.17380, -29.21464), (264.99535, -28.76947), (266.27648, -29.82689), (266.81044, -27.59163), (265.40538, -28.82965), (266.81142, -29.04987), (265.38028, -29.40392), (265.67063, -29.48275)], columns=['ra', 'dec'])
+U['in_pool'] = near(R)[0] < .3; U['in_shortlist'] = near(S)[0] < .3; d, i = near(X); U['candidate'] = np.where(d < .3, i + 1, 0)
+e = lambda f, b, er: 1.0857 * er / np.maximum(b + f, .1 * b.abs() + 1e-3); U['e213'] = np.hypot(e(U.flux, U.base, U.err), .02); U['e184'] = np.hypot(e(U.flux_2, U.base_2, U.err_2), .02); U['solid'] = (U.base > 5 * U.err) & (U.base_2 > 5 * U.err_2) & (U.base + U.flux > 5 * U.err) & (U.base_2 + U.flux_2 > 5 * U.err_2)      # seen clearly on both dates, so the magnitudes mean something
+U['gray'] = (U.dm213 - U.dm184).abs() < .05 + 3 * np.hypot(U.e213, U.e184); big = np.minimum(U.dm213.abs(), U.dm184.abs()); print('all', len(U), '| not in pool', int((~U.in_pool).sum()), '| S/N > 12', int((U.s > 12).sum()), 'not in pool', int(((U.s > 12) & ~U.in_pool).sum())); print('candidates found', sorted(U.candidate[U.candidate > 0].tolist()), 'short list', int(U.in_shortlist.sum()))
+for a in (.3, .5, 1): k = U.solid & (big > a) & (U.s > 12); print(f'|dm| > {a} in both, S/N > 12, measured on both dates: {int(k.sum())}; same change in both filters {int((k & U.gray).sum())}; of these not in pool {int((k & U.gray & ~U.in_pool).sum())}, brighter {int((k & U.gray & ~U.in_pool & (U.sn > 0)).sum())}')
+n = U[~U.solid & (U.s > 12)]; print('S/N > 12 but too faint on one date for a magnitude:', len(n), 'appeared', int((n.sn > 0).sum()))
+cols = ['ra', 'dec', 'job', 'idx', 'sn', 'sn_2', 's', 'nref', 'nb', 'm213_oct7', 'm184_oct7', 'dm213', 'dm184', 'e213', 'e184', 'solid', 'gray', 'in_pool', 'in_shortlist', 'candidate', 'chi2', 'chi2_2']; U[cols].round(5).to_csv('data/full/changes.csv', index=False)
+T = U[U.solid & U.gray & (big > .5) & (U.s > 12) & ~U.in_pool].sort_values('s', ascending=False); T[cols].round(5).to_csv('data/full/new_strong_gray.csv', index=False); pd.set_option('display.width', 220); print(T[['ra', 'dec', 's', 'nref', 'm213_oct7', 'dm213', 'dm184']].head(20).round(3).to_string())

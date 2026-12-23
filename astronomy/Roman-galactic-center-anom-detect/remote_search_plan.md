@@ -2,7 +2,7 @@
 
 **Pilot done 2026-12-23: see `remote_pilot.md`.** Its measured times replace the table below: 5 credits for one pass of search 2 (F213, F184), 4.5 for search 1, 2.5 for F062; about 12 in all, or 18 with fakes and reruns.
 
-No full search has been started. The time estimates below replace the first draft's guess of 2 CPU-minutes per image pair.
+**Search 2 in F213 and F184 done 2026-12-23 (about 3 credits): see `full_search.md`.** Search 1 and F062 have not been started. The time estimates below replace the first draft's guess of 2 CPU-minutes per image pair.
 
 ## Time and credits per job (updated 2026-12-22 after a timing test)
 

@@ -1,5 +1,5 @@
 """Score search 2 (output of 95): final cuts as fixed in the pilot (S/N > 8 in both filters, same sign, chi2 < 1.5 + (0.015 S/N)^2, fewer than
-4 other matches within 150 px), same-night control and fakes on the check detectors, known stars, one row per star.
+4 other matches within 150 px; clumps matter only for weak ones, so S/N > 20 is exempt: the control has none there), same-night control and fakes on the check detectors, known stars, one row per star.
 Usage: python 96_full_score.py DIR JOBS [OUT.csv]"""
 import glob, json, os, sys, warnings, numpy as np, pandas as pd
 from scipy.spatial import cKDTree
@@ -9,7 +9,7 @@ for p in sorted(glob.glob(f'{D}/*_pairs.csv')):
     for k, q in m.groupby('run'): s = q[np.sign(q.sn) == np.sign(q.sn_2)]; q = q.assign(nb=0); q.loc[s.index, 'nb'] = [len(z) - 1 for z in cKDTree(s[['x', 'y']]).query_ball_point(s[['x', 'y']], 150)]; P.append(q)
     I.append(json.load(open(f'{D}/{j}_info.json'))); f = f'{D}/{j}_fakes.csv'
     if os.path.exists(f): F.append(pd.read_csv(f).assign(job=j))
-P = pd.concat(P, ignore_index=True); I = pd.DataFrame(I); P['s'] = np.minimum(P.sn.abs(), P.sn_2.abs()); P['same'] = np.sign(P.sn) == np.sign(P.sn_2); P['clean'] = (P.chi2 < lim(P.sn)) & (P.chi2_2 < lim(P.sn_2)) & (P.nb < 4); F = pd.concat(F, ignore_index=True) if F else None
+P = pd.concat(P, ignore_index=True); I = pd.DataFrame(I); P['s'] = np.minimum(P.sn.abs(), P.sn_2.abs()); P['same'] = np.sign(P.sn) == np.sign(P.sn_2); P['clean'] = (P.chi2 < lim(P.sn)) & (P.chi2_2 < lim(P.sn_2)) & ((P.nb < 4) | (P.s > 20)); F = pd.concat(F, ignore_index=True) if F else None
 ck = set(F.job) if F is not None else set(); print(len(I), 'detectors,', len(ck), 'with fakes and control; CPU s per detector', I.sec.median(), '; errors', int(I.errors.map(len).sum()))
 if F is not None:
     F = F[F.in213 & F.in184 & (F.sn213_real == 0)]; mid = (F.kind == 'star') & F.m213.between(17.5, 18.5)
