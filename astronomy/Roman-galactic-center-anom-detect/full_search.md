@@ -55,5 +55,5 @@ About 3 credits, calculated from server hours (first tests from 08:37 UTC, last 
 
 ## Next
 
-1. Vet the 327 on the desktop: VVV history and prior reports. Forced photometry on the other dates (Sep 15, Sep 30, Oct 12) needs a short Nexus run.
+1. Done: the 327 were vetted, see `full_vetting.md`. Next is forced photometry of the 24 strongest open brightenings on the other dates.
 2. Recover Candidate 4-type losses with a finer mask at detector edges, if completeness matters for a paper.
