@@ -12,6 +12,7 @@ from scipy.interpolate import RectBivariateSpline as RBS
 from scipy.ndimage import correlate, map_coordinates, gaussian_filter, maximum_filter, minimum_filter, binary_dilation, median_filter
 from scipy.signal import fftconvolve
 U = 'https://stpubdata.s3.amazonaws.com/roman/public/1054/L2/'; K, R, OS = 3, 8, 4   # kernel half-width, PSF half-width (px), oversampling
+NMIN = 30                                                               # fewest PSF stars accepted (104 lowers it for cutouts)
 sig = lambda x: 1.4826 * float(np.median(np.abs(x - np.median(x)))) if len(x) else np.nan
 
 class Img: pass
@@ -61,7 +62,7 @@ def epsf(I, nmax=1500, passes=3):
     b = stamps(I.bad, x, y, 5).any((1, 2)); k = ~b & (near[y, x] <= f * 1.0001); x, y = x[k][:6000], y[k][:6000]
     st = stamps(d, x, y, R).astype('f8'); g = np.arange(-R, R + 1); rr = np.hypot(*np.meshgrid(g, g)); bg = np.median(st[:, rr > 6.5], 1); st -= bg[:, None, None]
     pk = st[:, R, R]; q = st.copy(); q[:, rr < 3.5] = 0; k = (q.max((1, 2)) < .15 * pk); x, y, st = x[k][:nmax], y[k][:nmax], st[k][:nmax]; n = len(x)
-    if n < 30: raise RuntimeError(f'{I.fs}: {n} PSF stars')
+    if n < NMIN: raise RuntimeError(f'{I.fs}: {n} PSF stars')
     w = np.exp(-rr ** 2 / 2 / 1.2 ** 2); z = np.clip(st, 0, None) * w; t = z.sum((1, 2)); dx = 1.8 * (z * g).sum((1, 2)) / t; dy = 1.8 * (z * g[:, None]).sum((1, 2)) / t; m = 2 * R * OS + 1; P = None
     fl = st[:, rr < 4.5].sum(1)
     for k in range(passes):

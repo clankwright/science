@@ -30,5 +30,5 @@ Input: `data/full/new_strong_gray.csv`. Result: `data/full/vetted.csv` (one row 
 
 ## Next
 
-1. Forced photometry of the 24 brightest changes on Sep 15, Sep 30 and Oct 12 (script 61 method, public images, desktop). A steady level before Oct 7 supports lensing; earlier changes rule it out.
+1. Done: the 24 strongest on the other dates, see `top24_dates.md` (7 strong, star 202 ruled out).
 2. SIMBAD when it is back up.
