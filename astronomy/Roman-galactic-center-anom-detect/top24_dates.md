@@ -27,4 +27,6 @@ Best first: 1 (-2.2 / -2.1 mag, Oct 12 -0.23 +- 0.09), 3 (-1.7 / -1.7, -0.03 +- 
 
 ## Next
 
-Later images decide: a lens rises and falls once, smoothly, and equally in all filters. No later epochs were in the lists used here.
+Later images decide: a lens rises and falls once, smoothly, and equally in all filters.
+
+Archive search on 2026-12-24 (script 106, all Roman programs, public MAST): **no image of any of the 24 stars after Oct 20 or before Sep 14.** Two independent searches agree (30' cone around each star; every pointing on the sky by date). The control query found the known Oct 19 images. The newest public Roman image anywhere is from Dec 23. Planning documents put the next bulge visibility window at about February to April 2027.
